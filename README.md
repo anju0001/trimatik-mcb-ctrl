@@ -8,6 +8,10 @@
 > **Aktueller Stand:** Die ersten Platinen sind in Fertigung. Sobald sie da sind, wird die Hardware getestet und die
 > Firmware fertiggestellt. Bis dahin ändert sich hier noch einiges.
 
+**Kurz gesagt: Das Projekt hebt eine alte Heizungsregelung aus den 90ern in die Gegenwart.** Die Trimatik-MC/B
+bleibt, wie sie ist, und regelt weiter zuverlässig. Eine kleine Zusatzplatine bringt Messwerte, Zeitprogramme und
+Bedienung ins Heimnetz: ansehen und steuern per Browser oder Touch-Display statt mit Drehknöpfen und Steckschaltuhr.
+
 Reverse-Engineering der Viessmann **Trimatik-MC/B** (Nr. 7450 361) und eine ESP32-S3-Platine, die in der
 Regelung mitliest und bei Bedarf Schaltuhr und Bedienfeld übernimmt (Display + Web-UI im Heimnetz).
 
