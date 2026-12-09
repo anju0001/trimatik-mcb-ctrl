@@ -4,6 +4,9 @@
 > **Die Firmware ist noch in Entwicklung.** Sie ist ein Grundgerüst und noch nicht an einer Regelung erprobt;
 > Display-Teil und Web-UI fehlen noch. Platine v2.3 ist ebenfalls ungetestet. Bitte noch nicht in eine laufende
 > Heizung einbauen.
+>
+> **Aktueller Stand:** Die ersten Platinen sind in Fertigung. Sobald sie da sind, wird die Hardware getestet und die
+> Firmware fertiggestellt. Bis dahin ändert sich hier noch einiges.
 
 Reverse-Engineering der Viessmann **Trimatik-MC/B** (Nr. 7450 361) und eine ESP32-S3-Platine, die in der
 Regelung mitliest und bei Bedarf Schaltuhr und Bedienfeld übernimmt (Display + Web-UI im Heimnetz).
