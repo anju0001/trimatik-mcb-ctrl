@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trimatik Bedienfeld-Ersatz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical drawing for one engineer, precise and calm
+   IDEA a printed schematic sheet with a title block, two potentials in two inks
+   PICTURE the full block schematic ESP32-S3 -> 595 -> optocouplers -> Trimatik X3/X1/X4, then the sub-circuits drawn with real symbols
+   COLOUR white paper, ink #10131a, prussian blue = ESP side, carmine = Trimatik side; night #0f1217
+   TYPE IBM Plex Sans Condensed on the drawing and in headings, IBM Plex Sans for text
+   LAYOUT title block across the top, overview full width, sub-circuits in two columns, tables below; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e4e7ee);--mut:light-dark(#5b6170,#9aa1b1);--rule:light-dark(#c9ced8,#2e3440);--esp:light-dark(#0b4f8a,#6fb0ff);--tri:light-dark(#c1121f,#ff6b6b);--tint:light-dark(#fbeff0,#24161a);--etint:light-dark(#eef4fb,#132030)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1,h2,h3{font-family:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance;margin:18px 0 10px}
+h2{font-size:26px;margin:44px 0 14px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.tb{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border:1.5px solid var(--ink);font-family:'IBM Plex Sans Condensed',sans-serif;font-size:14px}
+.tb div{padding:6px 10px;border-left:1px solid var(--ink)}
+.tb div:first-child{border-left:0;font-weight:600}
+.tb span{display:block;font-size:13px;color:var(--mut)}
+.lead{font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0 0;font-size:14px}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:middle;margin-right:8px}
+.scroll{overflow-x:auto;border:1px solid var(--rule);margin-top:16px}
+.scroll svg{display:block;min-width:940px;width:100%;height:auto}
+figure{margin:0}
+figcaption{font-size:15px;color:var(--mut);margin-top:8px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+.card{border-top:1.5px solid var(--ink);padding-top:12px}
+.card svg{display:block;width:100%;height:auto;margin:6px 0}
+svg text{font:12.5px 'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+svg text.h{font-weight:600;font-size:14px}
+svg text.s{font-size:11.5px;fill:var(--mut)}
+svg text.te{fill:var(--esp)}
+svg text.tt{fill:var(--tri)}
+svg .w{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg .e{stroke:var(--esp)}
+svg .t{stroke:var(--tri)}
+svg .k{stroke:var(--ink)}
+svg .m{stroke:var(--mut)}
+svg .ce{color:var(--esp)}
+svg .ct{color:var(--tri)}
+svg .ck{color:var(--ink)}
+svg .box{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+svg .dash{fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:5 4}
+svg .zone{fill:var(--tint);stroke:none}
+svg .ezone{fill:var(--etint);stroke:none}
+svg .dot{stroke:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:600;border-bottom:1.5px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+ol{padding-left:22px;margin:0}
+ol li{margin-bottom:8px;max-width:70ch}
+.no{color:var(--mut);font-size:14px;margin-top:8px}
+code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
+@media(max-width:820px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tb{grid-template-columns:1fr 1fr}.tb div:nth-child(3){border-left:0}.tb div:nth-child(n+3){border-top:1px solid var(--ink)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="tb" role="group" aria-label="Schriftfeld">
+  <div>Trimatik-MC/B · Bedienfeld-Ersatz<span>ESP32-S3 statt Bedienfeld und Schaltuhr</span></div>
+  <div>Entwurf v4<span>nach X3/X4-Messung</span></div>
+  <div>Stand<span>05.12.2026</span></div>
+  <div>Blatt<span>1 / 1</span></div>
+</div>
+
+<h1>Jeder Schalterkontakt wird ein Optokoppler zwischen Zeile und Spalte</h1>
+<p class="lead">Die Trimatik tastet eine Diodenmatrix ab: Zeilen kurz auf 5 V, Spalten mit Pull-down. 24 PC847-Kontakte mit je einer Diode bilden die sechs Drehschalter statisch nach, ohne Timing. Die LED-Leitungen sind 5-V-Logik und gehen über Teiler an den ESP. Das Original-Bedienfeld hängt nur noch am ESP.</p>
+<div class="legend"><span><i style="color:var(--esp)"></i>ESP-Seite, 3,3 V</span><span><i style="color:var(--tri)"></i>Trimatik-Seite (X3, X1, X4)</span><span><i style="color:var(--ink)"></i>Original-Bedienfeld</span></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--mut)"/></marker>
+  <g id="res" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M-30 0H-15M15 0H30"/><rect x="-15" y="-6" width="30" height="12" fill="var(--bg)"/></g>
+  <g id="dio" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M-30 0H-8M8 0H30M8 -8V8"/><path d="M-8 -8L8 0L-8 8Z" fill="currentColor"/></g>
+  <g id="gnd" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 0V8M-10 8H10M-6 12H6M-2 16H2"/></g>
+  <g id="npn" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="4" cy="0" r="18"/><path d="M-30 0H-6M-6 -10V10M-6 -5L12 -14V-30M-6 5L12 14V30"/><path d="M10 13L2.2 12.9L5.4 6.8Z" fill="currentColor"/></g>
+  <g id="pt" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="4" cy="0" r="18"/><path d="M-6 -10V10M-6 -5L12 -14V-30M-6 5L12 14V30"/><path d="M10 13L2.2 12.9L5.4 6.8Z" fill="currentColor"/></g>
+ </defs>
+</svg>
+
+<h2>Übersicht</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1180 620" role="img" aria-label="Blockschaltbild: ESP32-S3 steuert über SPI ein Display und vier 74HC595, diese über sechs PC847 24 Kontakte zwischen Zeilen und Spalten von X3; zwei Teiler melden die LED-Leitungen; eine Transistorstufe bedient A und B an X1; optional zwei Kontakte von der Pumpen-Zeile X4-16; das Original-Bedienfeld hängt nur am ESP.">
+ <rect class="ezone" x="20" y="20" width="560" height="580"/>
+ <rect class="zone" x="840" y="20" width="320" height="580"/>
+ <text class="s" x="34" y="40">ESP-Seite</text>
+ <text class="s" x="854" y="40">Trimatik · Platine 7458366</text>
+
+ <rect class="box" x="40" y="60" width="200" height="500" rx="4"/>
+ <text class="h" x="140" y="88" text-anchor="middle">ESP32-S3-DevKitC-1</text>
+ <text class="s" x="140" y="106" text-anchor="middle">N16R8 · USB-C 5 V</text>
+ <text class="te" x="230" y="154" text-anchor="end">SPI 11 · 12 · 10 · 9 · 14</text>
+ <text class="te" x="230" y="234" text-anchor="end">RCLK 8 · /OE 18</text>
+ <text class="te" x="230" y="344" text-anchor="end">LED rot 39 · grün 40</text>
+ <text class="te" x="230" y="439" text-anchor="end">TX 17 · RX 16 · SEL 21</text>
+ <text class="te" x="230" y="500" text-anchor="end">Zeilen 4 5 6</text>
+ <text class="te" x="230" y="518" text-anchor="end">Spalten A 1 2 42 41</text>
+ <text class="te" x="230" y="536" text-anchor="end">Spalten B 15 13 7 47</text>
+
+ <rect class="box" x="320" y="40" width="200" height="66" rx="4"/>
+ <text class="h" x="420" y="68" text-anchor="middle">TFT am SPI</text>
+ <text class="s" x="420" y="88" text-anchor="middle">ST7789 o. ä., CS 10, DC 9, BL 14</text>
+
+ <rect class="box" x="320" y="150" width="200" height="130" rx="4"/>
+ <text class="h" x="420" y="178" text-anchor="middle">4× 74HC595</text>
+ <text x="420" y="204" text-anchor="middle">U2–U4 → 24 Kontakte</text>
+ <text x="420" y="224" text-anchor="middle">U5 → Panel-LEDs, Pumpen</text>
+ <text class="s" x="420" y="262" text-anchor="middle">SER/SRCLK = MOSI/SCLK, geteilt</text>
+
+ <path class="w e" d="M240 150H280V73H320M280 150V196H320M240 230H320"/>
+ <text class="s" x="290" y="66">SPI</text>
+
+ <rect class="box" x="620" y="150" width="180" height="130" rx="4"/>
+ <text class="h" x="710" y="178" text-anchor="middle">6× PC847</text>
+ <text x="710" y="200" text-anchor="middle">+ 1N4148 je Kontakt</text>
+ <text class="s" x="710" y="220" text-anchor="middle">+ PC827 Pumpen, optional</text>
+ <path class="dash" d="M710 236V276"/>
+ <text class="s" x="700" y="270" text-anchor="end">LED</text>
+ <text class="s" x="720" y="270">Transistor</text>
+ <path class="w e" d="M520 215H620"/>
+ <text class="te" x="570" y="208" text-anchor="middle">24 (+2)</text>
+ <path class="w t" d="M800 215H880"/>
+ <text class="tt" x="840" y="208" text-anchor="middle">Zeile → Spalte</text>
+
+ <rect class="box" x="880" y="130" width="260" height="250" rx="4"/>
+ <text class="h" x="1010" y="156" text-anchor="middle">X3 · 16-pol. (J1)</text>
+ <text class="s" x="1010" y="174" text-anchor="middle">über IDC-Kabel vom ESP</text>
+ <text class="tt" x="900" y="204">Zeilen 16 · 10 · 5 = 11</text>
+ <text class="tt" x="900" y="224">aktiv 5 V, je 1,04 ms</text>
+ <text class="tt" x="900" y="248">Spalten A 1–4 · B 15–12</text>
+ <text class="tt" x="900" y="268">Pull-down, aktiv ≈ 4,5 V</text>
+ <text class="tt" x="900" y="320">7 rot · 8 grün (5-V-Logik)</text>
+ <text class="tt" x="900" y="344">9 = 22,8 V: nicht anschließen</text>
+ <text class="s" x="900" y="366">6 ≈ GND: frei</text>
+
+ <rect class="box" x="620" y="310" width="180" height="60" rx="4"/>
+ <text class="h" x="710" y="336" text-anchor="middle">2× Teiler</text>
+ <text class="s" x="710" y="356" text-anchor="middle">10 kΩ / 20 kΩ</text>
+ <path class="w t" d="M880 340H800"/>
+ <path class="w e" d="M620 340H240"/>
+ <text class="te" x="380" y="332">HIGH = LED an</text>
+
+ <rect class="box" x="620" y="400" width="180" height="70" rx="4"/>
+ <text class="h" x="710" y="426" text-anchor="middle">Schaltuhr-Stufe</text>
+ <text class="s" x="710" y="446" text-anchor="middle">BC547 an A · Teiler an B</text>
+ <path class="w e" d="M240 435H620"/>
+ <text class="te" x="380" y="427">TX 17 invertiert · RX 16 · SEL 21</text>
+ <path class="w t" d="M800 435H880"/>
+
+ <rect class="box" x="880" y="400" width="260" height="100" rx="4"/>
+ <text class="h" x="1010" y="426" text-anchor="middle">X1 · Schaltuhr-Steckplatz</text>
+ <text class="tt" x="900" y="452">3 = A · 6 = B · 2 = SEL</text>
+ <text class="tt" x="900" y="474">5 = GND</text>
+ <text class="s" x="900" y="492">1 / 4 = 7 V AC, vorerst frei</text>
+
+ <rect class="box" x="880" y="520" width="260" height="56" rx="4" style="stroke-dasharray:6 3"/>
+ <text class="tt" x="900" y="544">X4-16 Pumpen-Zeile (optional)</text>
+ <text class="s" x="900" y="564">vom Abzweig am X4-Flachkabel</text>
+ <path class="w t" d="M880 548H860V265H800" style="stroke-dasharray:6 4"/>
+
+ <rect class="box" x="300" y="480" width="240" height="90" rx="4" style="stroke-dasharray:6 3"/>
+ <text class="h" x="420" y="504" text-anchor="middle">Original-Bedienfeld (J2)</text>
+ <text class="s" x="420" y="524" text-anchor="middle">6 Drehschalter, 2 LEDs</text>
+ <text class="s" x="420" y="542" text-anchor="middle">3 Zeilen × 8 Spalten, Dioden</text>
+ <text class="s" x="420" y="560" text-anchor="middle">LED-Versorgung 5 V vom ESP</text>
+ <path class="w e" d="M240 518H300"/>
+ <path class="w e" d="M360 280V480"/>
+ <text class="te" x="370" y="398">U5 Q0/Q1 → Panel-LEDs</text>
+
+ <path class="w t" d="M140 560V590H1010V500" style="stroke-dasharray:6 4"/>
+ <text class="tt" x="575" y="584" text-anchor="middle">gemeinsame Masse: ESP-GND an X1-5</text>
+</svg>
+</div>
+<figcaption>Blau läuft mit 3,3 V auf der ESP-Seite, rot auf der Trimatik-Seite. Die Schalterkontakte sind über die PC847 potentialfrei; A/B und die LED-Teiler nutzen den Massebezug von X1-5.</figcaption>
+</figure>
+
+<h2>Teilschaltungen</h2>
+<div class="grid">
+
+<div class="card">
+<h3>Koppelpunkt, 24-mal</h3>
+<svg viewBox="0 0 600 230" role="img" aria-label="Ein 595-Ausgang treibt über 680 Ohm die LED eines PC847-Kanals; dessen Transistor verbindet die Zeile über eine 1N4148 mit der Spalte.">
+ <text class="s" x="20" y="24">ESP</text>
+ <text class="s" x="580" y="24" text-anchor="end">Trimatik X3</text>
+ <rect x="225" y="40" width="125" height="150" rx="4" class="dash"/>
+ <text class="s" x="287" y="34" text-anchor="middle">PC847, 1 Kanal</text>
+ <text class="te" x="20" y="74">595 Qx</text>
+ <path class="w e" d="M72 70H110M170 70H250V96M250 112V200"/>
+ <use href="#res" transform="translate(140,70)" class="ce"/>
+ <text class="te" x="140" y="54" text-anchor="middle">680 Ω</text>
+ <text class="s" x="140" y="94" text-anchor="middle">≈ 3 mA</text>
+ <path d="M241 96H259L250 112Z" fill="var(--esp)"/>
+ <path class="w e" d="M241 112H259"/>
+ <use href="#gnd" transform="translate(250,200)" class="ce"/>
+ <path class="w m" d="M263 100L282 109M263 114L282 123" marker-end="url(#ah)"/>
+ <use href="#pt" transform="translate(306,110)" class="ct"/>
+ <path class="w t" d="M318 80V60H470M318 140V160H380M440 160H470"/>
+ <use href="#dio" transform="translate(410,160)" class="ct"/>
+ <text class="tt" x="410" y="144" text-anchor="middle">1N4148</text>
+ <text class="tt" x="478" y="56">Zeile</text>
+ <text class="s" x="478" y="74">X3-16 · 10 · 5 · 11</text>
+ <text class="tt" x="478" y="156">Spalte</text>
+ <text class="s" x="478" y="174">X3-1…4 · 12…15</text>
+</svg>
+<p>Genau wie Schalter und Diode im Panel: Strom fließt nur, solange die Zeile auf 5 V steht. Die Spalte erreicht dann etwa 4,2 V (Original 4,5 V). Die Diode sperrt Rückströme in inaktive Zeilen und lässt die Pumpenschalter-Bits auf X3-13/14 unberührt.</p>
+</div>
+
+<div class="card">
+<h3>LED-Erkennung, 2-mal</h3>
+<svg viewBox="0 0 600 230" role="img" aria-label="Die LED-Steuerleitung X3-7 beziehungsweise X3-8 geht über 10 Kilohm an GPIO39 beziehungsweise 40, 20 Kilohm nach Masse.">
+ <text class="s" x="20" y="24">ESP</text>
+ <text class="s" x="580" y="24" text-anchor="end">Trimatik X3</text>
+ <text class="tt" x="478" y="56">X3-7 rot</text>
+ <text class="tt" x="478" y="74">X3-8 grün</text>
+ <path class="w t" d="M470 64H440"/>
+ <use href="#res" transform="translate(410,64)" class="ct"/>
+ <text class="tt" x="410" y="48" text-anchor="middle">10 kΩ</text>
+ <path class="w e" d="M380 64H120M300 64V90M300 150V170"/>
+ <circle class="dot" cx="300" cy="64" r="3" fill="var(--esp)"/>
+ <use href="#res" transform="translate(300,120) rotate(90)" class="ce"/>
+ <text class="te" x="312" y="124">20 kΩ</text>
+ <use href="#gnd" transform="translate(300,170)" class="ce"/>
+ <text class="te" x="20" y="68">GPIO39 / 40</text>
+ <text class="s" x="20" y="86">HIGH = LED an</text>
+ <text class="s" x="440" y="124">an 4,8 V → 3,2 V</text>
+ <text class="s" x="440" y="142">aus 0 V → 0 V</text>
+ <text class="s" x="440" y="160">Last 0,16 mA</text>
+</svg>
+<p>Die Steuerleitungen sind statische 5-V-Logik, aktiv HIGH; die LED-Masse X3-6 liegt auf GND. Ein Optokoppler ist hier nicht nötig, weil der ESP über X1-5 ohnehin Masse mit der Trimatik teilt.</p>
+</div>
+
+<div class="card">
+<h3>Schaltuhr-Stufe</h3>
+<svg viewBox="0 0 600 310" role="img" aria-label="GPIO17 schaltet über 1 Kilohm einen BC547, der A nach Masse zieht; B geht über einen 10-zu-10-Kilohm-Teiler an GPIO16.">
+ <text class="s" x="20" y="24">ESP</text>
+ <text class="s" x="580" y="24" text-anchor="end">Trimatik X1</text>
+ <text class="te" x="20" y="74">GPIO17 TX</text>
+ <text class="s" x="20" y="92">invertiert</text>
+ <path class="w e" d="M100 70H150M210 70H250M230 70V80M230 140V150"/>
+ <circle class="dot" cx="230" cy="70" r="3" fill="var(--esp)"/>
+ <use href="#res" transform="translate(180,70)" class="ce"/>
+ <text class="te" x="180" y="54" text-anchor="middle">1 kΩ</text>
+ <use href="#res" transform="translate(230,110) rotate(90)" class="ce"/>
+ <text class="te" x="222" y="114" text-anchor="end">100 kΩ</text>
+ <use href="#gnd" transform="translate(230,150)" class="ce"/>
+ <use href="#npn" transform="translate(280,70)" class="ck"/>
+ <text x="308" y="94">BC547</text>
+ <path class="w t" d="M292 40V30H470"/>
+ <path class="w e" d="M292 100V150"/>
+ <use href="#gnd" transform="translate(292,150)" class="ce"/>
+ <text class="tt" x="478" y="34">A · X1-3</text>
+ <text class="te" x="20" y="214">GPIO16 RX</text>
+ <path class="w e" d="M100 210H380M300 210V220M300 280V284"/>
+ <circle class="dot" cx="300" cy="210" r="3" fill="var(--esp)"/>
+ <path class="w t" d="M440 210H470"/>
+ <use href="#res" transform="translate(410,210)" class="ct"/>
+ <text class="tt" x="410" y="194" text-anchor="middle">10 kΩ</text>
+ <use href="#res" transform="translate(300,250) rotate(90)" class="ce"/>
+ <text class="te" x="312" y="254">10 kΩ</text>
+ <use href="#gnd" transform="translate(300,284)" class="ce"/>
+ <text class="tt" x="478" y="214">B · X1-6</text>
+ <text class="tt" x="590" y="300" text-anchor="end">ESP-GND an X1-5</text>
+</svg>
+<p>Unverändert gegenüber v3. Mit invertiertem TX ist der Transistor in Ruhe aus, A bleibt high; 100 kΩ halten ihn beim Booten aus. SEL 4/2 bekommt dieselbe Stufe an GPIO21, falls die Messung zeigt, dass der 80C52 ihn liest.</p>
+</div>
+
+<div class="card">
+<h3>Panel-Abtastung und Panel-LEDs</h3>
+<svg viewBox="0 0 600 300" role="img" aria-label="GPIO4 treibt über 1 Kilohm eine Panel-Zeile auf HIGH; über Schalter und Diode im Panel liest GPIO1 mit Pull-down die Spalte. U5 Q0 steuert über 10 Kilohm die Basis des LED-Transistors im Panel; X3-9 bekommt 5 Volt, X3-6 Masse.">
+ <rect x="380" y="30" width="200" height="255" rx="4" class="dash"/>
+ <text class="s" x="480" y="24" text-anchor="middle">Original-Bedienfeld</text>
+ <text class="te" x="20" y="64">GPIO4 · Zeile 1</text>
+ <text class="s" x="20" y="82">aktiv HIGH, sonst LOW</text>
+ <path class="w e" d="M130 60H160M220 60H380"/>
+ <use href="#res" transform="translate(190,60)" class="ce"/>
+ <text class="te" x="190" y="44" text-anchor="middle">1 kΩ</text>
+ <path class="w k" d="M380 60H450V76M450 76L466 100M450 104V114M450 174V184H380"/>
+ <circle cx="450" cy="76" r="3" fill="var(--ink)"/>
+ <circle cx="450" cy="104" r="3" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+ <use href="#dio" transform="translate(450,144) rotate(90)" class="ck"/>
+ <text class="s" x="472" y="148">Diode im Panel</text>
+ <path class="w e" d="M380 184H110"/>
+ <text class="te" x="20" y="188">GPIO1 · Spalte A0</text>
+ <text class="s" x="20" y="206">interner Pull-down</text>
+ <text class="te" x="20" y="248">U5 Q0 / Q1</text>
+ <path class="w e" d="M90 244H160M220 244H380"/>
+ <use href="#res" transform="translate(190,244)" class="ce"/>
+ <text class="te" x="190" y="228" text-anchor="middle">10 kΩ</text>
+ <text x="396" y="240">X3-7/8 Basis</text>
+ <text class="s" x="396" y="262">+5 V an X3-9, GND an X3-6</text>
+</svg>
+<p>Der ESP legt eine Panel-Zeile auf 3,3 V und liest die acht Spalten mit Pull-down; durch die Panel-Diode kommen rund 2,8 V an, genug für HIGH. Die LEDs schalten über ihre eigenen Transistoren im Panel; an 5 V statt 22,8 V leuchten sie schwächer.</p>
+</div>
+
+</div>
+
+<h2>Steckerbelegung X3</h2>
+<div class="scroll" style="border:0">
+<table class="stack">
+<thead><tr><th>X3</th><th>Funktion</th><th>J1 zur Trimatik</th><th>J2 zum Panel</th></tr></thead>
+<tbody id="pins"></tbody>
+</table>
+</div>
+<p class="no">X3-5 und X3-11 sind auf der Trimatik-Platine gebrückt (beide X4-22). Die Pumpen-Zeile liegt nur auf X4-16.</p>
+
+<h2>595-Kette und Kodierung</h2>
+<div class="two">
+<figure>
+<svg viewBox="0 0 600 190" role="img" aria-label="Vier 74HC595 in Reihe: GPIO11 an U2, Q7' jeweils an den nächsten; SRCLK, RCLK und /OE an alle vier." style="width:100%;height:auto">
+ <text class="s" x="140" y="48" text-anchor="middle">S1 · S4</text>
+ <text class="s" x="265" y="48" text-anchor="middle">S2 · S5</text>
+ <text class="s" x="390" y="48" text-anchor="middle">S3 · S6</text>
+ <text class="s" x="515" y="48" text-anchor="middle">LEDs · Pumpen</text>
+ <rect class="box" x="90" y="60" width="100" height="60" rx="4"/>
+ <rect class="box" x="215" y="60" width="100" height="60" rx="4"/>
+ <rect class="box" x="340" y="60" width="100" height="60" rx="4"/>
+ <rect class="box" x="465" y="60" width="100" height="60" rx="4"/>
+ <text class="h" x="140" y="95" text-anchor="middle">U2</text>
+ <text class="h" x="265" y="95" text-anchor="middle">U3</text>
+ <text class="h" x="390" y="95" text-anchor="middle">U4</text>
+ <text class="h" x="515" y="95" text-anchor="middle">U5</text>
+ <text class="te" x="12" y="84">GPIO11</text>
+ <path class="w e" d="M62 90H88" marker-end="url(#ah)"/>
+ <path class="w e" d="M190 90H213M315 90H338M440 90H463" marker-end="url(#ah)"/>
+ <path class="w e" d="M140 120V148M265 120V148M390 120V148M515 120V148M40 148H560"/>
+ <text class="te" x="40" y="172">SRCLK 12 · RCLK 8 · /OE 18 (10 kΩ nach 3V3) an alle vier</text>
+</svg>
+<figcaption>Qn ist Bit n des Schaltercodes: das Byte für U2 ist S1 + 16 · S4. Beim Booten hält /OE alle Kontakte offen; die Trimatik liest dann überall 0, also Dauernd Abschalt mit Frostschutz.</figcaption>
+</figure>
+<table class="stack">
+<thead><tr><th>595</th><th>Q0–Q3</th><th>Q4–Q7</th></tr></thead>
+<tbody>
+<tr><td>U2</td><td>S1 Normal · Zeile 16 × A</td><td>S4 Programm · Zeile 16 × B</td></tr>
+<tr><td>U3</td><td>S2 reduziert · Zeile 10 × A</td><td>S5 Neigung · Zeile 10 × B</td></tr>
+<tr><td>U4</td><td>S3 Trinkwasser · X3-5 × A</td><td>S6 Niveau · X3-11 × B</td></tr>
+<tr><td>U5</td><td>Q0 LED rot, Q1 grün, Q2/Q3 Pumpe HK A/B</td><td>frei</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="scroll" style="border:0;margin-top:20px">
+<table class="stack">
+<thead><tr><th>Schalter</th><th>Code 0 … 15</th></tr></thead>
+<tbody id="code"></tbody>
+</table>
+</div>
+
+<h2>GPIO-Belegung</h2>
+<div class="scroll" style="border:0">
+<table class="stack">
+<thead><tr><th>GPIO</th><th>Funktion</th><th>Hinweis</th></tr></thead>
+<tbody id="gpio"></tbody>
+</table>
+</div>
+<p class="no">Nicht belegen: 0, 3, 45, 46 (Strapping), 19/20 (USB), 35–37 (PSRAM), 48 (RGB-LED). Frei: 38 sowie 43/44, wenn die Konsole über die native USB-Buchse läuft.</p>
+
+<div class="two">
+<div>
+<h2>Stückliste</h2>
+<table class="stack">
+<thead><tr><th>Teil</th><th>Anzahl</th></tr></thead>
+<tbody id="bom"></tbody>
+</table>
+<p class="no">Entfallen gegenüber v3: 2× PC817, 2× R_L, 2× 330 Ω, BAT43.</p>
+</div>
+<div>
+<h2>Noch offen</h2>
+<ol>
+<li>Wert des Spalten-Pull-downs: bestimmt, wie viel Strom die PC847 liefern müssen. Erst einen Kanal als Muster aufbauen und an der Trimatik messen.</li>
+<li>Helligkeit der Panel-LEDs an 5 V.</li>
+<li>SEL 4/2 mit und ohne Schaltuhr messen; liest der 80C52 ihn?</li>
+<li>Kontaktmaße von X1 für den Druckeinsatz; Versorgung aus 7 V AC erst nach Lasttest, sonst USB.</li>
+<li>Buspegel A/B nachmessen (Oszi-Offset +1,7 V in 5/10 V/div); gelegentlicher 4,5-ms-Puls auf Spalte A0.</li>
+</ol>
+</div>
+</div>
+
+<footer>Quelle: <code>esp32_x3_schaltplan.md</code>, <code>NOTES.md</code> und <code>X4_messtabelle.md</code> im Projekt. Entwurf, nicht aufgebaut.</footer>
+</div>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows=(id,data,labels,num)=>{document.getElementById(id).innerHTML=data.map(r=>'<tr>'+r.map((c,i)=>`<td${num===i?' class="n"':''} data-l="${labels[i]}">${esc(c)}</td>`).join('')+'</tr>').join('')};
+rows('pins',[
+['1–4','Spalte A, Bit 0–3','Diodenkathoden S1, S2, S3','GPIO 1, 2, 42, 41'],
+['5','Zeile 3 (S3), gebrückt mit 11','Kollektoren S3','GPIO 6'],
+['6','LED-Emitter, ≈ GND','frei','ESP-GND'],
+['7','LED rot, 5-V-Logik','Teiler → GPIO 39','U5 Q0 über 10 kΩ'],
+['8','LED grün, 5-V-Logik','Teiler → GPIO 40','U5 Q1 über 10 kΩ'],
+['9','LED-Versorgung ≈ 22,8 V','nicht anschließen','+5 V'],
+['10','Zeile 2 (S2, S5)','Kollektoren S2, S5','GPIO 5'],
+['11','Zeile 3 (S6), gebrückt mit 5','Kollektoren S6','GPIO 6'],
+['12–15','Spalte B, Bit 3 … 0','Diodenkathoden S4, S5, S6; Pumpen auf 14/13','GPIO 47, 7, 13, 15'],
+['16','Zeile 1 (S1, S4)','Kollektoren S1, S4','GPIO 4']],['X3','Funktion','J1 zur Trimatik','J2 zum Panel']);
+rows('code',[
+['S1 Normal','Einstellung + 7: −7 … N = 7 … +8'],
+['S2 reduziert','Einstellung + 9: −9 … N = 9 … +6'],
+['S3 Trinkwasser','0 = aus, 1 … 15 = 32 … 60 °C in 2er-Schritten'],
+['S4 Programm','0 Dauernd Abschalt · 1 Normal/Absenk · 2 Normal/reduziert · 3 Dauernd Normal · 4 Dauernd reduziert · 5 nur Warmwasser · 6–15 Diagnose 1–10'],
+['S5 Neigung','0,2 0,4 0,6 0,7 0,8 0,9 1,0 1,1 1,2 1,4 1,6 1,8 2,0 2,2 2,4 2,6'],
+['S6 Niveau','(Niveau + 12) / 3: −12 … 0 = 4 … +33'],
+['Pumpen HK A / B','Spalte B Bit 1 / Bit 2 in Zeile X4-16; Kontakt zu = Abschalt']],['Schalter','Code 0 … 15']);
+rows('gpio',[
+['11','SPI MOSI = 595 SER','geteilt mit Display'],
+['12','SPI SCLK = 595 SRCLK','geteilt mit Display'],
+['10','TFT CS',''],
+['9','TFT DC','TFT-RST an EN'],
+['14','TFT Hintergrundlicht','PWM'],
+['8','595 RCLK','alle vier'],
+['18','595 /OE','10 kΩ nach 3V3: beim Booten alles offen'],
+['17','UART1 TX → A','invertiert, über BC547'],
+['16','UART1 RX ← B','Teiler 10k/10k'],
+['21','SEL 4/2','nach Messung'],
+['4 5 6','Panel-Zeilen 1, 2, 3','1 kΩ in Reihe, aktiv HIGH'],
+['1 2 42 41','Panel-Spalten A0–A3','interner Pull-down'],
+['15 13 7 47','Panel-Spalten B0–B3','interner Pull-down'],
+['39','LED rot aus Trimatik','Teiler 10k/20k, HIGH = an'],
+['40','LED grün aus Trimatik','Teiler 10k/20k, HIGH = an'],
+['38','frei','z. B. Drehgeber']],['GPIO','Funktion','Hinweis']);
+rows('bom',[
+['ESP32-S3-DevKitC-1 N16R8','1'],['TFT SPI, ST7789 2,0″ o. ä.','1'],['74HC595 mit 100 nF','4'],['PC847','6'],['PC827 für Pumpen, optional','1'],
+['1N4148','24 (+2)'],['BC547','1–2'],['Widerstand 680 Ω','24 (+2)'],['Widerstand 1 kΩ','4'],['Widerstand 10 kΩ','7'],['Widerstand 20 kΩ','2'],
+['Widerstand 100 kΩ','1–2'],['16-pol. Pfostenstecker','2'],['16-pol. IDC-Kabel mit Buchsen','2'],['Buchse für X4-16, optional','1'],['Kontakte für X1 im Druckteil','6']],['Teil','Anzahl'],1);
+}
+</script>
+</body>
+</html>

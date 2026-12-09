@@ -1,0 +1,12 @@
+(version 1)
+# 230 V (Netzklasse AC: L, LF, N, NC-Pin des Moduls) zu allem anderen: verstärkte Isolierung, >= 6 mm
+(rule "netz_230V"
+  (condition "A.NetClass == 'AC' && B.NetClass != 'AC'")
+  (constraint clearance (min 6mm)))
+# L <-> N untereinander (Grundisolierung, Klemmen/Sicherungshalter im Raster 5,08)
+(rule "L_N"
+  (condition "A.NetClass == 'AC' && B.NetClass == 'AC'")
+  (constraint clearance (min 2mm)))
+# Wärmefallen: 1 Steg genügt, wenn Leiterbahnen die anderen blockieren
+(rule "thermal_spokes"
+  (constraint min_resolved_spokes 1))

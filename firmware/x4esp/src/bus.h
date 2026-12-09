@@ -1,0 +1,36 @@
+// Bus A/B (BUSPROTOKOLL.md): UART1 = CPU-Seite (RX B von der CPU, TX A zur CPU),
+// UART2 = Schaltuhr-Seite (RX A von der Uhr, TX B zur Uhr). 1200 Bd 8E1, TX invertiert (Open-Collector-Transistor).
+// Im Bypass wird nur mitgelesen (RX1 = B, RX2 = A). Im ESP-Betrieb beantwortet der ESP die Abfragen der CPU sofort
+// aus dem Zwischenspeicher und reicht jedes Byte von B an die echte Uhr weiter.
+#pragma once
+#include <Arduino.h>
+
+namespace bus {
+void init();                    // Tasks auf Kern 1 (ohne WLAN)
+void setActive(bool on);        // true = ESP antwortet der CPU und reicht an die Uhr weiter (nur bei angezogenen Relais!)
+bool active();
+
+// Zwischenspeicher
+bool uhrValue(uint8_t addr, uint8_t *v);   // letzte Antwort der echten Uhr auf 0F addr
+uint32_t uhrAgeMs(uint8_t addr);           // Alter dieser Antwort (UINT32_MAX = nie)
+bool cpuValue(uint8_t elem, uint8_t *v);   // letzte Meldung der CPU 1F/3F elem vv
+uint32_t msSinceCpuByte();                 // Buspause auf B (Relais nur in einer Pause schalten)
+
+// Prüfimpuls: ≈ 40 µs Low auf A zur CPU (TX-Invertierung kurz aus). Kommt er an IO48 an, ist K5 angezogen
+// (JP1 steckt, Relais ziehen). Die CPU ignoriert ihn (8051-UART verwirft Startbits < halbe Bitzeit).
+// Nur in einer Buspause aufrufen (nicht aus dem Bus-Task). 3 Impulse, alle müssen ankommen.
+bool probeA();
+uint32_t answersSent();
+uint32_t heartbeat();
+
+// gap7F: Abstand eigene Antwort auf 0F 7F -> nächstes Byte der CPU (Ende), in ms. Angenommen ≈ 34 + 9 ms,
+// ignoriert (Timeout) ≈ 25 + 9 ms -> accepted/ignored zählen (Schwelle 38 ms; am Prototyp bestätigen)
+// Antwortzeit (selbst gemessen): Ende Stoppbit der Abfrage (Startflanke an IO16 + 11 Bit) -> erste Flanke an IO48.
+// latOver = Antworten später als 600 µs (Fenster der CPU ≈ 1 ms ab Stoppbitmitte); probeSuspect = Auffälligkeiten
+// der CPU (Rahmenfehler, unbekanntes Telegramm) innerhalb 200 ms nach einem Prüfimpuls
+struct Stats {
+  uint32_t cpuBytes, uhrBytes, cpuErr, uhrErr, answers, forwarded, unanswered, gap7F, accepted, ignored;
+  uint32_t latCount, latMinUs, latMaxUs, latAvgUs, latOver, latNoEdge, probes, probeSuspect;
+};
+Stats stats();
+}  // namespace bus

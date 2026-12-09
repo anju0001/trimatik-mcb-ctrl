@@ -1,0 +1,150 @@
+#include "prog.h"
+#include <Preferences.h>
+#include <time.h>
+#include "log.h"
+
+namespace prog {
+static Program progs[CHANNELS];
+static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+static Preferences prefs;
+static bool wasValid = false;
+static Mode pmode = Mode::Original;
+static const char *WD[7] = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
+static const char *CH[CHANNELS] = {"HK A", "HK B", "Warmwasser", "Zirkulation"};
+
+static void defaults(Program &p) {
+  memset(&p, 0, sizeof(p));
+  for (int d = 0; d < 7; d++) p.day[d].w[0] = {6 * 60, 22 * 60};
+}
+
+void init() {
+  prefs.begin("prog", false);
+  for (int c = 0; c < CHANNELS; c++) {
+    char key[4] = {'p', char('0' + c), 0};
+    if (prefs.getBytes(key, &progs[c], sizeof(Program)) != sizeof(Program)) defaults(progs[c]);
+  }
+  pmode = prefs.getUChar("mode", 0) ? Mode::Erweitert : Mode::Original;
+  // Mitteleuropa mit Sommerzeit; NTP läuft im Hintergrund, sobald WLAN da ist
+  configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org", "time.nist.gov");
+}
+
+bool timeValid() {
+  time_t t = time(nullptr);
+  bool v = t > 1767225600;   // nach 1.1.2026: NTP hat synchronisiert
+  if (v != wasValid) {
+    wasValid = v;
+    LOGF("ZEIT %s", v ? "gueltig (NTP)" : "ungueltig -> Kanaele von der Schaltuhr");
+  }
+  return v;
+}
+
+static bool active(const Day &d, uint16_t m) {
+  for (const Window &w : d.w) {
+    if (w.on == w.off) continue;
+    if (w.on < w.off ? (m >= w.on && m < w.off) : (m >= w.on || m < w.off)) return true;   // auch über Mitternacht
+  }
+  return false;
+}
+
+bool kanal(uint8_t *out) {
+  if (!timeValid()) return false;
+  time_t t = time(nullptr);
+  struct tm lt;
+  localtime_r(&t, &lt);
+  int d = (lt.tm_wday + 6) % 7;   // tm: 0 = Sonntag -> 0 = Montag
+  uint16_t m = lt.tm_hour * 60 + lt.tm_min;
+  uint8_t k = 0;
+  portENTER_CRITICAL(&mux);
+  for (int c = 0; c < CHANNELS; c++)
+    if (active(progs[c].day[d], m)) k |= CH_BITS[c];
+  portEXIT_CRITICAL(&mux);
+  *out = k;
+  return true;
+}
+
+Program get(int ch) {
+  Program p;
+  portENTER_CRITICAL(&mux);
+  p = progs[ch];
+  portEXIT_CRITICAL(&mux);
+  return p;
+}
+
+void set(int ch, const Program &p) {
+  if (ch < 0 || ch >= CHANNELS) return;
+  portENTER_CRITICAL(&mux);
+  progs[ch] = p;
+  portEXIT_CRITICAL(&mux);
+  char key[4] = {'p', char('0' + ch), 0};
+  prefs.putBytes(key, &p, sizeof(Program));
+  LOGF("PROGRAMM Kanal %d gespeichert", ch);
+}
+
+Mode mode() { return pmode; }
+
+static int windowsUsed(const Day &d) {
+  int n = 0;
+  for (const Window &w : d.w)
+    if (w.on != w.off) n++;
+  return n;
+}
+
+bool setMode(Mode m, String *why) {
+  if (m == Mode::Original) {
+    String bad;
+    for (int c = 0; c < CHANNELS; c++) {
+      Program p = get(c);
+      for (int d = 0; d < 7; d++) {
+        bool over = windowsUsed(p.day[d]) > CLOCK_WINDOWS;
+        for (const Window &w : p.day[d].w)
+          if (w.on != w.off && w.on > w.off) over = true;   // über Mitternacht kann die Uhr nicht
+        if (over) bad += String(bad.length() ? ", " : "") + CH[c] + " " + WD[d];
+      }
+    }
+    if (bad.length()) {
+      if (why) *why = "Diese Programme passen nicht ins Uhrmodell (max. 4 Zeitraeume, 0-24 Uhr): " + bad;
+      return false;
+    }
+  }
+  pmode = m;
+  prefs.putUChar("mode", (uint8_t)m);
+  LOGF("EINST Programmmodus %s", m == Mode::Original ? "Original" : "Erweitert");
+  return true;
+}
+
+bool setDays(int ch, uint8_t dayMask, const Window *w, int n, String *why) {
+  dayMask &= 0x7F;
+  if (ch < 0 || ch >= CHANNELS || dayMask == 0) { if (why) *why = "Kanal oder Tage ungueltig"; return false; }
+  int maxW = pmode == Mode::Original ? CLOCK_WINDOWS : WINDOWS;
+  if (n > maxW) { if (why) *why = "Hoechstens " + String(maxW) + " Zeitraeume je Tag"; return false; }
+  for (int i = 0; i < n; i++) {
+    if (w[i].on > 1440 || w[i].off > 1440 || w[i].on == w[i].off) { if (why) *why = "Zeitraum ungueltig"; return false; }
+    if (w[i].on > w[i].off && pmode == Mode::Original) {   // erweitert: über Mitternacht erlaubt (z. B. 22:00-06:00)
+      if (why) *why = "Originalmodus: AUS muss nach AN liegen (Zeitraum innerhalb 0-24 Uhr)";
+      return false;
+    }
+  }
+  if (pmode == Mode::Original && dayMask != 0x7F && (dayMask & (dayMask - 1))) {
+    if (why) *why = "Originalmodus: nur ein einzelner Tag oder die ganze Woche (Tagesgruppen im erweiterten Modus)";
+    return false;
+  }
+  Program p = get(ch);
+  Day day = {};
+  for (int i = 0; i < n; i++) day.w[i] = w[i];
+  for (int d = 0; d < 7; d++)
+    if (dayMask & (1u << d)) p.day[d] = day;
+  set(ch, p);
+  return true;
+}
+
+String nowText() {
+  if (!timeValid()) return "--";
+  static const char *wd[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
+  time_t t = time(nullptr);
+  struct tm lt;
+  localtime_r(&t, &lt);
+  char b[16];
+  snprintf(b, sizeof(b), "%s %02d:%02d", wd[lt.tm_wday], lt.tm_hour, lt.tm_min);
+  return b;
+}
+}  // namespace prog

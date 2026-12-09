@@ -1,0 +1,10 @@
+2026-12-07 22:31:27.622 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 22:31:27.667 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 22:31:28.949 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 22:31:30.498 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 22:31:51.979 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 22:33:19.005 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 22:37:24.015 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 22:37:28.321 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 22:38:18.495 [Thread-1] INFO  Auto-routing was completed in 6 minute(s) 26,51 seconds.
+2026-12-07 22:38:18.658 [Thread-1] INFO  Saving 'x4board_pcba.ses'...

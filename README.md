@@ -1,0 +1,107 @@
+# Viessmann Trimatik-MC/B: Bus A/B und ESP32-Erweiterung
+
+Reverse-Engineering der Viessmann **Trimatik-MC/B** (Nr. 7450 361) und eine ESP32-S3-Platine, die in der
+Regelung mitliest und bei Bedarf Schaltuhr und Bedienfeld übernimmt (Display + Web-UI im Heimnetz).
+
+Gemessen an einer Ersatzteil-Regelung mit Dummy-Fühlern (Anlagenschema A), Oszi Voltcraft DSO-3062C
+(= Hantek DSO5062B) und Arduino-Uno-Mitlesern.
+
+## Stand (Dezember 2026)
+
+- **Bus A/B** (CPU ↔ Schaltuhr, 1200 Bd 8E1) vollständig entschlüsselt: [BUSPROTOKOLL.md](BUSPROTOKOLL.md)
+- **Bedienfeld**: 6 Drehschalter (4-Bit-Kodierung) + 2 LEDs, Matrix-Abfrage über X4 dekodiert
+- **Stecker 58** (Fernbedienung-F): PWM-Telegramme gemessen, ohne Fernbedienung nur Abfragen, nicht weiter verfolgt
+- **X4-Board v2.3** (KiCad) fertig entworfen, Firmware `x4esp` im Grundgerüst
+- **Noch nicht am Gerät erprobt:** Platine und Firmware sind ein Prototyp. Nachbau derzeit nur für Leute, die selbst messen und Fehler suchen können.
+
+## Viessmann-Teile
+
+| Teil | Nummer |
+|---|---|
+| Regelung Trimatik-MC/B | 7450 361 |
+| CPU-Platine (Intel 80C52) | 7458365 |
+| Schaltuhr-Platine (X1–X4, passiv) | 7458366 (Aufdruck VI7407130) |
+| Fernbedienung-F (Stecker 58, nicht vorhanden) | 7450025 |
+| Betriebsanleitung / Diagnose- und Codieranleitung | 5581081 / 4536698 |
+
+## Wie baue ich das nach?
+
+Kurzfassung, Details stehen in den verlinkten Dateien. **Vorher die Sicherheitshinweise unten lesen.**
+
+1. **Passt meine Regelung?** Trimatik-MC/B mit Schaltuhr-Platine 7458366 und CPU-Platine 7458365: Zwischen beiden
+   läuft ein 26-poliges Flachkabel (X4). Die X4-Belegung steht in `messungen/X4_messtabelle.md`, das Protokoll in
+   [BUSPROTOKOLL.md](BUSPROTOKOLL.md). Andere Trimatik-Ausführungen können abweichen.
+2. **Variante wählen:**
+   - **Handlöt-Variante** (`hardware/x4_pcb/fab/`): bedrahtete Teile, Widerstände und Dioden 1206, alles selbst löten.
+   - **Bestückungsvariante PCBA** (`hardware/x4_pcb/fab_pcba/`): SMD wird von einem Bestückungsservice bestückt,
+     nur Stecker, Buchsenleisten und Netzteil lötet man selbst.
+3. **Platine fertigen lassen:** bei einem Leiterplattenfertiger nach Wahl das Gerber-ZIP (`x4board_gerber.zip`)
+   hochladen: 2 Lagen, 1,6 mm, 143 × 100 mm. Für die PCBA-Variante zusätzlich Stückliste und Positionsdatei aus
+   `fab_pcba/bestueckung/` hochladen und in der Vorschau Lage und Polarität der gepolten Teile prüfen
+   (siehe [hardware/x4_pcb/README.md](hardware/x4_pcb/README.md)).
+4. **Teile kaufen:** [hardware/bestellliste/](hardware/bestellliste/) enthält eine Teileliste mit Reichelt-Artikelnummern
+   als Kaufhilfe, auch als CSV zum Import in den Warenkorb (`bestellliste_reichelt.csv` bzw. `_pcba.csv` für die
+   THT-Teile der PCBA-Variante). Dazu:
+   - ESP32-S3-DevKit **N16R8** (Pinbelegung DevKitC-1; Reihenabstand des Klons nachmessen, siehe Hardware-README),
+   - zwei neue 26-polige Flachkabel (CPU-Platine → J1, J2 → Schaltuhr-Platine); das Originalkabel bleibt für den Rückbau,
+   - optional: 3,1"-E-Paper GDEY031T10-T21 + Adapter ESP32-FTS02-CV031 (das Display ist nicht nötig, alles geht auch
+     über die Web-UI) und DS18B20 für Vor-/Rücklauf.
+5. **Bestücken und prüfen:** Reihenfolge und Prüfschritte vor dem ersten Netzanschluss in
+   [hardware/x4_pcb/README.md](hardware/x4_pcb/README.md), Abschnitt „Bestücken“ (u. a. Durchgang J1 ↔ J2 an allen
+   26 Pins bei stromlosen Relais, kein Kurzschluss 5 V / 3V3, erster Test ohne DevKit).
+6. **Firmware flashen:** [firmware/x4esp/](firmware/x4esp/) mit PlatformIO bauen, `include/secrets.h` aus
+   `secrets.h.example` anlegen (WLAN, OTA-Passwort). Erstes Flashen über den UART-USB-Anschluss des DevKit, Board
+   dabei **nicht** in der Regelung; den nativen USB-Anschluss nie benutzen. Später Updates per OTA.
+7. **Einbau:** Regelung **spannungsfrei** schalten. Platine in den freien Einschub über der CPU-Platine,
+   Isolierfolie darunter. Kabel CPU-Platine → J1 „CPU“, J2 „→ X4 Platine“ → Schaltuhr-Platine, 230 V an X1.
+   Ohne Strom oder bei gezogenem Jumper JP1 ist alles wie original durchverbunden.
+8. **Inbetriebnahme:** Nach dem Flashen liest der ESP **nur mit** (Steuerungslevel 0). Erst prüfen, ob Messwerte,
+   Schalterstellungen und Schaltuhr-Kanäle in der Web-UI stimmen; erst danach eine Übernahme (Level 1–3) einschalten.
+   Am besten zuerst an einer Test-Regelung mit Festwiderständen statt Fühlern ausprobieren.
+
+## Ordner
+
+| Ordner | Inhalt |
+|---|---|
+| [BUSPROTOKOLL.md](BUSPROTOKOLL.md) | Protokoll Bus A/B (Abfragen, Messwerte, Relais, Codierung) |
+| [NOTES.md](NOTES.md) | Laborbuch: alle Messungen und Entscheidungen in zeitlicher Reihenfolge |
+| [hardware/x4_pcb/](hardware/x4_pcb/) | X4-Board (KiCad, Generator-Skripte, Fertigungsdaten), Mängelliste nächste Version |
+| [hardware/schaltplan/](hardware/schaltplan/) | Schaltplan-Beschreibung `esp32_x3_schaltplan.md` (Pflichtregeln für die Firmware), HTML-Fassungen |
+| [hardware/bestellliste/](hardware/bestellliste/) | Bestellliste Reichelt (Markdown + CSV im Reichelt-Importformat) |
+| [firmware/x4esp/](firmware/x4esp/) | Firmware ESP32-S3 (PlatformIO, Arduino-Core) |
+| [uno/](uno/) | Arduino-Uno-Helfer: `bus_sniff` (Mitleser A/B), `bus_emu` (Schaltuhr-Emulator), `panel_scan` (Schalterkodierung), `ds18b20_check` |
+| [oszi/](oszi/) | Python-Client für das Hantek-Oszi (`hantek.py`) und Mess-/Auswerteskripte |
+| [messungen/](messungen/) | Rohdaten und Screenshots: `stecker58/`, `ab/` (Bus A/B), `x4scope/` (X4-Flachkabel), Messtabellen X3/X4 |
+| [doku/](doku/) | `archiv/` (ältere Schaltplanstände) |
+
+Anleitungen, Datenblätter und Forumsmaterial von Dritten sind hier nicht enthalten.
+
+## Oszi-Skripte
+
+`oszi/hantek.py` spricht das Hantek-USB-Protokoll (kein SCPI). Einstellungen per Settings-Write wirken teils nur
+in der Anzeige; Zeitbasis und Triggermodus deshalb über Tastendrücke setzen. Vor jeder Aufnahme Trigger auf
+Normal stellen und das Menü schließen (Details in `NOTES.md`, Abschnitt „Oszi“). Skripte schreiben in das
+aktuelle Verzeichnis bzw. nach `messungen/x4scope/`.
+
+## Danke
+
+- [TrimatikLogger](https://github.com/cenders77/TrimatikLogger) von Christian-77: Grundlage für das Protokoll A/B
+- Viessmann Community, Thread 321028 (Trimatik-MC, Stecker 58)
+
+## Lizenz
+
+Copyright © 2026 Andreas Jutzy (GitHub [anju0001](https://github.com/anju0001), [blog.schmuffeln.de](https://blog.schmuffeln.de)).
+
+Alles in diesem Repository (Firmware, Skripte, Platine/KiCad-Daten, Schaltpläne, Dokumentation, Messdaten) steht unter
+**[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de)**, Volltext in [LICENSE](LICENSE):
+nachbauen, ändern und weitergeben für private und andere **nicht kommerzielle** Zwecke mit Namensnennung und unter
+gleichen Bedingungen.
+
+**Kommerzielle Nutzung** (z. B. Verkauf von Platinen, Bausätzen oder fertigen Geräten, Einbau gegen Bezahlung,
+Verwendung in Produkten) ist nur mit vorheriger Genehmigung erlaubt. Anfrage bitte über GitHub (anju0001) oder
+den Blog.
+
+## Achtung
+
+Arbeiten in der Regelung nur spannungsfrei. Auf X4-18 liegen ≈ 23 V, auf dem Board 230 V.
+Alles ohne Gewähr, Nachbau auf eigenes Risiko.
