@@ -59,6 +59,38 @@ Kurzfassung, Details stehen in den verlinkten Dateien. **Vorher die Sicherheitsh
    Schalterstellungen und Schaltuhr-Kanäle in der Web-UI stimmen; erst danach eine Übernahme (Level 1–3) einschalten.
    Am besten zuerst an einer Test-Regelung mit Festwiderständen statt Fühlern ausprobieren.
 
+## Display (optional)
+
+Für die Bedienung direkt an der Regelung gibt es die Option eines **3,1"-E-Paper-Displays mit Touch**. Es ist nicht
+nötig: Alles lässt sich genauso über die Web-UI im Heimnetz anzeigen und steuern.
+
+- **Teile:** Good Display **GDEY031T10-T21** (240 × 320, schwarz/weiß, Treiber UC8253 über SPI, kapazitiver Touch FT6336U
+  über I2C) und der passende Adapter **ESP32-FTS02-CV031**. Am Adapter den Schalter „Resistance_select“ auf **0,47 Ω**
+  (UC-Treiber) stellen; **keine 5 V** an den Adapter legen (versorgt wird aus 3,3 V über J3).
+- **Bedienkonzept:** Das Display zeigt an und schaltet. Symbole in den Ecken: **Schloss** (Schaltfunktionen gesperrt,
+  lang drücken = frei), **„!“** (Meldungen, antippen öffnet den Klartext), **Zahnrad** (Einstellungen, u. a.
+  Steuerungslevel). Ruheanzeige und Gestaltung sind noch in Arbeit, der Display-Teil der Firmware folgt.
+- **Einbau:** Display und Adapter sitzen abgesetzt von der Platine, z. B. in einem Ausschnitt der Frontabdeckung
+  (sichtbarer Bereich ≈ 48 × 64 mm). Den Adapter mit Abstandsbolzen befestigen, damit das Kabel nicht an den Flexen zieht.
+- **Anschluss:** Platine **J3** (Wannenstecker 2 × 7, gewinkelt) → 14-poliges Flachkabel → am Adapter eine Stiftleiste 2 × 20,
+  die in dessen Pi-Buchse steckt; die 14 Adern werden an die Stiftleiste gelötet:
+
+  | J3 | Signal (ESP32-S3) | Adapter P1 |
+  |---|---|---|
+  | 1 | 3V3 | 1 |
+  | 2, 4, 10, 13 | GND | 6, 9, 14, 20 |
+  | 3 | SCK (über 47 Ω) | 23 |
+  | 5 | MOSI (über 47 Ω) | 19 |
+  | 6 | CS (IO10) | 24 |
+  | 7 | D/C (IO9) | 22 |
+  | 8 | BUSY (IO14) | 18 |
+  | 9 | RST (EN) | 11 **und** 37 (an der Stiftleiste brücken) |
+  | 11 | Touch-SDA (IO43) | 33 |
+  | 12 | Touch-SCL (IO0) | 31 |
+  | 14 | Touch-INT (IO3) | 35 |
+
+  Kaufhilfe für Stecker, Flachkabel und Stiftleiste: [hardware/bestellliste/](hardware/bestellliste/).
+
 ## Ordner
 
 | Ordner | Inhalt |
