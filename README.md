@@ -14,6 +14,52 @@ Regelung mitliest und bei Bedarf Schaltuhr und Bedienfeld übernimmt (Display + 
 Gemessen an einer Ersatzteil-Regelung mit Dummy-Fühlern (Anlagenschema A), Oszi Voltcraft DSO-3062C
 (= Hantek DSO5062B) und Arduino-Uno-Mitlesern.
 
+## Was kann dieses Projekt?
+
+Ziel ist ein ESP32-Board, das unsichtbar im X4-Flachkabel der Regelung sitzt. Was davon in der Firmware schon steckt
+und was noch kommt, steht in [firmware/x4esp/README.md](firmware/x4esp/README.md).
+
+**1. Logger (Standard, nur mitlesen)**
+Nach dem Einbau liest der ESP nur mit und greift nirgends ein (Steuerungslevel 0). Er sieht alles, was zwischen
+CPU, Schaltuhr und Bedienfeld läuft:
+- Temperaturen: außen, Kessel, Speicher (Warmwasser), Anzeige der Schaltuhr; optional Vor- und Rücklauf über 2 × DS18B20
+- Relais: Brenner, Heizkreispumpe(n), Speicherladepumpe, Zirkulation, Mischer
+- Stellungen der 6 Drehknöpfe und der Pumpenschalter, Zustand der beiden LEDs
+- Schaltuhr: welche Kanäle gerade ein sind (Heizkreis A/B, Warmwasser, Zirkulation), Datumswechsel, Codierebene
+- Störmeldungen und die Codierung der Regelung (nur lesen)
+
+Anzeige über Web-UI und optionales Display. Eine Anbindung an MQTT / Home Assistant für den Loggerbetrieb ist
+vorgemerkt. Wer nur Daten will, kommt auch ohne Platine aus: das Protokoll steht in [BUSPROTOKOLL.md](BUSPROTOKOLL.md),
+ein einfacher Mitleser mit Arduino Uno liegt in `uno/bus_sniff/`.
+
+**2. Steuerung (auf Wunsch)**
+Der ESP kann Bedienfeld und/oder Schaltuhr übernehmen. Dazu spielt er der CPU die Knöpfe und die Schaltuhr vor,
+die Regelung selbst bleibt unverändert und regelt wie gewohnt.
+
+| Steuerungslevel | Drehknöpfe / Pumpenschalter | Kanäle / Zeitprogramme |
+|---|---|---|
+| 0 nur mitlesen (Standard) | Original-Bedienfeld | Original-Schaltuhr |
+| 1 Vollsteuerung | ESP | ESP |
+| 2 nur Kanäle (Schaltuhr-Ersatz) | Original-Bedienfeld | ESP |
+| 3 nur Schalter | ESP | Original-Schaltuhr |
+
+- **Zeitprogramme im ESP:** bis zu 10 Zeiträume pro Tag und Kanal, Tage frei kombinierbar, auch über Mitternacht;
+  Uhrzeit per NTP. Alternativ ein Modus, der genau dem Modell der Original-Schaltuhr entspricht.
+- **Programme der Schaltuhr lernen:** Der ESP beobachtet eine Woche lang, wann die Uhr schaltet, und kann diese Zeiten
+  auf Anforderung übernehmen.
+- **Vorrang mit Hinweis:** Steuert der ESP einen Teil, gelten seine Werte; wer trotzdem am Original dreht, bekommt einen
+  Hinweis („!“ am Display bzw. in der Web-UI).
+- **Codierung ändern** nur in einem geschützten Expertenmodus mit Freigabecode, Gefahrenhinweis und Bestätigung.
+- **Bedienung:** Web-UI im Heimnetz (Status als gezeichnetes Bedienfeld, Wochenplan-Editor, Meldungen, Einstellungen)
+  und optional das Touch-Display direkt an der Regelung. Updates per OTA.
+
+**3. Sicherheit: im Zweifel original**
+- Fünf Relais trennen nur die nötigen Leitungen auf. **Stromlos ist alles wie original durchverbunden** (Bypass), ebenso
+  bei gezogenem Jumper JP1.
+- Ein Hardware-Watchdog lässt die Relais abfallen, wenn die Firmware hängt. Die Firmware prüft sich selbst (Rücklesen
+  der Ausgänge, Prüfimpuls auf dem Bus) und geht bei Fehlern in den Bypass.
+- Das Originalkabel bleibt unangetastet, der Rückbau ist jederzeit möglich.
+
 ## Stand (Dezember 2026)
 
 - **Bus A/B** (CPU ↔ Schaltuhr, 1200 Bd 8E1) vollständig entschlüsselt: [BUSPROTOKOLL.md](BUSPROTOKOLL.md)
