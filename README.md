@@ -26,7 +26,7 @@ und was noch kommt, steht in [firmware/x4esp/README.md](firmware/x4esp/README.md
 **1. Logger (Standard, nur mitlesen)**
 Nach dem Einbau liest der ESP nur mit und greift nirgends ein (Steuerungslevel 0). Er sieht alles, was zwischen
 CPU, Schaltuhr und Bedienfeld läuft:
-- Temperaturen: außen, Kessel, Speicher (Warmwasser), Anzeige der Schaltuhr; optional Vor- und Rücklauf über 2 × DS18B20
+- Temperaturen: außen, Kessel, Speicher (Warmwasser), Vorlauf Mischerkreis (wenn vorhanden), Anzeige der Schaltuhr; optional Vor- und Rücklauf über 2 × DS18B20
 - Relais: Brenner, Heizkreispumpe(n), Speicherladepumpe, Zirkulation, Mischer
 - Stellungen der 6 Drehknöpfe und der Pumpenschalter, Zustand der beiden LEDs
 - Schaltuhr: welche Kanäle gerade ein sind (Heizkreis A/B, Warmwasser, Zirkulation), Datumswechsel, Codierebene
