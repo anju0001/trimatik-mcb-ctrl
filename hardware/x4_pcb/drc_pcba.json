@@ -1,0 +1,4202 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-07T22:38:22+0100",
+    "kicad_version": "9.0.2",
+    "schematic_parity": [],
+    "source": "x4board_pcba.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Bestückungsdruck von Platinenkante abgeschnitten",
+            "items": [
+                {
+                    "description": "Abschnitt auf Edge.Cuts",
+                    "pos": {
+                        "x": 28.0,
+                        "y": 9.0
+                    },
+                    "uuid": "fb8dbe51-695c-4dd1-8542-a55b5736acac"
+                },
+                {
+                    "description": "Platinen-Text \"J3 Display\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 28.7,
+                        "y": 7.0
+                    },
+                    "uuid": "ca70ff07-edb2-42fa-9597-35ad0e2c5f48"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Bestückungsdruck von Platinenkante abgeschnitten",
+            "items": [
+                {
+                    "description": "Abschnitt auf Edge.Cuts",
+                    "pos": {
+                        "x": 28.0,
+                        "y": 26.0
+                    },
+                    "uuid": "004a8d2e-e2e1-4160-a699-56d2cb3c2347"
+                },
+                {
+                    "description": "Abschnitt von J3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 9.73
+                    },
+                    "uuid": "dd63585f-eac8-45fc-8998-3c0d9ab30cc4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Bestückungsdruck von Platinenkante abgeschnitten",
+            "items": [
+                {
+                    "description": "Abschnitt auf Edge.Cuts",
+                    "pos": {
+                        "x": 28.0,
+                        "y": 26.0
+                    },
+                    "uuid": "004a8d2e-e2e1-4160-a699-56d2cb3c2347"
+                },
+                {
+                    "description": "Abschnitt von PS1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 29.81,
+                        "y": 25.42
+                    },
+                    "uuid": "59899fe5-8382-42c0-805b-080b61ab6350"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Bestückungsdruck von Platinenkante abgeschnitten",
+            "items": [
+                {
+                    "description": "Abschnitt auf Edge.Cuts",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 26.0
+                    },
+                    "uuid": "81af11d6-46ac-4fb3-b22e-630f1a334b79"
+                },
+                {
+                    "description": "Abschnitt von PS1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 29.81,
+                        "y": 25.42
+                    },
+                    "uuid": "543b2229-0e98-4205-8c6d-b0a09d99f3a1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Die aktuelle Konfiguration enthält nicht die Footprint-Bibliothek \"x4board\".",
+            "items": [
+                {
+                    "description": "Footprint RV1",
+                    "pos": {
+                        "x": 19.6,
+                        "y": 18.0
+                    },
+                    "uuid": "b632db94-28a4-429b-a8d6-b258b90ede0f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,7000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"X4-11 x Sp.B\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 85.11,
+                        "y": 48.2
+                    },
+                    "uuid": "01d0f22e-d2c4-442e-95bf-ea29f154a8be"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R73 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 92.24
+                    },
+                    "uuid": "05b10e5d-2263-4d2a-8eb1-ad1342c66c3f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C7\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 39.0,
+                        "y": 57.7
+                    },
+                    "uuid": "0ccd7420-0da4-4c9d-bff1-f317ac8021f5"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R71 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 82.08
+                    },
+                    "uuid": "0dbe4b89-945f-4a3f-8eea-179b868a01d3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R6 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 129.85,
+                        "y": 34.8
+                    },
+                    "uuid": "0e85ba4a-009d-4a13-9ac4-098afccb6938"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R16 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 71.0
+                    },
+                    "uuid": "0eaba8d5-e556-4439-8a3e-21d7020ef30f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D26\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 79.539999
+                    },
+                    "uuid": "1524e508-7267-4207-b5a5-0a28036f1d1f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D16\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 40.5
+                    },
+                    "uuid": "159f3b6b-ae52-4593-89e5-b8a1561b6e8c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D1\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 125.5,
+                        "y": 18.5
+                    },
+                    "uuid": "15c951cf-ad98-473b-909c-a9866d0432c6"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,7000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"X4-22 x Sp.B\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 85.11,
+                        "y": 97.4
+                    },
+                    "uuid": "16c19581-c19d-4bd2-8916-3f18d135adad"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R36 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 50.0
+                    },
+                    "uuid": "1dfe5915-97ce-4b7f-83ae-d60e75f81f28"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D24\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 65.099999
+                    },
+                    "uuid": "204449d2-ecb4-4992-a0ea-f548a2a96474"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R38 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 53.0
+                    },
+                    "uuid": "210e48c3-df1b-4288-ac21-9caa664dda4f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R66 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 77.0
+                    },
+                    "uuid": "21270f32-31a0-4943-a1b1-ca80ba3a2648"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R11 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 89.0
+                    },
+                    "uuid": "2248ef8d-1c75-4bd4-8fe4-ef2cbf844cd6"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R44\n47\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 42.2,
+                        "y": 20.875
+                    },
+                    "uuid": "26411eb7-f0e9-4b02-80db-979e260f202e"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R33 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 59.0
+                    },
+                    "uuid": "28e25804-3f24-4bdd-9834-46d9a86e13ed"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D30\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 79.539999
+                    },
+                    "uuid": "2eb2509d-f171-42e0-9fa4-8268a6265b44"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D12\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 40.5
+                    },
+                    "uuid": "3184eb3f-ba11-4fde-925a-1580c1c69cf3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R23 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 80.0
+                    },
+                    "uuid": "331f6baa-a317-4242-a362-e214e99b5692"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R68\n1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 87.16
+                    },
+                    "uuid": "33a996b5-4b7d-4745-8abb-e9394ea6cc60"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R25 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 74.0
+                    },
+                    "uuid": "361fdd33-a13e-4e00-980d-83349a4987e6"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R34 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 62.0
+                    },
+                    "uuid": "36b2425a-fb3d-4014-84dc-a317adf9132f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,7000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"X4-11 x Sp.A\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 63.41,
+                        "y": 48.2
+                    },
+                    "uuid": "39c706c9-e70d-4874-85a6-9a2ad5d27e7f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D20\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 65.099999
+                    },
+                    "uuid": "3aaabb3c-2afb-4904-a485-f04ce90096f5"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R35 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 62.0
+                    },
+                    "uuid": "3b5497fe-e3fd-4e86-9ac2-8357306fc596"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D18\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 54.94
+                    },
+                    "uuid": "3ca286a7-e75b-446a-a5d5-4b2fc448cd60"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D23 1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 96.649999,
+                        "y": 60.019999
+                    },
+                    "uuid": "3da638d4-c3a4-4568-9923-99a45a2570f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R43\n470k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 99.15,
+                        "y": 79.8
+                    },
+                    "uuid": "420495b9-afb0-432c-87e1-ccb63491d515"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,7000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"X4-16 x Sp.B\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 39.9,
+                        "y": 72.4
+                    },
+                    "uuid": "44865075-575e-4228-89a4-26fb6e1ee8ef"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R4 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 115.15,
+                        "y": 34.8
+                    },
+                    "uuid": "4652a608-490e-484f-81d2-6f95b7679d43"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D11\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 35.42
+                    },
+                    "uuid": "4663213d-c5d4-434e-8332-eca0cb6acea6"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D10\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 30.34
+                    },
+                    "uuid": "46d70373-23cf-4572-bf5b-8df8993d63f7"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R74 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 17.15,
+                        "y": 67.4
+                    },
+                    "uuid": "492cc119-3866-486c-a087-4e672484a44e"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R51\n1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 32.879999
+                    },
+                    "uuid": "495739c3-11d2-4123-a31f-4040b42128f8"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,7000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"X4-17 x Sp.B\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 85.11,
+                        "y": 72.8
+                    },
+                    "uuid": "4b36d6e7-6d04-4b02-aafa-ded2aa1ca897"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C9\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 132.0,
+                        "y": 18.5
+                    },
+                    "uuid": "4d1088a9-775b-4aba-a264-5a5c4fcefb6c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D15 1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 96.649999,
+                        "y": 35.42
+                    },
+                    "uuid": "4f2b59b3-cab6-487c-80c9-a5699dc3ac86"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D27\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 84.62
+                    },
+                    "uuid": "531fcac4-4987-430a-bec6-ee58d31e29d1"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R30 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 68.0
+                    },
+                    "uuid": "54493377-0fbf-435a-a3a3-bf9693ee95c0"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,7000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"X4-22 x Sp.A\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 63.41,
+                        "y": 97.4
+                    },
+                    "uuid": "595fed37-0566-4776-80aa-eaf7d06ccc8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R8 4k7\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 129.85,
+                        "y": 40.599999
+                    },
+                    "uuid": "5bd0ef44-72ed-49ce-9fdb-085b1d459158"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R15 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 77.0
+                    },
+                    "uuid": "5ccde7de-47dd-4750-a2f7-e82f12c6002c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R47\n100\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 36.5,
+                        "y": 84.4
+                    },
+                    "uuid": "5e7691c8-ff84-4ed9-8f54-621e8f92b5d5"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D21\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 70.18
+                    },
+                    "uuid": "60cc09ff-5a97-4fb7-bc5b-17f84484c505"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R62 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 52.4
+                    },
+                    "uuid": "60f35d3f-04e8-40a7-a395-1230b43e9f44"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C8\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.0,
+                        "y": 88.5
+                    },
+                    "uuid": "65c6be4b-f395-4f6f-9058-e2dc37ef278d"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D19\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 60.019999
+                    },
+                    "uuid": "673c9a89-7df6-422d-9098-6fe2ba6c3388"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R27 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 65.0
+                    },
+                    "uuid": "69247e91-3c51-4227-bc4e-de61edd950eb"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R37 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 50.0
+                    },
+                    "uuid": "6f52ceb9-3280-4c16-b9d4-7b7dcec7e91c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R58 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 52.4
+                    },
+                    "uuid": "6feaed3f-138d-419c-8fa2-428cdafcadca"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R20 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 86.0
+                    },
+                    "uuid": "71f4536d-1dce-4695-a62d-77f8b4970bbf"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D3 BAT54GW\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 130.85,
+                        "y": 37.699999
+                    },
+                    "uuid": "7272501c-3fa4-45a0-af85-5235d8332e69"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R50 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 27.8
+                    },
+                    "uuid": "73cd53dc-f651-458c-b42b-287ccb2281bc"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R45 47\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.65,
+                        "y": 18.5
+                    },
+                    "uuid": "7457475f-0840-4b61-abf2-b90aeafea444"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D34\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 35.9,
+                        "y": 69.94
+                    },
+                    "uuid": "7474e18a-de47-4a38-8280-37792473377a"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R17 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 71.0
+                    },
+                    "uuid": "75897a9b-6dd6-4251-92f0-09bf80801624"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D33\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 94.78
+                    },
+                    "uuid": "76088736-37ab-4515-828b-f82ad72a586f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D22\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 54.94
+                    },
+                    "uuid": "765bc814-157b-45b7-be66-bb7afd7983ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R63 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 57.48
+                    },
+                    "uuid": "773cc90a-505b-413d-977a-12945afb8b84"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R32 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 59.0
+                    },
+                    "uuid": "77ab226b-20ad-406a-bebe-5f23cdeed4d4"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R13 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 83.0
+                    },
+                    "uuid": "78b2f51d-ab81-45b7-9602-41d0be8c442c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C11\n2u2\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 106.0,
+                        "y": 79.8
+                    },
+                    "uuid": "78b42e12-b560-4c0b-8c27-3ddb6a1473a4"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D36 BAT54GW\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 101.0,
+                        "y": 84.399999
+                    },
+                    "uuid": "78ebad60-945a-4a73-bb79-c337e22e840e"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R64 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 62.56
+                    },
+                    "uuid": "79ace058-3427-479b-8513-491081b2993c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C13\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 21.7,
+                        "y": 93.9
+                    },
+                    "uuid": "7cf9d422-ae29-41a6-92d5-3aa3ac452250"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D25\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 70.18
+                    },
+                    "uuid": "7d6c0c57-2058-4428-b2f5-0b38e71640d7"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R28 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 47.0
+                    },
+                    "uuid": "82729aa2-f169-4ed7-a4e0-2d33793b3cf4"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R59\n1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 57.48
+                    },
+                    "uuid": "83418b0b-8600-4600-bead-7c75acaedfd1"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D13\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 45.58
+                    },
+                    "uuid": "841c6e35-4b81-4ae8-86a9-a35178fede2b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D31\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 84.62
+                    },
+                    "uuid": "86c283ee-d3ed-47aa-8bdb-806f0881db36"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R69 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 92.24
+                    },
+                    "uuid": "875a2720-6e8d-4f7c-a8a4-c82519d8ca3e"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R80\n200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 37.4
+                    },
+                    "uuid": "89c3ded2-ac1e-4334-a5de-2e87e807e282"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D32\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 89.7
+                    },
+                    "uuid": "913c0238-2565-4156-97e1-d635d03a6e47"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R3 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.85,
+                        "y": 31.9
+                    },
+                    "uuid": "917666ad-8131-4ae2-970f-9f924c01a6ec"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C10\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 38.5,
+                        "y": 18.5
+                    },
+                    "uuid": "9267bf52-41c8-4a6e-8402-02b1ee13aacb"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R12 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 83.0
+                    },
+                    "uuid": "92964da4-826f-4517-a305-0ac5ceba0b88"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R72 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 87.16
+                    },
+                    "uuid": "9357f50f-8852-4f01-99dc-d7ba27cbd61b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R39 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 53.0
+                    },
+                    "uuid": "9498da06-d618-424a-a202-6f41f7f916be"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C6\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 19.0,
+                        "y": 81.9
+                    },
+                    "uuid": "9a3a89a2-46ab-439f-b8a7-6b76ad1ccfc4"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R70 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 77.0
+                    },
+                    "uuid": "9a6eca0e-bde4-4292-8cde-30e5e29cef0b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D17\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 45.58
+                    },
+                    "uuid": "9b2bb233-1284-450a-9b92-078da48aef74"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D29\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 94.78
+                    },
+                    "uuid": "a0f1b2da-63b2-4d0a-9c1d-b565fff26a18"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R5 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 129.85,
+                        "y": 31.9
+                    },
+                    "uuid": "a1d29872-497f-40ea-8c23-13bcd01b9505"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R10 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 89.0
+                    },
+                    "uuid": "a26c1adc-a54b-4074-aef3-3f8a654ab41f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C12\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 103.5,
+                        "y": 54.599999
+                    },
+                    "uuid": "a323e1e9-92f3-41b8-a27a-314bb5c25526"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R56 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 37.959999
+                    },
+                    "uuid": "ad3648c2-2491-4c07-87f4-af4e74353f5c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R54 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 27.8
+                    },
+                    "uuid": "ae25b48b-4c49-43f1-a86d-45989ca260a6"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C5\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 73.6
+                    },
+                    "uuid": "ae26e711-7b35-4faf-a202-17cbf68125e1"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R19 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 92.0
+                    },
+                    "uuid": "b1eae9f5-1f3c-4c11-aed1-cdde6cfd225f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R18 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 92.0
+                    },
+                    "uuid": "b895226a-ac7c-4394-a8c7-d12de18761cf"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R1\n100\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 117.2,
+                        "y": 22.7
+                    },
+                    "uuid": "ba997ce3-8405-47e9-b544-e305d846cbba"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C3\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 24.4
+                    },
+                    "uuid": "bbb06b89-fdc1-4681-8704-f4b46861f4e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R57 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 43.04
+                    },
+                    "uuid": "bd0b0a5d-166a-4046-8ee6-ffa1f55a7159"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R79\n100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 34.4
+                    },
+                    "uuid": "bdb13089-ce58-4293-adcb-2f61ac783268"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D37 BAT54GW\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 40.3,
+                        "y": 78.85
+                    },
+                    "uuid": "c03171dc-faf2-4062-a046-05f21901289c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R60\n1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 62.56
+                    },
+                    "uuid": "c18ab9c2-4a36-4dc7-a373-81a29df7710b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R77\n100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 40.599999
+                    },
+                    "uuid": "c2483430-b3c0-4dc2-9217-1fc62fa48244"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R21 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 86.0
+                    },
+                    "uuid": "c38d42eb-c4cb-4dd4-b701-d7781d9cabff"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R41 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 56.0
+                    },
+                    "uuid": "c5d8ecd4-981c-4fb9-80e9-57105f99f4a1"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R53 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 43.04
+                    },
+                    "uuid": "c62cf6ed-e868-489e-8a1b-434b201ab0e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R26 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 65.0
+                    },
+                    "uuid": "c773bc63-02cc-4e5e-9054-e74ba58ac9c0"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D14\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 30.34
+                    },
+                    "uuid": "cb16fa08-ebae-44ec-81b4-d52739bd4867"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Q1\nAO3400A\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 116.0,
+                        "y": 18.5
+                    },
+                    "uuid": "cb6d099b-53c8-484f-96a7-34aa7afe2baf"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R46\n4k7\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 36.5,
+                        "y": 81.4
+                    },
+                    "uuid": "d07f8d8d-18bc-407c-b9e9-880441cf2287"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C4\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 49.0
+                    },
+                    "uuid": "d0ef39dd-eb39-4fb8-b1c1-eb6bfe6dc2e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R65 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 67.64
+                    },
+                    "uuid": "d178401f-d7e3-4f8f-a94c-36c6d1e00c68"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R31 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 68.0
+                    },
+                    "uuid": "d2f485aa-f3a8-4a5c-ba8e-1c418c1414bb"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,7000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"X4-17 x Sp.A\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 63.41,
+                        "y": 72.8
+                    },
+                    "uuid": "d45d2d1e-3cea-47d2-94aa-c17c39fae25f"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R2 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.4,
+                        "y": 24.475
+                    },
+                    "uuid": "d604f1e3-2067-4a59-a473-322b04661c35"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R9 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 136.35,
+                        "y": 22.7
+                    },
+                    "uuid": "d77beaf2-01f1-4b65-be25-310a99d8cf8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R22 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 80.0
+                    },
+                    "uuid": "d791c1c1-9423-451a-9327-c31d61a0b331"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R24 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 74.0
+                    },
+                    "uuid": "d9171c8c-f5d0-4878-8c73-0ea1d274d556"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C1\n470u\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.6,
+                        "y": 49.25
+                    },
+                    "uuid": "da629f5e-f88c-4b08-8424-6d0a1473d793"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R78 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 123.0,
+                        "y": 48.574999
+                    },
+                    "uuid": "df2028eb-9973-4f3f-a436-49e0ca74ecf8"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R7 4k7\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 115.15,
+                        "y": 37.699999
+                    },
+                    "uuid": "e0cbe277-d917-4b9b-ae0a-3b6d31760031"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D28\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 89.7
+                    },
+                    "uuid": "e1491b44-c396-48ae-915b-4a6b9bfe9dd2"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D38\nBAT54GW\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 40.3,
+                        "y": 87.2
+                    },
+                    "uuid": "e266c36b-7d91-4109-b996-3c607d7d9cde"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Q4\nAO3400A\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 120.5,
+                        "y": 18.5
+                    },
+                    "uuid": "e3612020-2a1a-4f06-b2cd-708edc8849fb"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,4500 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D35\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 35.9,
+                        "y": 75.02
+                    },
+                    "uuid": "e53def7a-39af-4cb4-a773-ace8f0bb7ef9"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R67\n1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 82.08
+                    },
+                    "uuid": "e6ef4da2-f8b0-4d2b-81d6-3844c6e9e932"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R52\n1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 37.959999
+                    },
+                    "uuid": "e9c8892a-41e5-4ad6-808d-5caa71c995ec"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R14 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 77.0
+                    },
+                    "uuid": "eade04b0-b05a-447b-8a72-4e5352bb2d46"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C2\n10u\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.5,
+                        "y": 95.0
+                    },
+                    "uuid": "edde1f9d-0148-472a-88e5-1ccfcd0b77bb"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R76 47\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 34.65,
+                        "y": 87.9
+                    },
+                    "uuid": "eecab527-7d5f-45e5-9ba1-d8af059be846"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R55 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 75.05,
+                        "y": 32.879999
+                    },
+                    "uuid": "f007831a-4ec9-4f87-945c-2ce669381785"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R75\n1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 17.15,
+                        "y": 72.48
+                    },
+                    "uuid": "f4c3b9b9-43c6-4c7d-b4ef-b9162e1d9891"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R40 100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 118.6,
+                        "y": 56.0
+                    },
+                    "uuid": "fa62a974-238c-4a5b-8cfa-abbad5c66118"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R42\n100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 129.45,
+                        "y": 22.7
+                    },
+                    "uuid": "fafb4e41-6d0f-436f-a1eb-7a0d4f0c9764"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R29 200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.049998,
+                        "y": 47.0
+                    },
+                    "uuid": "fb87ad77-3ae9-4f23-867b-afe7024976de"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Schrifthöhe außerhalb des zulässigen Bereichs (Einschränkungen aus Platinenkonfiguration zur Bestückungsdruckhöhe min. Breite 0,8000 mm; tatsächlich 0,6000 mm)",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R61 1k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 67.64
+                    },
+                    "uuid": "fcfde1cf-6e50-4400-9870-de9a95273b7b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"ESP32-S3 DevKit\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 123.325,
+                        "y": 43.4
+                    },
+                    "uuid": "07cd9176-683c-4d86-8d1e-fcceb08078cf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C7\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 39.0,
+                        "y": 57.7
+                    },
+                    "uuid": "0ccd7420-0da4-4c9d-bff1-f317ac8021f5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D26\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 79.539999
+                    },
+                    "uuid": "1524e508-7267-4207-b5a5-0a28036f1d1f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D16\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 40.5
+                    },
+                    "uuid": "159f3b6b-ae52-4593-89e5-b8a1561b6e8c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D1\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 125.5,
+                        "y": 18.5
+                    },
+                    "uuid": "15c951cf-ad98-473b-909c-a9866d0432c6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D24\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 65.099999
+                    },
+                    "uuid": "204449d2-ecb4-4992-a0ea-f548a2a96474"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D30\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 79.539999
+                    },
+                    "uuid": "2eb2509d-f171-42e0-9fa4-8268a6265b44"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D12\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 40.5
+                    },
+                    "uuid": "3184eb3f-ba11-4fde-925a-1580c1c69cf3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D20\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 65.099999
+                    },
+                    "uuid": "3aaabb3c-2afb-4904-a485-f04ce90096f5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D18\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 54.94
+                    },
+                    "uuid": "3ca286a7-e75b-446a-a5d5-4b2fc448cd60"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"U3\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 48.61,
+                        "y": 61.29
+                    },
+                    "uuid": "425ff950-e252-49f3-8905-2a75222cc65c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"U2\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 48.61,
+                        "y": 36.69
+                    },
+                    "uuid": "4462e1c4-3423-4c4f-99da-598a96eec8c5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D11\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 35.42
+                    },
+                    "uuid": "4663213d-c5d4-434e-8332-eca0cb6acea6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D10\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 30.34
+                    },
+                    "uuid": "46d70373-23cf-4572-bf5b-8df8993d63f7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C9\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 132.0,
+                        "y": 18.5
+                    },
+                    "uuid": "4d1088a9-775b-4aba-a264-5a5c4fcefb6c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D27\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 84.62
+                    },
+                    "uuid": "531fcac4-4987-430a-bec6-ee58d31e29d1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R47\n100\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 36.5,
+                        "y": 84.4
+                    },
+                    "uuid": "5e7691c8-ff84-4ed9-8f54-621e8f92b5d5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D21\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 70.18
+                    },
+                    "uuid": "60cc09ff-5a97-4fb7-bc5b-17f84484c505"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"U6\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 104.91,
+                        "y": 67.39
+                    },
+                    "uuid": "627250e6-a742-49f4-a014-983a9a2992d6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C8\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.0,
+                        "y": 88.5
+                    },
+                    "uuid": "65c6be4b-f395-4f6f-9058-e2dc37ef278d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D19\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 60.019999
+                    },
+                    "uuid": "673c9a89-7df6-422d-9098-6fe2ba6c3388"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D34\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 35.9,
+                        "y": 69.94
+                    },
+                    "uuid": "7474e18a-de47-4a38-8280-37792473377a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D33\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 94.78
+                    },
+                    "uuid": "76088736-37ab-4515-828b-f82ad72a586f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D22\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 54.94
+                    },
+                    "uuid": "765bc814-157b-45b7-be66-bb7afd7983ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C13\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 21.7,
+                        "y": 93.9
+                    },
+                    "uuid": "7cf9d422-ae29-41a6-92d5-3aa3ac452250"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D25\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 70.18
+                    },
+                    "uuid": "7d6c0c57-2058-4428-b2f5-0b38e71640d7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D13\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 45.58
+                    },
+                    "uuid": "841c6e35-4b81-4ae8-86a9-a35178fede2b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D31\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 84.62
+                    },
+                    "uuid": "86c283ee-d3ed-47aa-8bdb-806f0881db36"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R80\n200k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 37.4
+                    },
+                    "uuid": "89c3ded2-ac1e-4334-a5de-2e87e807e282"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D32\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 89.7
+                    },
+                    "uuid": "913c0238-2565-4156-97e1-d635d03a6e47"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C10\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 38.5,
+                        "y": 18.5
+                    },
+                    "uuid": "9267bf52-41c8-4a6e-8402-02b1ee13aacb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C6\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 19.0,
+                        "y": 81.9
+                    },
+                    "uuid": "9a3a89a2-46ab-439f-b8a7-6b76ad1ccfc4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D17\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 45.58
+                    },
+                    "uuid": "9b2bb233-1284-450a-9b92-078da48aef74"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D29\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 94.78
+                    },
+                    "uuid": "a0f1b2da-63b2-4d0a-9c1d-b565fff26a18"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C12\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 103.5,
+                        "y": 54.599999
+                    },
+                    "uuid": "a323e1e9-92f3-41b8-a27a-314bb5c25526"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C5\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 73.6
+                    },
+                    "uuid": "ae26e711-7b35-4faf-a202-17cbf68125e1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R1\n100\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 117.2,
+                        "y": 22.7
+                    },
+                    "uuid": "ba997ce3-8405-47e9-b544-e305d846cbba"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C3\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 24.4
+                    },
+                    "uuid": "bbb06b89-fdc1-4681-8704-f4b46861f4e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R79\n100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 34.4
+                    },
+                    "uuid": "bdb13089-ce58-4293-adcb-2f61ac783268"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"USB hinten\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 123.325,
+                        "y": 41.8
+                    },
+                    "uuid": "c188d8ea-a090-416a-a354-c75562cdf213"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R77\n100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 40.599999
+                    },
+                    "uuid": "c2483430-b3c0-4dc2-9217-1fc62fa48244"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D14\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.799999,
+                        "y": 30.34
+                    },
+                    "uuid": "cb16fa08-ebae-44ec-81b4-d52739bd4867"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Q1\nAO3400A\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 116.0,
+                        "y": 18.5
+                    },
+                    "uuid": "cb6d099b-53c8-484f-96a7-34aa7afe2baf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"U5\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 12.409999,
+                        "y": 76.289999
+                    },
+                    "uuid": "cbe94881-73fd-4261-ae6e-7d0696a01555"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"R46\n4k7\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 36.5,
+                        "y": 81.4
+                    },
+                    "uuid": "d07f8d8d-18bc-407c-b9e9-880441cf2287"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C4\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 49.0
+                    },
+                    "uuid": "d0ef39dd-eb39-4fb8-b1c1-eb6bfe6dc2e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C1\n470u\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.6,
+                        "y": 49.25
+                    },
+                    "uuid": "da629f5e-f88c-4b08-8424-6d0a1473d793"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D28\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 72.1,
+                        "y": 89.7
+                    },
+                    "uuid": "e1491b44-c396-48ae-915b-4a6b9bfe9dd2"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Q4\nAO3400A\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 120.5,
+                        "y": 18.5
+                    },
+                    "uuid": "e3612020-2a1a-4f06-b2cd-708edc8849fb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"D35\n1N4148W\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 35.9,
+                        "y": 75.02
+                    },
+                    "uuid": "e53def7a-39af-4cb4-a773-ace8f0bb7ef9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"U4\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 48.61,
+                        "y": 85.889999
+                    },
+                    "uuid": "fea98942-4c04-4e8e-bf51-34dd3ff8d21f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"J5 DS18B20 1-Wire\" auf B.Silkscreen",
+                    "pos": {
+                        "x": 30.9,
+                        "y": 93.0
+                    },
+                    "uuid": "1e1caa97-2f68-4111-b465-b998374efd57"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"J1 <- CPU-Board\" auf B.Silkscreen",
+                    "pos": {
+                        "x": 116.8,
+                        "y": 12.0
+                    },
+                    "uuid": "226714f8-71e0-48e9-9f30-a6246c0f4c1f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"1 3V3 · 2 DQ · 3 GND\" auf B.Silkscreen",
+                    "pos": {
+                        "x": 12.6,
+                        "y": 95.0
+                    },
+                    "uuid": "72fc2354-bed1-46b2-a151-4f2878158dd1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"1 3V3 · 2 DQ · 3 GND\" auf B.Silkscreen",
+                    "pos": {
+                        "x": 30.9,
+                        "y": 95.0
+                    },
+                    "uuid": "8225d645-3271-46e8-ba4a-16e3d80553cb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"J3 -> Display\" auf B.Silkscreen",
+                    "pos": {
+                        "x": 40.5,
+                        "y": 12.0
+                    },
+                    "uuid": "94bce1d7-5d2f-4567-acfe-bd1efefff87c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"J4 DS18B20 1-Wire\" auf B.Silkscreen",
+                    "pos": {
+                        "x": 12.6,
+                        "y": 93.0
+                    },
+                    "uuid": "ca36506f-a49d-4320-9700-80c7e0783a49"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Platinen-Text \"J2 -> X4 Platine\" auf B.Silkscreen",
+                    "pos": {
+                        "x": 74.7,
+                        "y": 12.0
+                    },
+                    "uuid": "fd324c3b-e334-475e-a3a7-9041960f1067"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdruck schneidet Lötstoppmaske",
+            "items": [
+                {
+                    "description": "Abschnitt von J1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 101.1,
+                        "y": 16.35
+                    },
+                    "uuid": "98cad3b8-d36a-4a2b-8185-994b313660bc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 137.325,
+                        "y": 42.754999
+                    },
+                    "uuid": "a2d7fab0-9aa7-4654-a003-e81d118f11bf"
+                },
+                {
+                    "description": "Abschnitt von XL auf F.Silkscreen",
+                    "pos": {
+                        "x": 137.23,
+                        "y": 43.33
+                    },
+                    "uuid": "db7f5152-289d-4e11-aba8-7b3f867f1f34"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"ESP32-S3 DevKit\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 123.325,
+                        "y": 43.4
+                    },
+                    "uuid": "07cd9176-683c-4d86-8d1e-fcceb08078cf"
+                },
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.325,
+                        "y": 42.754999
+                    },
+                    "uuid": "6d660d9c-931c-47cf-a1f6-8d5702db7fab"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"USB hinten\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 123.325,
+                        "y": 41.8
+                    },
+                    "uuid": "c188d8ea-a090-416a-a354-c75562cdf213"
+                },
+                {
+                    "description": "Platinen-Text \"R77\n100k\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 40.599999
+                    },
+                    "uuid": "c2483430-b3c0-4dc2-9217-1fc62fa48244"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"ESP32-S3 DevKit\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 123.325,
+                        "y": 43.4
+                    },
+                    "uuid": "07cd9176-683c-4d86-8d1e-fcceb08078cf"
+                },
+                {
+                    "description": "Abschnitt von R78 auf F.Silkscreen",
+                    "pos": {
+                        "x": 122.772936,
+                        "y": 43.865
+                    },
+                    "uuid": "b9cd6be6-38a0-43fa-9177-f6ec74e90fe0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C9\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 132.0,
+                        "y": 18.5
+                    },
+                    "uuid": "4d1088a9-775b-4aba-a264-5a5c4fcefb6c"
+                },
+                {
+                    "description": "Abschnitt von C9 auf F.Silkscreen",
+                    "pos": {
+                        "x": 131.738748,
+                        "y": 17.765
+                    },
+                    "uuid": "b568218c-46fd-4888-897a-af875ad20c7c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"J1 CPU\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 97.399999,
+                        "y": 7.0
+                    },
+                    "uuid": "c855a99d-95d8-413f-b354-06c4c5c71bb1"
+                },
+                {
+                    "description": "Abschnitt von J1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 137.29,
+                        "y": 9.73
+                    },
+                    "uuid": "cb93fabd-9f45-46dd-b770-20eb5e839b57"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von XL auf F.Silkscreen",
+                    "pos": {
+                        "x": 137.23,
+                        "y": 96.73
+                    },
+                    "uuid": "6ce320eb-9cb1-449f-b963-1e8f204838d9"
+                },
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 137.325,
+                        "y": 42.754999
+                    },
+                    "uuid": "a2d7fab0-9aa7-4654-a003-e81d118f11bf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 137.325,
+                        "y": 42.754999
+                    },
+                    "uuid": "a2d7fab0-9aa7-4654-a003-e81d118f11bf"
+                },
+                {
+                    "description": "Abschnitt von XL auf F.Silkscreen",
+                    "pos": {
+                        "x": 137.23,
+                        "y": 96.73
+                    },
+                    "uuid": "fe9562d7-4151-4da4-8d48-505f6bc90f24"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von XR auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.42,
+                        "y": 96.73
+                    },
+                    "uuid": "88b64608-b71f-45c2-801c-4ded4ee19536"
+                },
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.325,
+                        "y": 99.7
+                    },
+                    "uuid": "c4d84d4e-f91f-402b-bd37-9c25b320dec1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von XR auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.42,
+                        "y": 99.33
+                    },
+                    "uuid": "5ca57d47-2b0f-427e-a346-fb11e8471bd7"
+                },
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.325,
+                        "y": 99.7
+                    },
+                    "uuid": "c4d84d4e-f91f-402b-bd37-9c25b320dec1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von XR auf F.Silkscreen",
+                    "pos": {
+                        "x": 110.75,
+                        "y": 99.33
+                    },
+                    "uuid": "6fe236b1-64b4-41df-adcc-3311855486ff"
+                },
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.325,
+                        "y": 99.7
+                    },
+                    "uuid": "c4d84d4e-f91f-402b-bd37-9c25b320dec1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von XR auf F.Silkscreen",
+                    "pos": {
+                        "x": 112.08,
+                        "y": 96.73
+                    },
+                    "uuid": "35ba6909-a1aa-4ca2-b5b7-ae1a36257382"
+                },
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.325,
+                        "y": 99.7
+                    },
+                    "uuid": "c4d84d4e-f91f-402b-bd37-9c25b320dec1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von XR auf F.Silkscreen",
+                    "pos": {
+                        "x": 112.08,
+                        "y": 43.33
+                    },
+                    "uuid": "9b41714e-0c78-4158-9ad0-3ba82e06651c"
+                },
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.325,
+                        "y": 99.7
+                    },
+                    "uuid": "c4d84d4e-f91f-402b-bd37-9c25b320dec1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C2 auf F.Silkscreen",
+                    "pos": {
+                        "x": 101.788748,
+                        "y": 94.09
+                    },
+                    "uuid": "500c7fa0-da48-4747-acfe-3bfac5b254f1"
+                },
+                {
+                    "description": "Platinen-Text \"C2\n10u\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.5,
+                        "y": 95.0
+                    },
+                    "uuid": "edde1f9d-0148-472a-88e5-1ccfcd0b77bb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C8 auf F.Silkscreen",
+                    "pos": {
+                        "x": 101.738748,
+                        "y": 87.765
+                    },
+                    "uuid": "5e07992f-460d-4985-8518-9f629c112f9d"
+                },
+                {
+                    "description": "Platinen-Text \"C8\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.0,
+                        "y": 88.5
+                    },
+                    "uuid": "65c6be4b-f395-4f6f-9058-e2dc37ef278d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C8\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 102.0,
+                        "y": 88.5
+                    },
+                    "uuid": "65c6be4b-f395-4f6f-9058-e2dc37ef278d"
+                },
+                {
+                    "description": "Abschnitt von C8 auf F.Silkscreen",
+                    "pos": {
+                        "x": 101.738748,
+                        "y": 89.235
+                    },
+                    "uuid": "ad47fe8c-86d0-4048-ba56-9f8805021eeb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C11 auf F.Silkscreen",
+                    "pos": {
+                        "x": 105.288748,
+                        "y": 78.89
+                    },
+                    "uuid": "39e392f6-b5de-4c00-80fe-aa3fc1fe6dde"
+                },
+                {
+                    "description": "Platinen-Text \"C11\n2u2\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 106.0,
+                        "y": 79.8
+                    },
+                    "uuid": "78b42e12-b560-4c0b-8c27-3ddb6a1473a4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 92.71,
+                        "y": 24.06
+                    },
+                    "uuid": "2197b234-afe4-4dcc-a4d3-46405b33a5d6"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C9 auf F.Silkscreen",
+                    "pos": {
+                        "x": 131.738748,
+                        "y": 19.235
+                    },
+                    "uuid": "3dd8f941-ff78-4ccc-8b8a-f95ecf1e99c6"
+                },
+                {
+                    "description": "Platinen-Text \"C9\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 132.0,
+                        "y": 18.5
+                    },
+                    "uuid": "4d1088a9-775b-4aba-a264-5a5c4fcefb6c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 93.21,
+                        "y": 24.06
+                    },
+                    "uuid": "7bd39fd6-0a56-4814-9385-99259d652790"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 92.71,
+                        "y": 24.06
+                    },
+                    "uuid": "5dbce4fc-601c-4568-b979-d9247cda75e7"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 94.71,
+                        "y": 24.06
+                    },
+                    "uuid": "44b0b35b-ea1f-467c-8380-64cc93460df9"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C12 auf F.Silkscreen",
+                    "pos": {
+                        "x": 103.761252,
+                        "y": 53.865
+                    },
+                    "uuid": "688e9d1c-fc2e-41b8-8dce-5eaa1c8d322a"
+                },
+                {
+                    "description": "Platinen-Text \"C12\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 103.5,
+                        "y": 54.599999
+                    },
+                    "uuid": "a323e1e9-92f3-41b8-a27a-314bb5c25526"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C12\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 103.5,
+                        "y": 54.599999
+                    },
+                    "uuid": "a323e1e9-92f3-41b8-a27a-314bb5c25526"
+                },
+                {
+                    "description": "Abschnitt von C12 auf F.Silkscreen",
+                    "pos": {
+                        "x": 103.761252,
+                        "y": 55.335
+                    },
+                    "uuid": "f6ecd62d-fd6c-45d4-b5b2-e0581b3bbd76"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 96.11,
+                        "y": 24.06
+                    },
+                    "uuid": "837118ce-0e75-4566-8540-b1fda17f81ef"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                },
+                {
+                    "description": "Abschnitt von K3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.6,
+                        "y": 24.1
+                    },
+                    "uuid": "e038776e-de65-483f-9aa0-f164cea7ab75"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 89.8,
+                        "y": 24.1
+                    },
+                    "uuid": "00267d45-c3e9-4c83-a9fe-b0040e44e4fe"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 91.9,
+                        "y": 24.1
+                    },
+                    "uuid": "317d6ba0-29e6-4f58-b16a-21f3eb0bacfe"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 46.738748,
+                        "y": 25.135
+                    },
+                    "uuid": "b2bda2b1-0577-47cd-936b-39c72e8ad8b1"
+                },
+                {
+                    "description": "Platinen-Text \"C3\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 24.4
+                    },
+                    "uuid": "bbb06b89-fdc1-4681-8704-f4b46861f4e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 46.738748,
+                        "y": 23.665
+                    },
+                    "uuid": "ae01e10b-ae95-4334-829e-768ebbbc29b9"
+                },
+                {
+                    "description": "Platinen-Text \"C3\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 24.4
+                    },
+                    "uuid": "bbb06b89-fdc1-4681-8704-f4b46861f4e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                },
+                {
+                    "description": "Abschnitt von K3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 82.21,
+                        "y": 24.06
+                    },
+                    "uuid": "e3b74e6a-1cc9-46a0-8972-c9b2fb019b8d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                },
+                {
+                    "description": "Abschnitt von K3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 83.71,
+                        "y": 24.06
+                    },
+                    "uuid": "cc57d893-304e-401c-b406-42e65dfed052"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K2 auf F.Silkscreen",
+                    "pos": {
+                        "x": 78.8,
+                        "y": 24.1
+                    },
+                    "uuid": "88dc749a-40c3-4ddc-a33d-4b40107c2b3e"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K2 auf F.Silkscreen",
+                    "pos": {
+                        "x": 80.9,
+                        "y": 17.4
+                    },
+                    "uuid": "2cd78f95-5652-41b3-baee-9f9e0a4061ee"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 81.71,
+                        "y": 24.06
+                    },
+                    "uuid": "238e8928-b643-42ae-999d-21a6c853db7c"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K2 auf F.Silkscreen",
+                    "pos": {
+                        "x": 80.9,
+                        "y": 24.1
+                    },
+                    "uuid": "82351d94-3ddc-4de7-b837-7ec17bef3363"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von K3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 85.11,
+                        "y": 24.06
+                    },
+                    "uuid": "b47584c6-5497-45a5-80ea-cec4af3e6962"
+                },
+                {
+                    "description": "Platinen-Text \"Relais K1-K5: Ruhe = Bypass\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 24.2
+                    },
+                    "uuid": "c7a656b6-9987-4031-815f-3a3badcd69b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C7\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 39.0,
+                        "y": 57.7
+                    },
+                    "uuid": "0ccd7420-0da4-4c9d-bff1-f317ac8021f5"
+                },
+                {
+                    "description": "Abschnitt von C7 auf F.Silkscreen",
+                    "pos": {
+                        "x": 38.265,
+                        "y": 57.438748
+                    },
+                    "uuid": "8aab85eb-c5d5-4cfd-b5e2-259b7b5e632c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C10 auf F.Silkscreen",
+                    "pos": {
+                        "x": 38.238748,
+                        "y": 17.765
+                    },
+                    "uuid": "3ae2b550-a233-4f54-ab05-1fe70942deee"
+                },
+                {
+                    "description": "Platinen-Text \"C10\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 38.5,
+                        "y": 18.5
+                    },
+                    "uuid": "9267bf52-41c8-4a6e-8402-02b1ee13aacb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C10\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 38.5,
+                        "y": 18.5
+                    },
+                    "uuid": "9267bf52-41c8-4a6e-8402-02b1ee13aacb"
+                },
+                {
+                    "description": "Abschnitt von C10 auf F.Silkscreen",
+                    "pos": {
+                        "x": 38.238748,
+                        "y": 19.235
+                    },
+                    "uuid": "dd708081-6fe8-4492-8144-c1e717ac2316"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"J3 Display\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 28.7,
+                        "y": 7.0
+                    },
+                    "uuid": "ca70ff07-edb2-42fa-9597-35ad0e2c5f48"
+                },
+                {
+                    "description": "Abschnitt von J3 auf F.Silkscreen",
+                    "pos": {
+                        "x": 53.35,
+                        "y": 9.73
+                    },
+                    "uuid": "dd63585f-eac8-45fc-8998-3c0d9ab30cc4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 46.738748,
+                        "y": 48.265
+                    },
+                    "uuid": "1abaec6f-55f1-4a12-afe0-96b9033c126c"
+                },
+                {
+                    "description": "Platinen-Text \"C4\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 49.0
+                    },
+                    "uuid": "d0ef39dd-eb39-4fb8-b1c1-eb6bfe6dc2e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 46.738748,
+                        "y": 49.735
+                    },
+                    "uuid": "93f985ba-a1d1-44a7-8216-71306ca49210"
+                },
+                {
+                    "description": "Platinen-Text \"C4\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 49.0
+                    },
+                    "uuid": "d0ef39dd-eb39-4fb8-b1c1-eb6bfe6dc2e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt auf F.Silkscreen",
+                    "pos": {
+                        "x": 5.0,
+                        "y": 1.0
+                    },
+                    "uuid": "743b24a1-fd4e-4316-8083-812ec53d82aa"
+                },
+                {
+                    "description": "Platinen-Text \"F1 T500mA\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 7.675,
+                        "y": 18.0
+                    },
+                    "uuid": "f2c4c8ec-de19-4a13-ae09-6b5c23e3bafc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C5 auf F.Silkscreen",
+                    "pos": {
+                        "x": 46.738748,
+                        "y": 72.865
+                    },
+                    "uuid": "3111e3fc-a61c-49e5-a226-91c7e859ab89"
+                },
+                {
+                    "description": "Platinen-Text \"C5\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 73.6
+                    },
+                    "uuid": "ae26e711-7b35-4faf-a202-17cbf68125e1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C5 auf F.Silkscreen",
+                    "pos": {
+                        "x": 46.738748,
+                        "y": 74.335
+                    },
+                    "uuid": "25b4fe7d-d782-4ff3-87c1-d4263cebffd1"
+                },
+                {
+                    "description": "Platinen-Text \"C5\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 73.6
+                    },
+                    "uuid": "ae26e711-7b35-4faf-a202-17cbf68125e1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von D38 auf F.Silkscreen",
+                    "pos": {
+                        "x": 39.3,
+                        "y": 89.56
+                    },
+                    "uuid": "4191e92e-3b34-45eb-9d0d-7340aa741f66"
+                },
+                {
+                    "description": "Platinen-Text \"D38\nBAT54GW\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 40.3,
+                        "y": 87.2
+                    },
+                    "uuid": "e266c36b-7d91-4109-b996-3c607d7d9cde"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von D38 auf F.Silkscreen",
+                    "pos": {
+                        "x": 41.3,
+                        "y": 89.56
+                    },
+                    "uuid": "2447e0a0-13ea-40a1-a058-aaebf78ea0ed"
+                },
+                {
+                    "description": "Platinen-Text \"D38\nBAT54GW\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 40.3,
+                        "y": 87.2
+                    },
+                    "uuid": "e266c36b-7d91-4109-b996-3c607d7d9cde"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Platinen-Text \"C7\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 39.0,
+                        "y": 57.7
+                    },
+                    "uuid": "0ccd7420-0da4-4c9d-bff1-f317ac8021f5"
+                },
+                {
+                    "description": "Abschnitt von C7 auf F.Silkscreen",
+                    "pos": {
+                        "x": 39.735,
+                        "y": 57.438748
+                    },
+                    "uuid": "b7f40928-cc91-4f06-a419-47b1a01511d6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 18.265,
+                        "y": 81.638748
+                    },
+                    "uuid": "60778b4d-ac6d-4ae9-8ecf-9fd08d6df0c2"
+                },
+                {
+                    "description": "Platinen-Text \"C6\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 19.0,
+                        "y": 81.9
+                    },
+                    "uuid": "9a3a89a2-46ab-439f-b8a7-6b76ad1ccfc4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C13 auf F.Silkscreen",
+                    "pos": {
+                        "x": 20.965,
+                        "y": 94.161252
+                    },
+                    "uuid": "44cbcf20-a2f0-4215-ae4b-6ea913f70aa2"
+                },
+                {
+                    "description": "Platinen-Text \"C13\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 21.7,
+                        "y": 93.9
+                    },
+                    "uuid": "7cf9d422-ae29-41a6-92d5-3aa3ac452250"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C13 auf F.Silkscreen",
+                    "pos": {
+                        "x": 22.435,
+                        "y": 94.161252
+                    },
+                    "uuid": "25942ca7-8261-498f-a306-f414980bc769"
+                },
+                {
+                    "description": "Platinen-Text \"C13\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 21.7,
+                        "y": 93.9
+                    },
+                    "uuid": "7cf9d422-ae29-41a6-92d5-3aa3ac452250"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Bestückungsdrucküberlappung",
+            "items": [
+                {
+                    "description": "Abschnitt von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 19.735,
+                        "y": 81.638748
+                    },
+                    "uuid": "783910c9-580d-4d9b-abe5-055e2270fd02"
+                },
+                {
+                    "description": "Platinen-Text \"C6\n100n\" auf F.Silkscreen",
+                    "pos": {
+                        "x": 19.0,
+                        "y": 81.9
+                    },
+                    "uuid": "9a3a89a2-46ab-439f-b8a7-6b76ad1ccfc4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}

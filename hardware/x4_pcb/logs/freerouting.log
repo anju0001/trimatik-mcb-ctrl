@@ -1,0 +1,824 @@
+2026-12-06 10:18:32.698 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 10:18:33.787 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 10:18:34.360 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 10:18:34.402 [main] WARN  Non-ansi character '|' found at position 10516 just after 'JP1'.
+2026-12-06 10:48:51.833 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 10:48:51.876 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 10:48:52.946 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 10:48:53.408 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 10:49:14.438 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 10:53:05.978 [Thread-1] WARN  There were only 14,70 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 10:56:46.291 [Thread-1] WARN  There were only 7,45 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:00:33.226 [Thread-1] WARN  There were only 6,43 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:06:57.536 [Thread-1] WARN  There were only 6,28 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:11:24.029 [Thread-1] WARN  There were only 6,16 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:15:07.187 [Thread-1] WARN  There were only 6,05 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:19:15.616 [Thread-1] WARN  There were only 6,03 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:22:44.107 [Thread-1] WARN  There were only 6,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:26:48.205 [Thread-1] WARN  There were only 6,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:30:27.719 [Thread-1] WARN  There were only 6,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:30:27.720 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-06 11:30:27.722 [Thread-1] INFO  Auto-routing was completed in 41 minute(s) 13,28 seconds.
+2026-12-06 11:30:27.864 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 11:31:15.760 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 11:31:15.828 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 11:31:16.986 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 11:31:17.825 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 11:31:38.708 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 11:32:24.770 [Thread-1] WARN  There were only 18,30 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:32:43.648 [Thread-1] WARN  There were only 7,50 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:33:02.983 [Thread-1] WARN  There were only 4,30 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:33:21.629 [Thread-1] WARN  There were only 3,05 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:33:40.816 [Thread-1] WARN  There were only 2,14 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:34:02.946 [Thread-1] WARN  There were only 2,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:34:25.554 [Thread-1] WARN  There were only 2,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:34:51.041 [Thread-1] WARN  There were only 2,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:35:31.599 [Thread-1] WARN  There were only 2,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:36:12.082 [Thread-1] WARN  There were only 2,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:36:12.084 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-06 11:36:12.087 [Thread-1] INFO  Auto-routing was completed in 4 minute(s) 33,38 seconds.
+2026-12-06 11:36:12.234 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 11:37:29.296 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 11:37:29.342 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 11:37:30.368 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 11:37:31.043 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 11:37:51.903 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 11:38:32.032 [Thread-1] INFO  Auto-routing was completed in 40,13 seconds.
+2026-12-06 11:38:32.170 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 11:55:26.389 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 11:55:26.433 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 11:55:27.455 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 11:55:28.121 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 11:55:48.805 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 11:56:33.007 [Thread-1] WARN  There were only 15,90 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:35.096 [Thread-1] WARN  There were only 8,05 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:37.161 [Thread-1] WARN  There were only 5,60 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:39.249 [Thread-1] WARN  There were only 4,74 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:41.339 [Thread-1] WARN  There were only 4,28 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:43.454 [Thread-1] WARN  There were only 4,17 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:45.514 [Thread-1] WARN  There were only 4,10 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:47.586 [Thread-1] WARN  There were only 4,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:49.716 [Thread-1] WARN  There were only 4,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:51.785 [Thread-1] WARN  There were only 4,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 11:56:51.786 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-06 11:56:51.788 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 2,98 seconds.
+2026-12-06 11:56:51.907 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 12:08:15.192 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 12:08:15.235 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 12:08:16.258 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 12:08:16.727 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 12:08:37.576 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 12:09:18.079 [Thread-1] INFO  Auto-routing was completed in 40,50 seconds.
+2026-12-06 12:09:18.240 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 12:23:52.844 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 12:23:52.892 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 12:23:53.914 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 12:23:54.695 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 12:24:15.419 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 12:25:23.143 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 7,72 seconds.
+2026-12-06 12:25:23.424 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 14:15:22.381 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 14:15:22.425 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 14:15:23.444 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 14:15:24.271 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 14:15:44.753 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 14:16:32.566 [Thread-1] INFO  Auto-routing was completed in 47,81 seconds.
+2026-12-06 14:16:32.727 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 14:17:26.043 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 14:17:26.090 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 14:17:27.123 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 14:17:27.580 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 14:17:48.526 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 14:19:09.431 [Thread-1] WARN  There were only 17,90 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:29.490 [Thread-1] WARN  There were only 15,03 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:31.703 [Thread-1] WARN  There were only 10,93 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:33.886 [Thread-1] WARN  There were only 9,11 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:36.046 [Thread-1] WARN  There were only 8,38 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:38.212 [Thread-1] WARN  There were only 7,76 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:40.377 [Thread-1] WARN  There were only 7,21 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:42.466 [Thread-1] WARN  There were only 7,06 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:44.521 [Thread-1] WARN  There were only 6,94 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:46.580 [Thread-1] WARN  There were only 6,84 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 14:19:46.582 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-06 14:19:46.583 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 58,06 seconds.
+2026-12-06 14:19:46.707 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 14:20:45.441 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 14:20:45.483 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 14:20:46.506 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 14:20:47.164 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 14:21:09.612 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 14:21:19.756 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 14:21:20.091 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 14:21:21.498 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 14:21:26.229 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 14:21:48.953 [Thread-1] INFO  Auto-routing was completed in 39,34 seconds.
+2026-12-06 14:21:49.144 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 16:38:13.701 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 16:38:13.743 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 16:38:14.764 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 16:38:15.454 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 16:38:36.537 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 16:43:55.831 [Thread-1] INFO  Auto-routing was completed in 5 minute(s) 19,29 seconds.
+2026-12-06 16:43:55.965 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 16:48:23.956 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 16:48:23.998 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 16:48:25.052 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 16:48:25.707 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 16:48:46.423 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 16:49:59.617 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 16:56:52.018 [Thread-1] INFO  Auto-routing was completed in 8 minute(s) 5,59 seconds.
+2026-12-06 16:56:52.140 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 17:05:07.417 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 17:05:07.464 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 17:05:08.509 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 17:05:09.249 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 17:05:31.257 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 17:07:53.882 [Thread-1] INFO  Auto-routing was completed in 2 minute(s) 22,62 seconds.
+2026-12-06 17:07:54.112 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 17:13:40.044 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 17:13:40.084 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 17:13:41.111 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 17:13:42.618 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 17:14:02.812 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 17:15:31.152 [Thread-1] WARN  There were only 15,90 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 17:15:31.154 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 28,34 seconds.
+2026-12-06 17:15:31.273 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 17:34:44.563 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 17:34:44.604 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 17:34:45.624 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 17:34:46.148 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 17:35:08.100 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 17:36:28.943 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 20,84 seconds.
+2026-12-06 17:36:29.094 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 17:50:40.486 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 17:50:40.528 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 17:50:41.549 [main] INFO  Opening 'x4board.dsn'...
+2026-12-06 17:50:42.830 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 17:51:03.268 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 18:02:35.127 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 18:02:35.189 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 18:02:36.221 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-06 18:02:36.792 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 18:02:58.061 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 18:05:53.108 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 18:07:11.793 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 18:07:11.841 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 18:07:12.865 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-06 18:07:13.504 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 18:07:29.443 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 18:07:29.489 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 18:07:30.511 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-06 18:07:31.094 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 18:07:52.219 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 18:08:26.180 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 18:10:29.575 [Thread-1] WARN  There were only 19,60 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:11:14.686 [Thread-1] WARN  There were only 15,95 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:11:59.067 [Thread-1] WARN  There were only 14,00 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:12:46.261 [Thread-1] WARN  There were only 14,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:13:31.776 [Thread-1] WARN  There were only 14,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:14:14.924 [Thread-1] WARN  There were only 14,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:14:58.460 [Thread-1] WARN  There were only 14,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:15:40.588 [Thread-1] WARN  There were only 14,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:16:22.255 [Thread-1] WARN  There were only 14,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:17:03.194 [Thread-1] WARN  There were only 14,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:17:03.195 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-06 18:17:03.196 [Thread-1] INFO  Auto-routing was completed in 9 minute(s) 10,98 seconds.
+2026-12-06 18:17:03.357 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-06 18:17:38.838 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-06 18:17:38.888 [main] INFO  Settings were loaded from freerouting.json
+2026-12-06 18:17:39.920 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-06 18:17:40.665 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-06 18:18:01.613 [Thread-1] INFO  Starting auto-routing...
+2026-12-06 18:18:38.794 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 18:20:40.700 [Thread-1] WARN  There were only 19,60 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:21:31.406 [Thread-1] WARN  There were only 15,95 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:22:18.614 [Thread-1] WARN  There were only 14,00 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:23:08.167 [Thread-1] WARN  There were only 14,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:23:51.787 [Thread-1] WARN  There were only 14,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:24:41.777 [Thread-1] WARN  There were only 14,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:25:29.750 [Thread-1] WARN  There were only 14,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:26:17.485 [Thread-1] WARN  There were only 14,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:27:06.858 [Thread-1] WARN  There were only 14,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:27:56.012 [Thread-1] WARN  There were only 14,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-06 18:27:56.013 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-06 18:27:56.016 [Thread-1] INFO  Auto-routing was completed in 9 minute(s) 54,40 seconds.
+2026-12-06 18:27:56.155 [Thread-1] INFO  Starting route optimization on 1 thread...
+2026-12-06 19:14:17.069 [Thread-1] WARN  border_intersections: intersection_count (2) is too big!
+2026-12-06 19:19:59.795 [Thread-1] WARN  border_intersections: intersection_count (2) is too big!
+2026-12-06 19:21:26.790 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:21:31.421 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:21:31.891 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:21:31.900 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:32:29.554 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:32:46.175 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:32:48.039 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:33:24.315 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:00.933 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:19.359 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:20.989 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:22.606 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:24.808 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:26.961 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:27.792 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:33.070 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:35.754 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:34:46.946 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:05.009 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:08.402 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:18.199 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:38.592 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:39.590 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:40.592 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:42.471 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:35:44.350 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:36:20.317 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:36:38.059 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:36:40.302 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:36:41.816 [Thread-1] INFO  Auto-routing was completed in 1 hour(s) 45 minute(s) 38,55 seconds.
+2026-12-06 19:36:41.966 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-06 19:36:42.874 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:36:44.157 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:36:49.195 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:36:50.367 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:37:09.515 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:08.020 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:08.024 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:15.775 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:16.866 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:17.702 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:18.965 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:18.970 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:19.778 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:21.105 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:21.112 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:21.947 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:23.338 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:23.346 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:24.198 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:25.598 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:25.605 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:26.487 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:44.331 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:44.332 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:44.333 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:44.338 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 19:45:44.339 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-06 20:04:37.628 [Thread-1] INFO  Route optimization was completed in 1 hour(s) 36 minute(s) 41,47 seconds and it improved the design by ~49,77%.
+2026-12-06 20:04:37.645 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 08:55:06.117 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 08:55:07.200 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 08:55:08.048 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 08:55:29.094 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 08:56:09.174 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:09.199 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:12.742 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:22.067 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:22.161 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:22.825 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:23.341 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:25.387 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:25.390 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:25.392 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:27.456 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:28.027 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:28.054 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:28.063 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:28.865 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:28.882 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:29.185 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:30.429 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:30.454 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 08:56:34.939 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 09:00:04.124 [Thread-1] WARN  There were only 12,10 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:01:51.934 [Thread-1] WARN  There were only 4,70 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:03:13.063 [Thread-1] INFO  Auto-routing was completed in 7 minute(s) 43,97 seconds.
+2026-12-07 09:03:13.264 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 09:12:48.874 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 09:12:48.923 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 09:12:50.002 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 09:12:50.521 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 09:13:11.485 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 09:13:55.710 [Thread-1] WARN  offset_shapes: shape is empty
+2026-12-07 09:14:52.739 [Thread-1] WARN  There were only 19,90 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:14:56.072 [Thread-1] WARN  There were only 9,07 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:14:59.482 [Thread-1] WARN  There were only 7,20 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:02.768 [Thread-1] WARN  There were only 6,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:06.246 [Thread-1] WARN  There were only 6,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:09.521 [Thread-1] WARN  There were only 6,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:12.792 [Thread-1] WARN  There were only 6,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:16.049 [Thread-1] WARN  There were only 6,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:19.531 [Thread-1] WARN  There were only 6,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:23.121 [Thread-1] WARN  There were only 6,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:15:23.123 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 09:15:23.124 [Thread-1] INFO  Auto-routing was completed in 2 minute(s) 11,64 seconds.
+2026-12-07 09:15:23.288 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 09:15:54.627 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 09:15:54.675 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 09:15:55.727 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 09:15:56.469 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 09:16:17.062 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 09:17:44.148 [Thread-1] WARN  There were only 19,90 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:17:47.571 [Thread-1] WARN  There were only 9,07 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:17:50.968 [Thread-1] WARN  There were only 7,20 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:17:54.299 [Thread-1] WARN  There were only 6,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:17:57.711 [Thread-1] WARN  There were only 6,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:18:01.042 [Thread-1] WARN  There were only 6,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:18:04.469 [Thread-1] WARN  There were only 6,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:18:07.949 [Thread-1] WARN  There were only 6,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:18:11.515 [Thread-1] WARN  There were only 6,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:18:15.074 [Thread-1] WARN  There were only 6,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 09:18:15.076 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 09:18:15.078 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 58,01 seconds.
+2026-12-07 09:18:15.226 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 09:19:14.276 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 09:19:14.317 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 09:19:15.338 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 09:19:15.812 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 09:19:36.709 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 09:20:06.302 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 09:20:18.445 [Thread-1] WARN  border_intersections: intersection_count (2) is too big!
+2026-12-07 09:20:21.014 [Thread-1] WARN  border_intersections: intersection_count (2) is too big!
+2026-12-07 10:23:15.656 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 10:23:15.769 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 10:23:16.846 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 10:23:18.714 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 10:23:19.970 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 10:23:20.096 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 10:23:21.175 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 10:23:22.641 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 10:23:41.414 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 10:23:44.874 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 10:25:22.233 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:25:22.605 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:25:26.118 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:25:45.723 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:25:56.409 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:26:01.022 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:26:04.689 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:26:16.528 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:26:27.342 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:27:45.012 [Thread-1] INFO  Auto-routing was completed in 4 minute(s) 0,14 seconds.
+2026-12-07 10:27:45.168 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 10:28:38.384 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 10:28:38.454 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 10:28:39.489 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 10:28:40.450 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 10:29:02.339 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 10:29:31.348 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:29:33.077 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:29:45.305 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:29:45.935 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:29:57.114 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:31:35.697 [Thread-1] WARN  There were only 14,00 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:31:54.929 [Thread-1] WARN  There were only 9,68 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:32:14.147 [Thread-1] WARN  There were only 18,55 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:32:14.153 [Thread-1] WARN  There were only 8,88 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:32:32.229 [Thread-1] WARN  There were only 8,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:32:50.689 [Thread-1] WARN  There were only 8,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:33:03.583 [Thread-1] WARN  There were only 13,57 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:33:10.151 [Thread-1] WARN  There were only 8,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:33:28.770 [Thread-1] WARN  There were only 8,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:33:42.697 [Thread-1] WARN  There were only 8,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:33:52.722 [Thread-1] WARN  There were only 10,98 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:34:00.828 [Thread-1] WARN  There were only 8,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:34:18.170 [Thread-1] WARN  There were only 8,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:34:18.174 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 10:34:18.178 [Thread-1] INFO  Auto-routing was completed in 5 minute(s) 15,83 seconds.
+2026-12-07 10:34:18.329 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 10:34:40.020 [Thread-1] WARN  There were only 10,61 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:35:22.734 [Thread-1] WARN  There were only 10,35 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:36:06.343 [Thread-1] WARN  There were only 10,18 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:36:22.429 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 10:36:22.503 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 10:36:23.553 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 10:36:25.038 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 10:36:46.147 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 10:36:47.737 [Thread-1] WARN  There were only 10,05 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:37:27.245 [Thread-1] WARN  There were only 9,85 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:37:47.906 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:37:48.155 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:37:50.723 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:38:03.848 [Thread-1] WARN  There were only 9,90 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:38:04.473 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:38:12.062 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:38:15.325 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:38:17.840 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:38:26.537 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:38:33.738 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 10:38:43.012 [Thread-1] WARN  There were only 9,94 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:38:43.016 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 10:38:43.017 [Thread-1] INFO  Auto-routing was completed in 15 minute(s) 1,60 seconds.
+2026-12-07 10:38:43.172 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 10:41:09.890 [Thread-1] INFO  Auto-routing was completed in 4 minute(s) 23,74 seconds.
+2026-12-07 10:41:10.024 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 10:45:26.547 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 10:45:26.630 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 10:45:27.665 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 10:45:28.633 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 10:45:50.674 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 10:48:59.083 [Thread-1] WARN  There were only 15,75 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:01.396 [Thread-1] WARN  There were only 6,25 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:03.701 [Thread-1] WARN  There were only 3,83 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:06.028 [Thread-1] WARN  There were only 2,90 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:08.395 [Thread-1] WARN  There were only 2,55 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:10.705 [Thread-1] WARN  There were only 2,37 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:13.021 [Thread-1] WARN  There were only 2,14 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:15.317 [Thread-1] WARN  There were only 2,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:17.560 [Thread-1] WARN  There were only 2,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:19.876 [Thread-1] WARN  There were only 2,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 10:49:19.878 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 10:49:19.881 [Thread-1] INFO  Auto-routing was completed in 3 minute(s) 29,20 seconds.
+2026-12-07 10:49:20.120 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 10:49:56.875 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 10:49:56.922 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 10:49:57.953 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 10:49:58.416 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 10:50:19.359 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 10:51:38.457 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 19,10 seconds.
+2026-12-07 10:51:38.660 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 11:32:57.616 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 11:32:57.665 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 11:32:58.691 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 11:32:59.212 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 11:33:00.716 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 11:33:00.766 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 11:33:01.844 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 11:33:02.326 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 11:33:20.309 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 11:33:23.441 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 11:35:22.577 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 11:36:11.555 [Thread-1] WARN  There were only 17,00 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:17.471 [Thread-1] WARN  There were only 13,20 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:23.507 [Thread-1] WARN  There were only 4,78 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:29.393 [Thread-1] WARN  There were only 3,13 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:35.375 [Thread-1] WARN  There were only 2,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:41.159 [Thread-1] WARN  There were only 2,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:47.078 [Thread-1] WARN  There were only 2,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:52.949 [Thread-1] WARN  There were only 2,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:36:58.884 [Thread-1] WARN  There were only 2,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:37:04.841 [Thread-1] WARN  There were only 2,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:37:11.564 [Thread-1] WARN  There were only 2,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:37:11.566 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 11:37:11.567 [Thread-1] INFO  Auto-routing was completed in 3 minute(s) 48,12 seconds.
+2026-12-07 11:37:11.701 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 11:37:13.043 [Thread-1] WARN  There were only 6,20 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:38:14.927 [Thread-1] WARN  There were only 2,67 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:39:16.831 [Thread-1] WARN  There were only 2,12 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:40:20.025 [Thread-1] WARN  There were only 2,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:41:54.664 [Thread-1] WARN  There were only 2,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:43:26.927 [Thread-1] WARN  There were only 2,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:45:33.876 [Thread-1] WARN  There were only 2,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:47:19.566 [Thread-1] WARN  There were only 2,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:48:30.896 [Thread-1] WARN  There were only 2,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:48:30.898 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 11:48:30.899 [Thread-1] INFO  Auto-routing was completed in 15 minute(s) 10,59 seconds.
+2026-12-07 11:48:31.018 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 11:50:01.758 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 11:50:01.802 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 11:50:02.936 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 11:50:03.403 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 11:50:25.249 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 11:53:02.577 [Thread-1] WARN  There were only 17,00 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:54:04.087 [Thread-1] WARN  There were only 6,20 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:55:04.475 [Thread-1] WARN  There were only 2,67 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:56:03.839 [Thread-1] WARN  There were only 2,12 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:57:03.549 [Thread-1] WARN  There were only 2,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:58:03.620 [Thread-1] WARN  There were only 2,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 11:59:03.203 [Thread-1] WARN  There were only 2,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 12:00:02.140 [Thread-1] WARN  There were only 2,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 12:01:00.807 [Thread-1] WARN  There were only 2,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 12:01:57.361 [Thread-1] WARN  There were only 2,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 12:01:57.363 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 12:01:57.364 [Thread-1] INFO  Auto-routing was completed in 11 minute(s) 32,11 seconds.
+2026-12-07 12:01:57.491 [Thread-1] INFO  Starting route optimization on 1 thread...
+2026-12-07 12:20:09.958 [Thread-1] WARN  border_intersections: intersection_count (2) is too big!
+2026-12-07 12:21:11.635 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:11.643 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:11.646 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:11.674 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:12.444 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:12.476 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:13.931 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:13.940 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:13.949 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:13.990 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:21:14.673 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:35.152 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:35.155 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:35.161 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:35.185 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:35.963 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:36.000 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:37.521 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:37.532 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:37.563 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:37.609 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:41.020 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:41.032 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:41.064 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:41.111 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:44.461 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:44.474 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:44.511 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:22:44.562 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:24:05.386 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:24:06.718 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:24:08.041 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:24:09.473 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:24:10.811 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 12:54:16.455 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 13:04:10.484 [Thread-1] INFO  Route optimization was completed in 1 hour(s) 2 minute(s) 12,99 seconds and it improved the design by ~50,55%.
+2026-12-07 13:04:10.497 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 13:22:25.719 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 13:22:25.771 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 13:22:26.901 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 13:22:27.794 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 13:22:28.754 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 13:22:28.803 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 13:22:29.838 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 13:22:30.592 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 13:22:48.584 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 13:22:51.343 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 13:23:42.819 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 13:23:43.450 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 13:24:37.353 [Thread-1] WARN  border_intersections: intersection_count (2) is too big!
+2026-12-07 13:24:43.624 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 13:25:57.088 [Thread-1] INFO  Auto-routing was completed in 3 minute(s) 5,74 seconds.
+2026-12-07 13:25:57.211 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 13:25:57.367 [Thread-1] WARN  There were only 19,70 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:26:50.215 [Thread-1] WARN  There were only 16,00 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:28:02.977 [Thread-1] WARN  There were only 16,00 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:29:06.063 [Thread-1] WARN  There were only 16,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:30:48.920 [Thread-1] WARN  There were only 16,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:31:44.878 [Thread-1] WARN  There were only 16,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:32:43.400 [Thread-1] WARN  There were only 16,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:33:40.452 [Thread-1] WARN  There were only 16,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:34:36.548 [Thread-1] WARN  There were only 16,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:35:33.746 [Thread-1] WARN  There were only 16,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:35:33.748 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 13:35:33.750 [Thread-1] INFO  Auto-routing was completed in 12 minute(s) 45,16 seconds.
+2026-12-07 13:35:33.908 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 13:35:57.415 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 13:35:57.465 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 13:35:58.520 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 13:35:59.023 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 13:36:20.301 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 13:39:44.650 [Thread-1] WARN  border_intersections: intersection_count (2) is too big!
+2026-12-07 13:41:18.988 [Thread-1] WARN  There were only 19,70 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:42:19.517 [Thread-1] WARN  There were only 16,00 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:43:16.930 [Thread-1] WARN  There were only 16,00 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:44:09.969 [Thread-1] WARN  There were only 16,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:45:05.566 [Thread-1] WARN  There were only 16,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:46:04.076 [Thread-1] WARN  There were only 16,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:47:17.119 [Thread-1] WARN  There were only 16,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:48:27.372 [Thread-1] WARN  There were only 16,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:49:46.376 [Thread-1] WARN  There were only 16,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:50:55.378 [Thread-1] WARN  There were only 16,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 13:50:55.380 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 13:50:55.382 [Thread-1] INFO  Auto-routing was completed in 14 minute(s) 35,08 seconds.
+2026-12-07 13:50:55.484 [Thread-1] INFO  Starting route optimization on 1 thread...
+2026-12-07 15:17:33.692 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:12.699 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:15.037 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:15.742 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:36.519 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:36.521 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:42.478 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:42.486 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:45.415 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:45.423 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:47.400 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:47.404 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:49.464 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:23:49.469 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 15:33:38.517 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.517 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.518 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 15:33:38.520 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.520 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.522 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.523 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.523 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.524 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.525 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.525 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.528 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.528 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.529 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 15:33:38.531 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.531 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.532 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.535 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.535 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.535 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.536 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.536 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.541 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.542 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.542 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 15:33:38.544 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.544 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.546 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.546 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.546 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.547 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.547 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:38.547 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.465 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.466 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.466 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 15:33:39.468 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.468 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.469 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.469 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.470 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.470 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.470 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.471 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.472 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.472 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.473 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 15:33:39.474 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.475 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.475 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.476 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.476 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.476 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.477 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.477 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.480 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.481 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.481 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 15:33:39.483 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.483 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.484 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.484 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.484 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.485 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.485 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:33:39.485 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 15:47:10.783 [Thread-1] INFO  Route optimization was completed in 1 hour(s) 56 minute(s) 15,30 seconds and it improved the design by ~50,85%.
+2026-12-07 15:47:10.885 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 17:23:42.907 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 17:23:42.965 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 17:23:44.009 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 17:23:44.729 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 17:24:06.791 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 17:26:57.371 [Thread-1] WARN  There were only 16,15 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:27:11.385 [Thread-1] WARN  There were only 7,70 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:27:25.108 [Thread-1] WARN  There were only 5,23 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:27:38.793 [Thread-1] WARN  There were only 4,35 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:27:52.575 [Thread-1] WARN  There were only 3,55 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:28:06.498 [Thread-1] WARN  There were only 2,53 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:28:20.579 [Thread-1] WARN  There were only 2,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:28:34.835 [Thread-1] WARN  There were only 2,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:28:48.768 [Thread-1] WARN  There were only 2,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:29:02.881 [Thread-1] WARN  There were only 2,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 17:29:02.883 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 17:29:02.884 [Thread-1] INFO  Auto-routing was completed in 4 minute(s) 56,09 seconds.
+2026-12-07 17:29:03.017 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 17:29:15.111 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 17:29:15.155 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 17:29:16.250 [main] INFO  Opening 'x4board.dsn'...
+2026-12-07 17:29:16.999 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 17:29:39.942 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 17:31:16.944 [Thread-1] INFO  Auto-routing was completed in 1 minute(s) 37,00 seconds.
+2026-12-07 17:31:17.070 [Thread-1] INFO  Starting route optimization on 1 thread...
+2026-12-07 17:49:57.100 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 17:49:57.150 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 17:49:58.190 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 17:49:58.806 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 17:50:20.034 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 17:52:09.611 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 17:52:16.606 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 17:52:18.034 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 17:52:25.564 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 17:52:28.329 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 17:52:28.352 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 17:53:23.550 [Thread-1] INFO  Auto-routing was completed in 3 minute(s) 3,51 seconds.
+2026-12-07 17:53:23.675 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 17:54:19.566 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 17:54:19.615 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 17:54:20.639 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 17:54:21.438 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 17:54:42.804 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 17:55:19.987 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.988 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.988 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 17:55:19.992 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.992 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.995 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.996 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.996 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.997 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.997 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:19.998 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.003 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.003 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.004 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 17:55:20.006 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.007 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.008 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.009 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.009 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.010 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.010 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.011 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.012 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.013 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.013 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 17:55:20.016 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.016 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.018 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.018 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.018 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.019 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.019 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.020 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.022 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.022 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.022 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 17:55:20.025 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.026 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.027 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.028 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.028 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.029 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.029 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.029 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.042 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.042 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.043 [Thread-1] WARN  ShapeSearchTree.overlaps_with_clearance: p_shape is not bounded
+2026-12-07 17:55:20.046 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.046 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.048 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.048 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.048 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.049 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.049 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 17:55:20.049 [Thread-1] WARN  IntPoint: p_x is out of range
+2026-12-07 18:07:21.882 [Thread-1] INFO  Route optimization was completed in 36 minute(s) 4,81 seconds and it improved the design by ~51,43%.
+2026-12-07 18:07:21.896 [Thread-1] INFO  Saving 'x4board.ses'...
+2026-12-07 19:19:40.099 [Thread-1] INFO  Auto-routing was completed in 1 hour(s) 24 minute(s) 57,29 seconds.
+2026-12-07 19:19:40.338 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 19:20:03.880 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 19:20:03.921 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 19:20:05.594 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 19:20:06.116 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 19:21:25.174 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 19:21:25.220 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 19:21:26.499 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 19:21:27.046 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 19:21:48.173 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 19:24:25.662 [Thread-1] WARN  There were only 17,20 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:24:40.600 [Thread-1] WARN  There were only 3,55 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:24:55.398 [Thread-1] WARN  There were only 2,00 changes in the last 60 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:25:09.929 [Thread-1] WARN  There were only 2,00 changes in the last 80 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:25:24.221 [Thread-1] WARN  There were only 2,00 changes in the last 100 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:25:38.920 [Thread-1] WARN  There were only 2,00 changes in the last 120 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:25:54.072 [Thread-1] WARN  There were only 2,00 changes in the last 140 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:26:09.963 [Thread-1] WARN  There were only 2,00 changes in the last 160 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:26:26.017 [Thread-1] WARN  There were only 2,00 changes in the last 180 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:26:41.758 [Thread-1] WARN  There were only 2,00 changes in the last 200 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-12-07 19:26:41.760 [Thread-1] WARN  There was so little change during the recent passes that autorouter will be stopped now.
+2026-12-07 19:26:41.761 [Thread-1] INFO  Auto-routing was completed in 4 minute(s) 53,59 seconds.
+2026-12-07 19:26:41.935 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-07 21:11:47.526 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 21:11:47.573 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 21:11:48.629 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 21:11:49.179 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 21:12:11.869 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 21:22:39.984 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:39.986 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:39.991 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:41.539 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:41.541 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:44.564 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:44.567 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:48.529 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:48.533 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:49.888 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:49.893 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:49.894 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:58.805 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 21:22:58.810 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 22:31:27.622 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-07 22:31:27.667 [main] INFO  Settings were loaded from freerouting.json
+2026-12-07 22:31:28.949 [main] INFO  Opening 'x4board_pcba.dsn'...
+2026-12-07 22:31:30.498 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-07 22:31:51.979 [Thread-1] INFO  Starting auto-routing...
+2026-12-07 22:33:19.005 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 22:37:24.015 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 22:37:28.321 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-07 22:38:18.495 [Thread-1] INFO  Auto-routing was completed in 6 minute(s) 26,51 seconds.
+2026-12-07 22:38:18.658 [Thread-1] INFO  Saving 'x4board_pcba.ses'...
+2026-12-08 08:24:43.175 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-12-08 08:24:44.265 [main] INFO  Opening 'x4board.dsn'...
+2026-12-08 08:24:45.331 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.6.0
+2026-12-08 08:25:05.910 [Thread-1] INFO  Starting auto-routing...
+2026-12-08 08:26:31.175 [Thread-1] WARN  RoutingBoard.insert_forced_trace_polyline: shove trace failed
+2026-12-08 08:27:15.485 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-08 08:27:15.529 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-08 08:27:15.531 [Thread-1] WARN  CalcFromSide: start corner was not found
+2026-12-08 08:28:49.756 [Thread-1] INFO  Auto-routing was completed in 3 minute(s) 43,84 seconds.
+2026-12-08 08:28:49.880 [Thread-1] INFO  Saving 'x4board.ses'...

@@ -1,0 +1,13 @@
+# STS (Kennz. 5) = 95 °C ab 13:08:55
+13:09:04 # 1 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.1)  widths=[]
+13:09:13 # 2 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:09:22 # 3 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:09:31 # 4 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:09:40 # 5 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:09:49 # 6 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:09:57 # 7 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:10:06 # 8 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:10:15 # 9 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.1)  widths=[]
+13:10:24 #10 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:10:33 #11 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]
+13:10:42 #12 pre=Nonems  bits= (0)  pegel=(20.9, None, 13.2)  widths=[]

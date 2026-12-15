@@ -1,0 +1,210 @@
+10:33:28 # ds18b20_check bereit: DQ an D2, 4k7 nach 5V
+10:33:28 ==================================================
+10:33:28 ROM 28-D8-BE-E5-00-00-00-5E  Familie 28
+10:33:28 Versorgung extern: 1
+10:33:28 SP Power-on: E8-00-7F-80-7F-FF-08-10-25 CRC ok T=14.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:33:28 Wandlung 12 bit: 0 ms
+10:33:28 SP danach:   E8-00-7F-80-7F-FF-08-10-25 CRC ok T=14.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:33:29 Wandlung 12 bit: 589 ms
+10:33:29 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:33:29 Wandlung 12 bit: 0 ms
+10:33:29 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:33:29 Wandlung 9 bit: 70 ms
+10:33:29 SP 9 bit:    E8-00-7F-80-1F-FF-08-10-B5 CRC ok T=14.5000 C  TH=7F TL=80 CFG=1F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:33:29 SP Recall E2: E8-00-7F-80-7F-FF-08-10-25 CRC ok T=14.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:33:29 # fertig - naechsten Fuehler anschliessen
+# --- neuer Sketch (Busy-Diagnose) ---
+10:34:20 # ds18b20_check bereit: DQ an D2, 4k7 nach 5V
+10:34:20 ==================================================
+10:34:20 ROM 28-D8-BE-E5-00-00-00-5E  Familie 28
+10:34:20 Versorgung extern: 1
+10:34:20 SP Power-on: F8-00-7F-80-1F-FF-08-10-E1 CRC ok T=15.5000 C  TH=7F TL=80 CFG=1F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:34:20 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:34:20 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:34:21 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:34:21 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:34:22 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:34:22 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:34:23 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:34:23 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:34:24 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:34:24 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:34:25 (kein Busy-Signal, 800 ms gewartet) Wandlung 9 bit: 0 ms
+10:34:25 SP 9 bit:    F8-00-7F-80-1F-FF-08-10-E1 CRC ok T=15.5000 C  TH=7F TL=80 CFG=1F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:34:25 SP Recall E2: F8-00-7F-80-7F-FF-08-10-71 CRC ok T=15.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:34:25 # fertig - naechsten Fuehler anschliessen
+# --- Sketch mit Port-Timing, Fuehler 1 an 3V3, Pull-up an 3V3 ---
+10:35:03 # ds18b20_check bereit: DQ an D2, 4k7 nach 5V
+10:35:03 ==================================================
+10:35:03 ROM 28-D8-BE-E5-00-00-00-5E  Familie 28
+10:35:03 Versorgung extern: 1
+10:35:03 SP Power-on: F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:35:04 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:35:04 SP danach:   F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:35:05 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:35:05 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:35:06 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:35:06 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:35:07 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:35:07 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:35:07 (kein Busy-Signal, 800 ms gewartet) Wandlung 12 bit: 0 ms
+10:35:07 SP danach:   F6-00-7F-80-7F-FF-0A-10-59 CRC ok T=15.3750 C  TH=7F TL=80 CFG=7F res5=FF res6=A (16-(T&15)=A) res7=10
+10:35:08 (kein Busy-Signal, 800 ms gewartet) Wandlung 9 bit: 0 ms
+10:35:08 SP 9 bit:    F0-00-7F-80-1F-FF-10-10-51 CRC ok T=15.0000 C  TH=7F TL=80 CFG=1F res5=FF res6=10 (16-(T&15)=10) res7=10
+10:35:08 SP Recall E2: F0-00-7F-80-7F-FF-10-10-C1 CRC ok T=15.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=10 (16-(T&15)=10) res7=10
+10:35:08 # fertig - naechsten Fuehler anschliessen
+# --- Sketch Busy-Messung ueber 1,2 s ---
+10:35:40 # ds18b20_check bereit: DQ an D2, 4k7 nach 5V
+10:35:40 ==================================================
+10:35:40 ROM 28-D8-BE-E5-00-00-00-5E  Familie 28
+10:35:40 Versorgung extern: 1
+10:35:40 SP Power-on: F6-00-7F-80-7F-FF-0A-10-59 CRC ok T=15.3750 C  TH=7F TL=80 CFG=7F res5=FF res6=A (16-(T&15)=A) res7=10
+10:35:42 [Slots 16670, busy-Nullen 8112, erste 0.1 ms, letzte 604.4 ms] Wandlung 12 bit: 604 ms
+10:35:42 SP danach:   F6-00-7F-80-7F-FF-0A-10-59 CRC ok T=15.3750 C  TH=7F TL=80 CFG=7F res5=FF res6=A (16-(T&15)=A) res7=10
+10:35:43 [Slots 16666, busy-Nullen 8108, erste 0.2 ms, letzte 604.5 ms] Wandlung 12 bit: 604 ms
+10:35:43 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:35:44 [Slots 16666, busy-Nullen 8107, erste 0.2 ms, letzte 604.4 ms] Wandlung 12 bit: 604 ms
+10:35:44 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:35:45 [Slots 16666, busy-Nullen 8107, erste 0.2 ms, letzte 604.4 ms] Wandlung 12 bit: 604 ms
+10:35:45 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:35:47 [Slots 16666, busy-Nullen 8107, erste 0.2 ms, letzte 604.4 ms] Wandlung 12 bit: 604 ms
+10:35:47 SP danach:   F7-00-7F-80-7F-FF-09-10-4F CRC ok T=15.4375 C  TH=7F TL=80 CFG=7F res5=FF res6=9 (16-(T&15)=9) res7=10
+10:35:48 [Slots 17170, busy-Nullen 1015, erste 0.1 ms, letzte 75.7 ms] Wandlung 9 bit: 75 ms
+10:35:48 SP 9 bit:    F8-00-7F-80-1F-FF-08-10-E1 CRC ok T=15.5000 C  TH=7F TL=80 CFG=1F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:35:48 SP Recall E2: F8-00-7F-80-7F-FF-08-10-71 CRC ok T=15.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:35:48 # fertig - naechsten Fuehler anschliessen
+10:37:06 # kein Fuehler
+10:37:22 ==================================================
+10:37:22 ROM 28-D8-BE-E5-00-00-00-5E  Familie 28
+10:37:22 Versorgung extern: 1
+10:37:22 SP Power-on: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:37:24 [Slots 16670, busy-Nullen 8111, erste 0.1 ms, letzte 604.4 ms] Wandlung 12 bit: 604 ms
+10:37:24 SP danach:   F6-00-7F-80-7F-FF-0A-10-59 CRC ok T=15.3750 C  TH=7F TL=80 CFG=7F res5=FF res6=A (16-(T&15)=A) res7=10
+10:37:25 [Slots 16666, busy-Nullen 8106, erste 0.2 ms, letzte 604.3 ms] Wandlung 12 bit: 604 ms
+10:37:25 SP danach:   F7-00-7F-80-7F-FF-09-10-4F CRC ok T=15.4375 C  TH=7F TL=80 CFG=7F res5=FF res6=9 (16-(T&15)=9) res7=10
+10:37:26 [Slots 16666, busy-Nullen 8106, erste 0.2 ms, letzte 604.3 ms] Wandlung 12 bit: 604 ms
+10:37:26 SP danach:   F7-00-7F-80-7F-FF-09-10-4F CRC ok T=15.4375 C  TH=7F TL=80 CFG=7F res5=FF res6=9 (16-(T&15)=9) res7=10
+10:37:27 [Slots 16666, busy-Nullen 8105, erste 0.2 ms, letzte 604.3 ms] Wandlung 12 bit: 604 ms
+10:37:27 SP danach:   F7-00-7F-80-7F-FF-09-10-4F CRC ok T=15.4375 C  TH=7F TL=80 CFG=7F res5=FF res6=9 (16-(T&15)=9) res7=10
+10:37:28 [Slots 16666, busy-Nullen 8105, erste 0.2 ms, letzte 604.3 ms] Wandlung 12 bit: 604 ms
+10:37:28 SP danach:   F8-00-7F-80-7F-FF-08-10-71 CRC ok T=15.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:37:30 [Slots 17170, busy-Nullen 1015, erste 0.1 ms, letzte 75.7 ms] Wandlung 9 bit: 75 ms
+10:37:30 SP 9 bit:    F8-00-7F-80-1F-FF-08-10-E1 CRC ok T=15.5000 C  TH=7F TL=80 CFG=1F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:37:30 SP Recall E2: F8-00-7F-80-7F-FF-08-10-71 CRC ok T=15.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:37:30 # fertig - naechsten Fuehler anschliessen
+10:37:37 # kein Fuehler
+10:38:16 ==================================================
+10:38:16 ROM 28-04-C6-E5-00-00-00-B4  Familie 28
+10:38:16 Versorgung extern: 1
+10:38:16 SP Power-on: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:38:17 [Slots 16678, busy-Nullen 8004, erste 0.1 ms, letzte 841.8 ms] Wandlung 12 bit: 841 ms
+10:38:17 SP danach:   F2-00-7F-80-7F-FF-0E-10-77 CRC ok T=15.1250 C  TH=7F TL=80 CFG=7F res5=FF res6=E (16-(T&15)=E) res7=10
+10:38:19 [Slots 16946, busy-Nullen 4128, erste 0.2 ms, letzte 315.3 ms] Wandlung 12 bit: 315 ms
+10:38:19 SP danach:   F1-00-7F-80-7F-FF-0F-10-76 CRC ok T=15.0625 C  TH=7F TL=80 CFG=7F res5=FF res6=F (16-(T&15)=F) res7=10
+10:38:20 [Slots 16674, busy-Nullen 7995, erste 0.2 ms, letzte 596.1 ms] Wandlung 12 bit: 596 ms
+10:38:20 SP danach:   F0-00-7F-80-7F-FF-10-10-C1 CRC ok T=15.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=10 (16-(T&15)=10) res7=10
+10:38:21 [Slots 16674, busy-Nullen 7995, erste 0.2 ms, letzte 596.1 ms] Wandlung 12 bit: 596 ms
+10:38:21 SP danach:   F1-00-7F-80-7F-FF-0F-10-76 CRC ok T=15.0625 C  TH=7F TL=80 CFG=7F res5=FF res6=F (16-(T&15)=F) res7=10
+10:38:22 [Slots 16674, busy-Nullen 7996, erste 0.2 ms, letzte 596.1 ms] Wandlung 12 bit: 596 ms
+10:38:22 SP danach:   F1-00-7F-80-7F-FF-0F-10-76 CRC ok T=15.0625 C  TH=7F TL=80 CFG=7F res5=FF res6=F (16-(T&15)=F) res7=10
+10:38:23 [Slots 17171, busy-Nullen 1001, erste 0.1 ms, letzte 74.7 ms] Wandlung 9 bit: 74 ms
+10:38:23 SP 9 bit:    F0-00-7F-80-1F-FF-10-10-51 CRC ok T=15.0000 C  TH=7F TL=80 CFG=1F res5=FF res6=10 (16-(T&15)=10) res7=10
+10:38:23 SP Recall E2: F0-00-7F-80-7F-FF-10-10-C1 CRC ok T=15.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=10 (16-(T&15)=10) res7=10
+10:38:23 # fertig - naechsten Fuehler anschliessen
+10:39:02 # kein Fuehler
+10:39:40 ==================================================
+10:39:40 ROM 28-F2-A8-E5-00-00-00-C7  Familie 28
+10:39:40 Versorgung extern: 1
+10:39:40 SP Power-on: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:39:41 [Slots 17117, busy-Nullen 1773, erste 0.1 ms, letzte 307.3 ms] Wandlung 12 bit: 307 ms
+10:39:41 SP danach:   F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:39:42 [Slots 16659, busy-Nullen 8197, erste 0.2 ms, letzte 611.1 ms] Wandlung 12 bit: 611 ms
+10:39:42 SP danach:   F3-00-7F-80-7F-FF-0D-10-61 CRC ok T=15.1875 C  TH=7F TL=80 CFG=7F res5=FF res6=D (16-(T&15)=D) res7=10
+10:39:44 [Slots 16660, busy-Nullen 8196, erste 0.2 ms, letzte 611.0 ms] Wandlung 12 bit: 611 ms
+10:39:44 SP danach:   F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:39:45 [Slots 16660, busy-Nullen 8197, erste 0.2 ms, letzte 611.1 ms] Wandlung 12 bit: 611 ms
+10:39:45 SP danach:   F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:39:46 [Slots 16660, busy-Nullen 8196, erste 0.2 ms, letzte 611.0 ms] Wandlung 12 bit: 611 ms
+10:39:46 SP danach:   F3-00-7F-80-7F-FF-0D-10-61 CRC ok T=15.1875 C  TH=7F TL=80 CFG=7F res5=FF res6=D (16-(T&15)=D) res7=10
+10:39:47 [Slots 17169, busy-Nullen 1027, erste 0.1 ms, letzte 76.6 ms] Wandlung 9 bit: 76 ms
+10:39:47 SP 9 bit:    F8-00-7F-80-1F-FF-08-10-E1 CRC ok T=15.5000 C  TH=7F TL=80 CFG=1F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:39:47 SP Recall E2: F8-00-7F-80-7F-FF-08-10-71 CRC ok T=15.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:39:47 # fertig - naechsten Fuehler anschliessen
+10:40:04 # kein Fuehler
+10:40:34 ==================================================
+10:40:34 ROM 28-2E-A1-E5-00-00-00-8D  Familie 28
+10:40:34 Versorgung extern: 1
+10:40:34 SP Power-on: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 [Slots 16940, busy-Nullen 4275, erste 0.1 ms, letzte 321.2 ms] Wandlung 12 bit: 321 ms
+10:40:36 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 Wandlung 12 bit: -2 ms
+10:40:36 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 Wandlung 12 bit: -2 ms
+10:40:36 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 Wandlung 12 bit: -2 ms
+10:40:36 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 Wandlung 12 bit: -2 ms
+10:40:36 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 Wandlung 9 bit: -2 ms
+10:40:36 SP 9 bit:    50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 SP Recall E2: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:36 # fertig - naechsten Fuehler anschliessen
+10:40:36 # kein Fuehler
+10:40:37 ==================================================
+10:40:37 ROM 28-2E-A1-E5-00-00-00-8D  Familie 28
+10:40:37 Versorgung extern: 1
+10:40:37 SP Power-on: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:37 Wandlung 12 bit: -2 ms
+10:40:37 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:40:37 Wandlung 12 bit: -2 ms
+10:40:37 SP danach:   BF-0F-F0-7F-7F-FF-DF-7F-00 CRC FALSCH T=251.9375 C  TH=F0 TL=7F CFG=7F res5=FF res6=DF (16-(T&15)=1) res7=7F
+10:40:37 Wandlung 12 bit: -2 ms
+10:40:37 SP danach:   BF-0F-F0-7F-7F-FF-DF-7F-00 CRC FALSCH T=251.9375 C  TH=F0 TL=7F CFG=7F res5=FF res6=DF (16-(T&15)=1) res7=7F
+10:40:38 [Slots 16654, busy-Nullen 8271, erste 0.2 ms, letzte 616.6 ms] Wandlung 12 bit: 616 ms
+10:40:38 SP danach:   EF-00-7F-BF-7F-FF-01-10-AC CRC ok T=14.9375 C  TH=7F TL=BF CFG=7F res5=FF res6=1 (16-(T&15)=1) res7=10
+10:40:39 [Slots 16654, busy-Nullen 8270, erste 0.2 ms, letzte 616.5 ms] Wandlung 12 bit: 616 ms
+10:40:39 SP danach:   EF-00-7F-BF-7F-FF-01-10-AC CRC ok T=14.9375 C  TH=7F TL=BF CFG=7F res5=FF res6=1 (16-(T&15)=1) res7=10
+10:40:41 [Slots 17169, busy-Nullen 1036, erste 0.1 ms, letzte 77.3 ms] Wandlung 9 bit: 77 ms
+10:40:41 SP 9 bit:    F0-00-7F-BF-1F-FF-10-10-BA CRC ok T=15.0000 C  TH=7F TL=BF CFG=1F res5=FF res6=10 (16-(T&15)=10) res7=10
+10:40:41 SP Recall E2: F0-00-7F-80-7F-FF-10-10-C1 CRC ok T=15.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=10 (16-(T&15)=10) res7=10
+10:40:41 # fertig - naechsten Fuehler anschliessen
+10:41:02 # kein Fuehler
+10:41:39 # ROM-CRC falsch/instabil: 28-C2-0C-E2-80-00-EE-0D 
+10:41:40 # ROM-CRC falsch/instabil: 28-C0-0C-E2-00-00-00-EE 
+10:41:40 ==================================================
+10:41:40 ROM 28-C0-0C-E2-00-00-00-EE  Familie 28
+10:41:40 Versorgung extern: 1
+10:41:40 SP Power-on: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 [Slots 17121, busy-Nullen 1710, erste 0.1 ms, letzte 127.5 ms] Wandlung 12 bit: 127 ms
+10:41:42 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 Wandlung 12 bit: -2 ms
+10:41:42 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 Wandlung 12 bit: -2 ms
+10:41:42 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 Wandlung 12 bit: -2 ms
+10:41:42 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 Wandlung 12 bit: -2 ms
+10:41:42 SP danach:   50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 Wandlung 9 bit: -2 ms
+10:41:42 SP 9 bit:    50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 SP Recall E2: 50-05-7F-80-7F-FF-0C-10-93 CRC ok T=85.0000 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=10) res7=10
+10:41:42 # fertig - naechsten Fuehler anschliessen
+10:41:42 # kein Fuehler
+10:41:44 ==================================================
+10:41:44 ROM 28-C0-0C-E2-00-00-00-EE  Familie 28
+10:41:44 Versorgung extern: 1
+10:41:44 SP Power-on: F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:41:45 [Slots 16649, busy-Nullen 8405, erste 0.1 ms, letzte 626.3 ms] Wandlung 12 bit: 626 ms
+10:41:45 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:41:46 [Slots 16645, busy-Nullen 8400, erste 0.2 ms, letzte 626.2 ms] Wandlung 12 bit: 626 ms
+10:41:46 SP danach:   F5-00-7F-80-7F-FF-0B-10-58 CRC ok T=15.3125 C  TH=7F TL=80 CFG=7F res5=FF res6=B (16-(T&15)=B) res7=10
+10:41:47 [Slots 16645, busy-Nullen 8401, erste 0.2 ms, letzte 626.3 ms] Wandlung 12 bit: 626 ms
+10:41:47 SP danach:   F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:41:48 [Slots 16645, busy-Nullen 8400, erste 0.2 ms, letzte 626.2 ms] Wandlung 12 bit: 626 ms
+10:41:48 SP danach:   F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:41:50 [Slots 16645, busy-Nullen 8401, erste 0.2 ms, letzte 626.3 ms] Wandlung 12 bit: 626 ms
+10:41:50 SP danach:   F4-00-7F-80-7F-FF-0C-10-75 CRC ok T=15.2500 C  TH=7F TL=80 CFG=7F res5=FF res6=C (16-(T&15)=C) res7=10
+10:41:51 [Slots 17168, busy-Nullen 1052, erste 0.1 ms, letzte 78.4 ms] Wandlung 9 bit: 78 ms
+10:41:51 SP 9 bit:    F8-00-7F-80-1F-FF-08-10-E1 CRC ok T=15.5000 C  TH=7F TL=80 CFG=1F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:41:51 SP Recall E2: F8-00-7F-80-7F-FF-08-10-71 CRC ok T=15.5000 C  TH=7F TL=80 CFG=7F res5=FF res6=8 (16-(T&15)=8) res7=10
+10:41:51 # fertig - naechsten Fuehler anschliessen

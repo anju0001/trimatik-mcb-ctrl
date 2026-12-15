@@ -1,0 +1,29 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package,Type,Notes
+1,C1,1,Panasonic,EEH-ZK1E471P,"Hybrid polymer aluminium capacitor 470uF 25V, 10x10.2 mm, 125 C / 4000 h",SMD 10x10.2,SMD,"long life required, no substitute below 105 C / 5000 h"
+2,C2,1,Samsung,CL31B106KAHNNNE,Capacitor 10uF 25V X7R 1206,1206,SMD,X7R required
+3,"C3,C4,C5,C6,C7,C8,C9,C10,C12,C13",10,Yageo,CC0805KRX7R9BB104,Capacitor 100nF 50V X7R 0805,0805,SMD,
+4,C11,1,Samsung,CL31B225KBHNNNE,Capacitor 2.2uF 50V X7R 1206,1206,SMD,X7R required
+5,"D1,D10,D11,D12,D13,D14,D15,D16,D17,D18,D19,D20,D21,D22,D23,D24,D25,D26,D27,D28,D29,D30,D31,D32,D33,D34,D35",27,Diodes Inc.,1N4148W-7-F,Switching diode 100V 0.3A,SOD-123,SMD,cathode = pad 1 = silkscreen bar
+6,"D3,D36,D37,D38",4,Nexperia,BAT54GWJ,Schottky diode 30V 0.2A,SOD-123,SMD,cathode = pad 1 = silkscreen bar
+7,F1,1,JDT,JFC2410-0500TS,"Fuse 500mA time-lag 250VAC, 2410",2410,SMD,equivalent only if 250 VAC rated and time-lag
+8,"K1,K2,K3,K4,K5",5,Omron,G6K-2F-Y DC5,"Signal relay DPDT 5V, polarised",SMD,SMD,coil polarity: pin 1 = +
+9,"OK1,OK2,OK3,OK4,OK5,OK6,OK7",7,Lite-On,LTV-847S,"Quad optocoupler, SMD (gull wing)",SMD-16 (DIP pitch),SMD,
+10,"Q1,Q4",2,Alpha & Omega,AO3400A,N-MOSFET 30V 5.7A,SOT-23,SMD,
+11,"Q2,Q3",2,onsemi,MMBT3904LT1G,NPN transistor 40V 0.2A,SOT-23,SMD,
+12,"R1,R47",2,Yageo,RC0805FR-07100RL,Resistor 100R 1% 0805,0805,SMD,
+13,RV1,1,TDK,B72660M0271K072,"Varistor 275VAC, 4032",4032,SMD,= CU4032K275G2
+14,"R2,R4,R6,R9,R10,R12,R14,R16,R18,R20,R22,R24,R26,R28,R30,R32,R34,R36,R38,R40,R42,R77,R79",23,Yageo,RC0805FR-07100KL,Resistor 100k 1% 0805,0805,SMD,
+15,"R3,R5,R50,R51,R52,R53,R54,R55,R56,R57,R58,R59,R60,R61,R62,R63,R64,R65,R66,R67,R68,R69,R70,R71,R72,R73,R74,R75,R78",29,Yageo,RC0805FR-071KL,Resistor 1k 1% 0805,0805,SMD,
+16,"R7,R8,R46",3,Yageo,RC0805FR-074K7L,Resistor 4.7k 1% 0805,0805,SMD,
+17,"R11,R13,R15,R17,R19,R21,R23,R25,R27,R29,R31,R33,R35,R37,R39,R41,R80",17,Yageo,RC0805FR-07200KL,Resistor 200k 1% 0805,0805,SMD,
+18,R43,1,Yageo,RC0805FR-07470KL,Resistor 470k 1% 0805,0805,SMD,
+19,"R44,R45,R76",3,Yageo,RC0805FR-0747RL,Resistor 47R 1% 0805,0805,SMD,
+20,"U2,U3,U4,U5",4,Nexperia,"74HC595D,118",8-bit shift register,SO-16,SMD,
+21,U6,1,Nexperia,"74HC123D,653",Dual retriggerable monostable,SO-16,SMD,
+22,"J1,J2",2,any,,"Box header 2x13, 2.54 mm, right angle",THT 2x13 R/A,THT,"shrouded, right angle, key as silkscreen"
+23,JP1,1,any,,"Pin header 1x2, 2.54 mm, vertical + jumper",THT 1x2,THT,fit jumper
+24,J3,1,any,,"Box header 2x7, 2.54 mm, right angle",THT 2x7 R/A,THT,"shrouded, right angle, key as silkscreen"
+25,"J4,J5",2,Phoenix Contact,1843619,"PCB header 3-pin, 3.5 mm, vertical","MCV 1,5/3-G-3,5",THT,"= MCV 1,5/ 3-G-3,5; mating plug not included"
+26,PS1,1,Mean Well,IRM-03-5,AC/DC module 5V 600mA,THT module,THT,230 V part
+27,"XL,XR",2,any,,"Female header 1x22, 2.54 mm, vertical, gold plated",THT 1x22,THT,"for ESP32-S3 DevKit (plugged, not supplied)"
+28,X1,1,Phoenix Contact,1755736,"PCB header 2-pin, 5.08 mm, vertical, 320 V","MSTBVA 2,5/2-G-5,08",THT,"= MSTBVA 2,5/ 2-G-5,08; mating plug not included"
