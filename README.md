@@ -86,14 +86,15 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
 
 ## Platinen abzugeben
 
-Von der Platine v2.3 gebe ich **8 Platinen in der PCBA-Variante** ab: SMD ab Werk bestückt, sonst nichts:
+Von der Platine v2.3 gebe ich **8 Platinen in der PCBA-Variante** ab: Optokoppler, Schieberegister, Relais, Watchdog,
+Widerstände, Dioden usw. sind ab Werk bestückt:
 [Anzeige auf Kleinanzeigen](https://www.kleinanzeigen.de/s-anzeige/viesmann-trimatik-mc-b-datenlogger-steuerung-erweiterung/3601704564-176-21053).
 
-- Die **THT-Teile** (Netzteil, Relais, Optokoppler, Schieberegister, Watchdog, IC-Sockel, Stecker, Sicherung usw.)
-  besorgt und lötet man selbst nach der Teileliste [hardware/bestellliste/](hardware/bestellliste/)
-  (`bestellliste_reichelt_pcba.csv` zum Import in den Warenkorb).
-- Außerdem nötig: ESP32-S3-DevKit N16R8 und zwei 26-polige Flachkabel, optional DS18B20 und Display (siehe unten,
-  Schritt 4).
+- Selbst zu besorgen und einzulöten sind nur noch **Netzteil PS1 (IRM-03-5), Netzklemme X1, Wannenstecker J1–J3,
+  Fühlerklemmen J4/J5, Buchsenleisten fürs DevKit und JP1**, dazu Stecker, Kabel und Pfostenbuchsen. Alles steht
+  in der Teileliste [hardware/bestellliste/](hardware/bestellliste/) (`bestellliste_reichelt_pcba.csv` zum Import
+  in den Warenkorb).
+- Außerdem nötig: ESP32-S3-DevKit N16R8, optional DS18B20 und Display (siehe unten, Schritt 4).
 - Danach wie unten beschrieben bestücken, prüfen und flashen (ab Schritt 5).
 - Es ist ein **Prototyp**, Firmware in Entwicklung (siehe Hinweis oben). Für Leute, die selbst löten, messen und
   Fehler suchen können.
