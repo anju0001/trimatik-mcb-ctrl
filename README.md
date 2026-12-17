@@ -1,5 +1,9 @@
 # Viessmann Trimatik-MC/B: Bus A/B und ESP32-Erweiterung
 
+> [!TIP]
+> **8 bestückte Platinen (PCBA) abzugeben:** [Anzeige auf Kleinanzeigen](https://www.kleinanzeigen.de/s-anzeige/viesmann-trimatik-mc-b-datenlogger-steuerung-erweiterung/3601704564-176-21053).
+> Details und was man noch selbst löten muss: [Platinen abzugeben](#platinen-abzugeben).
+
 > [!WARNING]
 > **Die Firmware ist noch in Entwicklung.** Display-Teil und Web-UI fehlen noch, die Steuerung der Heizkreis-Kanäle
 > (Level 1/2) ist noch nicht erprobt. Bitte noch nicht in eine laufende Heizung einbauen.
