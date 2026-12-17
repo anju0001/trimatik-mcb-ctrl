@@ -1,12 +1,12 @@
 # Viessmann Trimatik-MC/B: Bus A/B und ESP32-Erweiterung
 
 > [!WARNING]
-> **Die Firmware ist noch in Entwicklung.** Sie ist ein Grundgerüst und noch nicht an einer Regelung erprobt;
-> Display-Teil und Web-UI fehlen noch. Platine v2.3 ist ebenfalls ungetestet. Bitte noch nicht in eine laufende
-> Heizung einbauen.
+> **Die Firmware ist noch in Entwicklung.** Display-Teil und Web-UI fehlen noch, die Steuerung der Heizkreis-Kanäle
+> (Level 1/2) ist noch nicht erprobt. Bitte noch nicht in eine laufende Heizung einbauen.
 >
-> **Aktueller Stand:** Die ersten Platinen sind in Fertigung. Sobald sie da sind, wird die Hardware getestet und die
-> Firmware fertiggestellt. Bis dahin ändert sich hier noch einiges.
+> **Aktueller Stand (17.12.2026):** Der erste Prototyp der Platine v2.3 ist aufgebaut und hat alle Hardwaretests
+> bestanden. An einer Trimatik auf dem Schreibtisch liest die Firmware Bus, Drehschalter und LEDs richtig mit und kann
+> die Drehschalter übernehmen (Level 3). Als Nächstes: Langzeittest, Kanalsteuerung, Display und Web-UI.
 
 **Kurz gesagt: Das Projekt hebt eine alte Heizungsregelung aus den 90ern in die Gegenwart.** Die Trimatik-MC/B
 bleibt, wie sie ist, und regelt weiter zuverlässig. Eine kleine Zusatzplatine bringt Messwerte, Zeitprogramme und
@@ -69,8 +69,10 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
 - **Bus A/B** (CPU ↔ Schaltuhr, 1200 Bd 8E1) vollständig entschlüsselt: [BUSPROTOKOLL.md](BUSPROTOKOLL.md)
 - **Bedienfeld**: 6 Drehschalter (4-Bit-Kodierung) + 2 LEDs, Matrix-Abfrage über X4 dekodiert
 - **Stecker 58** (Fernbedienung-F): PWM-Telegramme gemessen, ohne Fernbedienung nur Abfragen, nicht weiter verfolgt
-- **X4-Board v2.3** (KiCad) fertig entworfen, Firmware `x4esp` im Grundgerüst
-- **Noch nicht am Gerät erprobt:** Platine und Firmware sind ein Prototyp. Nachbau derzeit nur für Leute, die selbst messen und Fehler suchen können.
+- **X4-Board v2.3** als Prototyp aufgebaut und getestet: Netzteil, Relais, Watchdog, Bus-Brücke A/B, alle 26 Koppelpunkte
+- **Firmware `x4esp`:** Mitlesen und Übernahme der Drehschalter (Level 3) an einer Test-Trimatik erprobt, Antwort an die
+  CPU ≈ 0,1 ms nach der Stoppbitmitte (Fenster ≈ 1 ms); Kanalsteuerung, Display und Web-UI noch offen
+- **Noch nicht an einer laufenden Heizung erprobt:** Platine und Firmware sind ein Prototyp. Nachbau derzeit nur für Leute, die selbst messen und Fehler suchen können.
 
 ## Viessmann-Teile
 
