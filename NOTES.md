@@ -307,7 +307,7 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
   S1 Normal (Sonne, Pos. 7): -7..-1, N(=20 °C), +1..+8 (1 K/Raste; Skalenenden -7/8+ unten nebeneinander)
   S2 reduziert (Mond, Pos. 8): -9..-1, N(=14 °C), +1..+6 (1 K/Raste)
   S3 Trinkwasser (Pos. 10): 0, 32, 34 .. 60 (2 K/Raste)
-  S4 Programmwahl (Pos. 5): 6 Programme (Abschalt/Frost, Normal-Absenk, Normal-reduziert, Dauer-Normal, Dauer-reduziert, nur WW) + unten 10 Diagnosestellungen 1-10 = 16
+  S4 Programmwahl (Pos. 5): 6 Programme (Abschalt/Frost, Normal-Abschalt, Normal-Absenk, Dauer-Normal, Dauer-Absenk, nur WW) + unten 10 Diagnosestellungen 1-10 = 16
   S5 Neigung (Pos. 4): 0,2 .. 2,6 (Grundeinst. 1,2); 13 Werte bei 0,2er Schritten -> 3 Rasten unklar
   S6 Niveau (Pos. 2): -12 .. +33 in 3er-Schritten (Grundeinst. 0)
   LEDs (Pos. 9/11): grün = Absenk/reduziert/WW-Betrieb, rot = Trinkwassererwärmung aktiv.
@@ -322,7 +322,7 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
   tauchen auf Bitleitungen 1-4 nicht auf -> vermutlich zweite Gruppe (Pins 6-9, 11-15?).
 - S4 (Programmwahl) gemessen: gemeinsam Pin 16 (wie S1!), aber zweite Bitgruppe: Pin 15/14/13/12 = Bit 0/1/2/3 (umgekehrte Reihenfolge).
   Dauernd Abschalt -> 0, dann jede Raste +1 bis 15, Wrap sauber.
-  Reihenfolge bestätigt: 0 Dauernd Abschalt, 1 Normal/Absenk, 2 Normal/reduziert, 3 Dauernd Normal, 4 Dauernd reduziert, 5 nur WW, 6-15 Diagnose 1-10.
+  Reihenfolge bestätigt: 0 Dauernd Abschalt, 1 Normal/Abschalt, 2 Normal/Absenk, 3 Dauernd Normal, 4 Dauernd Absenk, 5 nur WW, 6-15 Diagnose 1-10.
   => Panel ist eine Matrix: Zeilen (Anode, vom µC aktiviert) Pin 16/10/5/(11?) x Spalten Gruppe A = Pin 1-4, Gruppe B = Pin 15-12.
      Zeile 16: A=S1, B=S4. Zeile 10: A=S2, B=? (10>12 = Code 8). Zeile 5: A=S3, B=? (Code 0). 11>13 = Zeile 11 Gruppe B Code 4
      (passt zu Niveau 0 = (0+12)/3 = 4 -> S6?). 7>6 8>6 9>6: Rolle offen (LEDs?).
@@ -385,7 +385,7 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
 - X4-20 (LED rot, = X3-7): statischer Pegel, kein Multiplex. Aus = ~0 V, an = ~4,8 V (2 V/div, LED-Zustand beobachtet).
   Passt zum Uno-Test (Pin 7 HIGH -> rot). Rote LED ging während der Messung aus und wieder an (WW-Bereitung).
 - Scan-Zyklus genau (200 ms/div, 3,8 s): Burst bei 0 und +66 ms, Wiederholung alle 1,70 s.
-- X4-19 (LED grün, = X3-8): statisch, aus ~0 V (S4 Dauernd Normal), an ~4,8 V (S4 Dauernd reduziert, grün an).
+- X4-19 (LED grün, = X3-8): statisch, aus ~0 V (S4 Dauernd Normal), an ~4,8 V (S4 Dauernd Absenk, grün an).
   => Beide LED-Steuerleitungen 5-V-Logik aktiv HIGH, statisch; Emitter X4-21 ≈ GND; Versorgung X4-18 ≈ 22,8 V.
 - Oszi-Messung X4 damit vollständig: 4 Zeilen (5 V aktiv HIGH, 1,04 ms, Folge 16-22-11-17, Burst 0/+66 ms alle 1,70 s),
   Spalten mit Pull-down (aktiv 4,5 V), LEDs statisch. Single-Shot-Skript gelegentlich sub=0x3 -> wiederholen.
@@ -746,3 +746,23 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
 ## Gerätenummern (9.12.2026)
 - Trimatik-MC/B: Nr. 7450 361. Schaltuhr-Platine 7458366 bestätigt. CPU-Platine (80C52): 7458365.
 - MQTT/Home Assistant für den Loggerbetrieb (Level 0) vorgemerkt.
+
+## Prototyp v2.3 Inbetriebnahme (17.12.2026)
+- Voll bestückt, Versorgung über PS1 (IRM-03-5, 230 V an X1): 5,0 V an C1 ohne DevKit. Vorher stromlos: J1-n ↔ J2-n
+  Durchgang alle 26, L/N gegen GND unendlich, 5 V gegen GND kein Kurzschluss.
+- hwtest Phase 1 mit IRM-Versorgung bestanden (595-Kette, K5, Watchdog 440 ms, Relais halten bis 40 % / ziehen ab 70 %
+  PWM, WLAN). **Phase 1 nur ohne Kabel J1↔J2:** das Kabel überbrückt K5 außen, k5/wd/sweep schlagen dann fehl.
+- Phase 2 mit festem 1:1-Kabel und Diagnosestecker bestanden: uart (A und B, Echo IO48) und mx (alle 26 Koppelpunkte,
+  K1–K4 trennen). Für mx JP1 gesteckt lassen (Relais müssen anziehen), 5 V über Steckbrett an JP1-2 und an
+  J1-11/16/17/22 gleichzeitig – geht in einem Durchlauf. Phase 3 (lv, Spulenstrom) bewusst ausgelassen.
+- RGB-LED des Klons hängt an IO48 (Rücklesen Bus A, flackert mit): Lötbrücke „RGB“ am Klon geöffnet, LED bleibt dunkel.
+- Dummy-Regelung (J1 = CPU, J2 = Panel), x4esp:
+  - Mitlesen: S1–S6, Schaltuhr (0F 7F -> 80, 0F 45 -> FF), LEDs, alle Abfragen 1F xx; Panel = CPU-Sicht.
+  - S4-Texte nach Panelaufdruck korrigiert: 1 Normal/Abschalt, 2 Normal/Absenk, 4 Dauernd Absenk. S6 +3 bestätigt.
+  - Stufe 3 (nur Schalter): Übernahme in Buspause mit Prüfimpuls nach ≈ 1 s, Sollwerte = Panelstellung.
+    Sollwert per Web (S5 1,2 -> 1,4): CPU übernimmt. Panel verstellt (S6 0 -> +3): ignoriert, Hinweis-Meldung.
+    JP1 im Betrieb gezogen: nach ≤ 10 s „JP1 gezogen?“, Bypass, CPU sieht wieder Panelwerte, kein Busfehler.
+  - Antwortzeit jetzt per Sendezeitstempel (IO48 wegen Störspitzen der Relais-PWM unbrauchbar, lieferte 0 µs): 328 Antworten,
+    −363 … −251 µs zum Stoppbitende = 60–170 µs nach der Stoppbitmitte, Reserve ≈ 0,9 ms. 0 Busfehler im Steuerbetrieb.
+  - Zu niedrige Eingangspegel (Befund vom 15.12.) traten nicht wieder auf.
+- Offen: Stufe 1/2 (Kanäle aus ESP-Programmen), Display/Web-UI, Langzeitlauf am Dummy.

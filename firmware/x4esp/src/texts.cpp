@@ -3,8 +3,8 @@
 namespace texts {
 static const char *NAMES[6] = {"Raumtemperatur normal (S1)", "Raumtemperatur reduziert (S2)", "Warmwasser (S3)",
                                "Programmwahl (S4)", "Neigung (S5)", "Niveau (S6)"};
-static const char *PROG[6] = {"Dauernd Abschalt", "Normal/Absenk", "Normal/reduziert", "Dauernd Normal",
-                              "Dauernd reduziert", "nur Warmwasser"};
+static const char *PROG[6] = {"Dauernd Abschalt", "Normal/Abschalt", "Normal/Absenk", "Dauernd Normal",
+                              "Dauernd Absenk", "nur Warmwasser"};
 static const char *NEIGUNG[16] = {"0,2", "0,4", "0,6", "0,7", "0,8", "0,9", "1,0", "1,1",
                                   "1,2", "1,4", "1,6", "1,8", "2,0", "2,2", "2,4", "2,6"};
 

@@ -29,7 +29,7 @@ static int64_t answered7FUs = 0;
 static constexpr int64_t FRAME_US = 9167;   // 11 Bit bei 1200 Bd (8E1)
 static volatile int64_t bStartUs = 0;
 static int64_t latQEndUs = 0;                // Ende Stoppbit der beantworteten Abfrage (0 = keine Messung offen)
-static uint64_t latSum = 0;
+static int64_t latSum = 0;
 static volatile int64_t probeUs = 0;
 static uint32_t tLatNotice = 0;
 
@@ -38,28 +38,33 @@ static void IRAM_ATTR bEdgeIsr(void *) {
   if (t - bStartUs >= 9000) bStartUs = t;
 }
 
+// Antwortzeit beim Senden erfassen (Zeitstempel vor uart_write_bytes; der UART beginnt sofort mit dem Startbit)
+static void latencyRecord(int64_t txUs, int64_t qEndUs) {
+  int32_t lat = (int32_t)(txUs - qEndUs);
+  st.latCount++;
+  latSum += lat;
+  st.latAvgUs = (int32_t)(latSum / (int64_t)st.latCount);
+  if (st.latCount == 1 || lat < st.latMinUs) st.latMinUs = lat;
+  if (st.latCount == 1 || lat > st.latMaxUs) st.latMaxUs = lat;
+  if (lat > 600) {
+    st.latOver++;
+    LOGF("ANTWORT zu spaet: %ld us nach dem Stoppbit", (long)lat);
+    if (millis() - tLatNotice > 3600000UL || tLatNotice == 0) {
+      tLatNotice = millis();
+      notice::add(notice::HINWEIS, "Antwort an die Regelung knapp (%ld us nach dem Stoppbit, Grenze ca. 600 us).", (long)lat);
+    }
+  }
+}
+
+// Erscheint die Antwort auf der Leitung? Irgendeine Flanke an IO48 binnen 20 ms genügt (PWM-Spitzen machen das
+// bei angezogenen Relais unscharf; den eigentlichen Nachweis liefert der Prüfimpuls)
 static void latencyCheck() {
   if (!latQEndUs) return;
-  int64_t first = hw::firstEchoUs(), now = esp_timer_get_time();
-  if (first) {
-    uint32_t lat = first > latQEndUs ? (uint32_t)(first - latQEndUs) : 0;
+  if (hw::firstEchoUs()) {
     latQEndUs = 0;
-    st.latCount++;
-    latSum += lat;
-    st.latAvgUs = (uint32_t)(latSum / st.latCount);
-    if (st.latCount == 1 || lat < st.latMinUs) st.latMinUs = lat;
-    if (lat > st.latMaxUs) st.latMaxUs = lat;
-    if (lat > 600) {
-      st.latOver++;
-      LOGF("ANTWORT zu spaet: %lu us nach dem Stoppbit", (unsigned long)lat);
-      if (millis() - tLatNotice > 3600000UL || tLatNotice == 0) {
-        tLatNotice = millis();
-        notice::add(notice::HINWEIS, "Antwort an die Regelung knapp (%lu us nach dem Stoppbit, Grenze ca. 600 us).", (unsigned long)lat);
-      }
-    }
-  } else if (now - latQEndUs > 20000) {
+  } else if (esp_timer_get_time() - latQEndUs > 20000) {
     latQEndUs = 0;
-    st.latNoEdge++;   // Antwort nicht an IO48 gesehen (Relais/JP1 – der Prüfimpuls klärt das)
+    st.latNoEdge++;
   }
 }
 
@@ -145,8 +150,10 @@ static void onCpuByte(uint8_t b, Parser &p) {
     uint8_t v;
     if (answerFor(b, &v)) {
       latQEndUs = bStartUs + FRAME_US;   // Startflanke dieses Bytes + 11 Bit
-      hw::armEcho();                     // vor dem Senden: erste Flanke an IO48 = unser Startbit  // M10: bei PWM-Halten fängt das meist eine PWM-Spitze -> Antwortzeit-Statistik nur bei 100 % aussagekräftig
+      hw::armEcho();                     // nur Anwesenheit der Antwort an IO48 (Zeit nicht: PWM-Spitzen, M10)
+      int64_t txUs = esp_timer_get_time();
       uart_write_bytes(U_CPU, (const char *)&v, 1);
+      latencyRecord(txUs, latQEndUs);
       st.answers++;
       if (b == 0x7F) answered7FUs = now;
     } else {

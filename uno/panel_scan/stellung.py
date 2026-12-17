@@ -5,8 +5,8 @@ import sys
 A = {'1': 1, '2': 2, '3': 4, '4': 8}
 B = {'15': 1, '14': 2, '13': 4, '12': 8}
 NEIG = ['0,2', '0,4', '0,6', '0,7', '0,8', '0,9', '1,0', '1,1', '1,2', '1,4', '1,6', '1,8', '2,0', '2,2', '2,4', '2,6']
-PROG = ['Dauernd Abschaltbetrieb', 'Normal/Absenk (Zeitprogramm)', 'Normal/reduziert (Zeitprogramm)',
-        'Dauernd Normalbetrieb', 'Dauernd reduzierter Betrieb', 'nur Trinkwasser'] + [f'Diagnose {i}' for i in range(1, 11)]
+PROG = ['Dauernd Abschaltbetrieb', 'Normal/Abschalt (Zeitprogramm)', 'Normal/Absenk (Zeitprogramm)',
+        'Dauernd Normalbetrieb', 'Dauernd Absenkbetrieb', 'nur Trinkwasser'] + [f'Diagnose {i}' for i in range(1, 11)]
 def rel(v): return 'N' if v == 0 else f'{v:+d}'
 z = [l for l in open(LOG) if l.startswith('Z ')][-1]
 pairs = z.split(':', 1)[1].split()

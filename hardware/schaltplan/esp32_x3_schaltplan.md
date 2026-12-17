@@ -107,8 +107,8 @@ Nicht benutzen: 46 (Strapping; high beim Booten verhindert den Download-Modus), 
 Qn = Bit n des Codes; Spalte A Bit 0 = X4-26 … Bit 3 = X4-23, Spalte B Bit 0 = X4-12 … Bit 3 = X4-15.
 Pumpen: Bit = 1 heißt Abschalt (Kontakt zu).
 
-Kodierung: S1 = Einst. + 7 · S2 = Einst. + 9 · S3: 0 = aus, sonst (T−30)/2 · S4: 0 Dauernd Abschalt, 1 Normal/Absenk,
-2 Normal/reduziert, 3 Dauernd Normal, 4 Dauernd reduziert, 5 nur WW, 6–15 Diagnose 1–10 ·
+Kodierung: S1 = Einst. + 7 · S2 = Einst. + 9 · S3: 0 = aus, sonst (T−30)/2 · S4: 0 Dauernd Abschalt, 1 Normal/Abschalt,
+2 Normal/Absenk, 3 Dauernd Normal, 4 Dauernd Absenk, 5 nur WW, 6–15 Diagnose 1–10 ·
 S5: 0,2 0,4 0,6 0,7 0,8 0,9 1,0 1,1 1,2 1,4 1,6 1,8 2,0 2,2 2,4 2,6 · S6 = (Niveau + 12)/3.
 
 ## Teilschaltungen

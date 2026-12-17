@@ -25,12 +25,17 @@ uint32_t heartbeat();
 
 // gap7F: Abstand eigene Antwort auf 0F 7F -> nächstes Byte der CPU (Ende), in ms. Angenommen ≈ 34 + 9 ms,
 // ignoriert (Timeout) ≈ 25 + 9 ms -> accepted/ignored zählen (Schwelle 38 ms; am Prototyp bestätigen)
-// Antwortzeit (selbst gemessen): Ende Stoppbit der Abfrage (Startflanke an IO16 + 11 Bit) -> erste Flanke an IO48.
+// Antwortzeit (selbst gemessen): Ende Stoppbit der Abfrage (Startflanke an IO16 + 11 Bit) -> Sendebefehl an den UART,
+// vorzeichenbehaftet (negativ = Antwort startet noch im Stoppbit, unkritisch: Abfrage auf B, Antwort auf A).
+// Nicht über IO48 gemessen: die Relais-PWM erzeugt dort Störflanken (M10). IO48 prüft nur, ob die Antwort auf der
+// Leitung erscheint (latNoEdge = keine Flanke binnen 20 ms).
 // latOver = Antworten später als 600 µs (Fenster der CPU ≈ 1 ms ab Stoppbitmitte); probeSuspect = Auffälligkeiten
 // der CPU (Rahmenfehler, unbekanntes Telegramm) innerhalb 200 ms nach einem Prüfimpuls
 struct Stats {
   uint32_t cpuBytes, uhrBytes, cpuErr, uhrErr, answers, forwarded, unanswered, gap7F, accepted, ignored;
-  uint32_t latCount, latMinUs, latMaxUs, latAvgUs, latOver, latNoEdge, probes, probeSuspect;
+  uint32_t latCount;
+  int32_t latMinUs, latMaxUs, latAvgUs;
+  uint32_t latOver, latNoEdge, probes, probeSuspect;
 };
 Stats stats();
 }  // namespace bus
