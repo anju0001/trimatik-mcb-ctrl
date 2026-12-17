@@ -50,7 +50,7 @@ Ansehen: `fab/render_beschriftung.png` (Draufsicht ohne 3D-Bauteile) bzw. `fab/b
 - **Relais Axicom IM bzw. G6K-2F-Y (PCBA; Draufsicht, Pin 1 = + am Datenblatt bestätigt 9.12.2026):** Spule 1 = +5 V, 8 = Drain Q1; Kontakt A COM 3 / NC 2, Kontakt B COM 6 / NC 7
   (Datenblatt TE 108-98001). Eine Freilaufdiode D1 für alle fünf
   parallelen Spulen.
-- **Relais an GPIO38** fest (Klon geprüft: RGB-LED an GPIO48, die bleibt frei nutzbar).
+- **Relais an GPIO38** fest (Klon geprüft). Die RGB-LED des Klons hängt an GPIO48, das J1-10 zurückliest: **Lötbrücke „RGB“ auftrennen**, sonst stört die LED das Rücklesen.
 - **J3 Display (2×7):** 1 3V3 · 2 GND · 3 SCK (47 Ω) · 4 GND · 5 MOSI (47 Ω) · 6 CS (IO10) · 7 D/C (IO9) · 8 BUSY (IO14) ·
   9 RST (EN) · 10 GND · 11 SDA (IO43) · 12 SCL (IO0) · 13 GND · 14 Touch-INT (IO3).
   Adapterseite (Stiftleiste 2×20 in der Pi-Buchse): Ader 14 an **P1-35** (TP_INT).

@@ -94,7 +94,8 @@ Widerstände, Dioden usw. sind ab Werk bestückt:
   Fühlerklemmen J4/J5, Buchsenleisten fürs DevKit und JP1**, dazu Stecker, Kabel und Pfostenbuchsen. Alles steht
   in der Teileliste [hardware/bestellliste/](hardware/bestellliste/) (`bestellliste_reichelt_pcba.csv` zum Import
   in den Warenkorb).
-- Außerdem nötig: ESP32-S3-DevKit N16R8, optional DS18B20 und Display (siehe unten, Schritt 4).
+- Außerdem nötig: ESP32-S3-DevKit N16R8 (z. B. [dieses](https://www.amazon.de/Heemol-ESP32-S3-DevKitC-1-N16R8-Entwicklungsboard-ESP32-S3-WROOM-1-Mikrocontroller/dp/B0FZGSR8NS);
+  Lötbrücke „RGB“ öffnen, siehe Schritt 4), optional DS18B20 und Display.
 - Danach wie unten beschrieben bestücken, prüfen und flashen (ab Schritt 5).
 - Es ist ein **Prototyp**, Firmware in Entwicklung (siehe Hinweis oben). Für Leute, die selbst löten, messen und
   Fehler suchen können.
@@ -117,7 +118,9 @@ Kurzfassung, Details stehen in den verlinkten Dateien. **Vorher die Sicherheitsh
 4. **Teile kaufen:** [hardware/bestellliste/](hardware/bestellliste/) enthält eine Teileliste mit Reichelt-Artikelnummern
    als Kaufhilfe, auch als CSV zum Import in den Warenkorb (`bestellliste_reichelt.csv` bzw. `_pcba.csv` für die
    THT-Teile der PCBA-Variante). Dazu:
-   - ESP32-S3-DevKit **N16R8** (Pinbelegung DevKitC-1; Reihenabstand des Klons nachmessen, siehe Hardware-README),
+   - ESP32-S3-DevKit **N16R8** (Pinbelegung DevKitC-1, z. B. [dieses](https://www.amazon.de/Heemol-ESP32-S3-DevKitC-1-N16R8-Entwicklungsboard-ESP32-S3-WROOM-1-Mikrocontroller/dp/B0FZGSR8NS); Reihenabstand des Klons nachmessen,
+     siehe Hardware-README). **Die RGB-LED an GPIO48 abtrennen** (Lötbrücke „RGB“ auftrennen, GPIO48
+     liest die Busleitung zur CPU zurück),
    - zwei neue 26-polige Flachkabel (CPU-Platine → J1, J2 → Schaltuhr-Platine); das Originalkabel bleibt für den Rückbau,
    - optional: 3,1"-E-Paper GDEY031T10-T21 + Adapter ESP32-FTS02-CV031 (das Display ist nicht nötig, alles geht auch
      über die Web-UI) und DS18B20 für Vor-/Rücklauf.
