@@ -2,13 +2,17 @@
 // Protokoll BUSPROTOKOLL.md. Grundsatz: im Zweifel Bypass – dann arbeitet die Regelung wie original.
 #include <Arduino.h>
 #include "bus.h"
+#include "codier.h"
 #include "control.h"
+#include "hist.h"
 #include "hw.h"
 #include "log.h"
 #include "matrix.h"
 #include "learn.h"
 #include "net.h"
 #include "prog.h"
+#include "rtc.h"
+#include "temp.h"
 #include "esp_log.h"
 
 void setup() {
@@ -17,18 +21,24 @@ void setup() {
   hw::init();          // Relais sicher aus, Eingänge ohne Pull, USB-Pad aus, SPI
   control::init();     // Einstellungen, Reset-Grund, Boot-Schleifen-Sperre
   prog::init();        // Zeitprogramme, NTP
+  rtc::init();         // Batterie-Uhr am J3-Kabel, falls vorhanden
   learn::init();       // Lernen der Schaltuhr-Programme
   matrix::init();
   bus::init();         // ab hier wird mitgelesen (Bypass)
-  net::init();
+  temp::init();       // DS18B20 (eigener Task auf Kern 0)
+  codier::init();      // gespeicherte Codierung
+  net::init();         // WLAN, Web-Task (Kern 0)
   enableLoopWDT();     // hängt die Hauptschleife: Task-WDT-Reset; die Relais fallen schon vorher über U6 ab
   // TODO: Display (GxEPD2, UC8253 3,1") + Touch (FT6336U) – Inhalte/Bedienung noch zu klären
-  // TODO: DS18B20 an IO20 (OneWire/DallasTemperature)
 }
 
 void loop() {
-  control::loop();     // Betriebsart, Watchdog-Kick (595 latchen), Prüfungen
-  learn::tick();
-  net::loop();
+  {
+    control::Guard g;
+    control::loop();   // Betriebsart, Watchdog-Kick (595 latchen), Prüfungen
+    learn::tick();
+    codier::tick();
+    hist::tick();
+  }
   delay(5);
 }

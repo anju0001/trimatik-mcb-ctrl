@@ -28,7 +28,7 @@ Ansehen: `fab/render_beschriftung.png` (Draufsicht ohne 3D-Bauteile) bzw. `fab/b
 |---|---|
 | 230 V: X1 steckbar (L, N; Phoenix MSTBVA 2,5/2-G-5,08 stehend + Stecker MVSTBR 2,5/2-ST-5,08, Leiter 90° = flach nach hinten), Sicherung F1, Varistor RV1 | hinten links: X1 stehend nahe der Hinterkante (Stecker von oben), F1 und RV1 davor |
 | Netzteil PS1 IRM-03-5 | links hinter X1, längs: AC-Pins hinten, Ausgang vorne. Frässchlitz (2 mm) rechts neben X1/F1/RV1, darunter und unter dem Modul zwischen NC-Pin und Ausgang, ≥ 6 mm Abstand (DRC-Regel), keine Massefläche, Sperrflächen ≥ 6,5 mm |
-| J3 Display (2×7), J2 „→ X4 Platine“, J1 „CPU“ (je 2×13), alle gewinkelt (WSL 14W / 26W), Kabel nach hinten | an der Hinterkante rechts vom 230-V-Block: J3, J2, J1 (J1 über dem X4-Stecker des CPU-Boards, ab v2.2) |
+| J3 Erweiterung (Display, I2C; 2×7), J2 „→ X4 Platine“, J1 „CPU“ (je 2×13), alle gewinkelt (WSL 14W / 26W), Kabel nach hinten | an der Hinterkante rechts vom 230-V-Block: J3, J2, J1 (J1 über dem X4-Stecker des CPU-Boards, ab v2.2) |
 | Relais K1–K5, Q1/Q4/D1/R1/R2/R42 | in einer Reihe direkt vor J1/J2, Treiber rechts daneben |
 | JP1 „Bypass“ (Jumper in der Spulenversorgung: gezogen = Relais können nicht anziehen = Original) | vor K5 |
 | Bus-Brücke (2 × BC547, BAT43, 2 × 4k7), R9 | hinter dem DevKit (nur flache Teile) |
@@ -51,7 +51,7 @@ Ansehen: `fab/render_beschriftung.png` (Draufsicht ohne 3D-Bauteile) bzw. `fab/b
   (Datenblatt TE 108-98001). Eine Freilaufdiode D1 für alle fünf
   parallelen Spulen.
 - **Relais an GPIO38** fest (Klon geprüft). Die RGB-LED des Klons hängt an GPIO48, das J1-10 zurückliest: **Lötbrücke „RGB“ auftrennen**, sonst stört die LED das Rücklesen.
-- **J3 Display (2×7):** 1 3V3 · 2 GND · 3 SCK (47 Ω) · 4 GND · 5 MOSI (47 Ω) · 6 CS (IO10) · 7 D/C (IO9) · 8 BUSY (IO14) ·
+- **J3 Erweiterung (2×7, Display und I2C-Teile wie eine RTC, Regeln und Erweiterungsplatine: [`ERWEITERUNG_J3.md`](ERWEITERUNG_J3.md)):** 1 3V3 · 2 GND · 3 SCK (47 Ω) · 4 GND · 5 MOSI (47 Ω) · 6 CS (IO10) · 7 D/C (IO9) · 8 BUSY (IO14) ·
   9 RST (EN) · 10 GND · 11 SDA (IO43) · 12 SCL (IO0) · 13 GND · 14 Touch-INT (IO3).
   Adapterseite (Stiftleiste 2×20 in der Pi-Buchse): Ader 14 an **P1-35** (TP_INT).
 - GPIOs wie in `../schaltplan/esp32_x3_schaltplan.md`; IO19 liest die 595-Kette zurück (QH' U5 über R78), IO20 = 1-Wire; IO48 liest J1-10 (A zur CPU) über R79/R80 zurück; frei bleiben 35–37 (PSRAM), 44 (USB-UART-Brücke) und 46.

@@ -17,6 +17,13 @@ const char *modeName(Mode m);
 enum class Level : uint8_t { Aus = 0, Voll = 1, Kanaele = 2, Schalter = 3 };
 const char *levelName(Level l);
 
+// Sperre zwischen Hauptschleife und Web-Task: Wer Zustand ändert oder zusammenhängend liest, hält sie – aber nie
+// während einer Netzwerkausgabe (ein langsamer Client dürfte sonst den Watchdog-Kick der Relais aufhalten).
+struct Guard {
+  Guard();
+  ~Guard();
+};
+
 void init();
 void loop();                       // aus der Arduino-Hauptschleife, ≈ alle 10 ms
 
@@ -31,10 +38,20 @@ bool espKanaele();                 // ESP bestimmt die Kanäle (Voll, Kanaele)
 void setRelayHold(uint8_t pct);
 void unlock();                     // Sperre nach Fehler-Resets/Fehlern aufheben
 void forceBypass(const char *why); // z. B. OTA
+void holdBypass(bool on);          // während eines Updates keine neue Übernahme
+struct Health { uint32_t resetReason, badResets, stalls, kickGapMaxMs; };
+Health health();
+#ifdef TEST_HAENGER
+void testBlock(uint32_t ms);       // nur Testvariante: Hauptschleife einmal so lange anhalten
+#endif
 
 // Sollwerte des ESP (gelten nur, wenn der jeweilige Teil vom ESP gesteuert wird; sonst false)
 // Schalter: idx 0..5 = S1..S6, code 0..15 (dauerhaft gespeichert); Pumpen: Bit 1 = HK A Abschalt, Bit 2 = HK B
 bool setSwitch(uint8_t idx, uint8_t code);
+// S4 ab Code 6 = Diagnose (schaltet Relais direkt): nur aus dem Expertenmodus, nie dauerhaft gespeichert. endDiagnose() stellt die
+// Stellung davor wieder her (Ende des Expertenmodus); nach einem Neustart gilt sie ohnehin
+bool diagnoseAktiv();
+void endDiagnose();
 bool setPumps(uint8_t bits);
 // Kanäle von Hand: mask aus 0x11/0x22/0x44/0x88, value = Bits innerhalb mask; gilt bis zum nächsten Schaltpunkt
 bool setKanal(uint8_t mask, uint8_t value);
@@ -54,5 +71,6 @@ Effective effective();
 // vom Bus-Task (CPU-Seite) aufgerufen: Antwort auf 0F 45
 bool kanalAnswer(uint8_t *out);
 
-bool stoerungBlinkt();
+bool stoerungBlinkt();   // grün blinkt
+bool rotBlinkt();        // dabei blinkt auch rot (Gegentakt)
 }  // namespace control

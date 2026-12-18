@@ -14,12 +14,17 @@ bool active();
 bool uhrValue(uint8_t addr, uint8_t *v);   // letzte Antwort der echten Uhr auf 0F addr
 uint32_t uhrAgeMs(uint8_t addr);           // Alter dieser Antwort (UINT32_MAX = nie)
 bool cpuValue(uint8_t elem, uint8_t *v);   // letzte Meldung der CPU 1F/3F elem vv
+void setUhr(uint8_t addr, uint8_t v);      // Zwischenspeicher setzen (nach dem Schreiben der Codierung)
+void sendUhr(const uint8_t *d, int n);     // Telegramm als CPU an die Uhr; nur in einer langen Buspause
+bool cpuNewer(uint8_t addr);               // CPU-Meldung jünger als die Uhr-Antwort derselben Adresse
+uint32_t cpuAgeMs(uint8_t elem);           // Alter dieser Meldung (UINT32_MAX = nie)
 uint32_t msSinceCpuByte();                 // Buspause auf B (Relais nur in einer Pause schalten)
 
 // Prüfimpuls: ≈ 40 µs Low auf A zur CPU (TX-Invertierung kurz aus). Kommt er an IO48 an, ist K5 angezogen
 // (JP1 steckt, Relais ziehen). Die CPU ignoriert ihn (8051-UART verwirft Startbits < halbe Bitzeit).
 // Nur in einer Buspause aufrufen (nicht aus dem Bus-Task). 3 Impulse, alle müssen ankommen.
-bool probeA();
+enum class Probe { Ok, Busy, NoEcho };   // Busy = CPU-Abfrage kam dazwischen, sagt nichts über Relais/JP1
+Probe probeA();
 uint32_t answersSent();
 uint32_t heartbeat();
 
@@ -35,7 +40,9 @@ struct Stats {
   uint32_t cpuBytes, uhrBytes, cpuErr, uhrErr, answers, forwarded, unanswered, gap7F, accepted, ignored;
   uint32_t latCount;
   int32_t latMinUs, latMaxUs, latAvgUs;
+  uint32_t lateDrop, badBytes;   // Antwort verworfen, weil zu spät; Bytes mit Paritäts-/Rahmenfehler
   uint32_t latOver, latNoEdge, probes, probeSuspect;
+  uint32_t probeFail[3];   // Prüfimpuls fehlgeschlagen: [keine Ruhe an IO48, CPU-Abfrage begann, kein Echo]
 };
 Stats stats();
 }  // namespace bus

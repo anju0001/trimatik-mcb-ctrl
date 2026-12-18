@@ -1,9 +1,11 @@
 #include "bus.h"
+#include "codier.h"
 #include "config.h"
 #include "control.h"
 #include "hw.h"
 #include "log.h"
 #include "notice.h"
+#include "rxerr.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_timer.h"
@@ -16,7 +18,8 @@ static volatile bool isActive = false;
 
 static uint8_t uhrVal[256], cpuVal[256];
 static bool uhrHas[256], cpuHas[256];
-static uint32_t uhrT[256];
+static int64_t uhrT[256];                   // µs seit Start (64 Bit: kein Überlauf nach 49,7 Tagen)
+static int64_t cpuT[256];                  // Zeitpunkt der letzten Meldung je Element
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 
 static volatile int64_t lastCpuByteUs = 0;
@@ -119,6 +122,7 @@ struct Parser {
 };
 
 static bool answerFor(uint8_t addr, uint8_t *v) {
+  if (codier::answer(addr, v)) return true;   // Expertenmodus schreibt gerade
   bool have;
   portENTER_CRITICAL(&mux);
   have = uhrHas[addr];
@@ -140,12 +144,19 @@ static void onCpuByte(uint8_t b, Parser &p) {
   if (answered7FUs) {
     uint32_t g = (uint32_t)((now - answered7FUs) / 1000);
     st.gap7F = g;
-    (g >= 38 ? st.accepted : st.ignored)++;
+    (g >= 30 ? st.accepted : st.ignored)++;
     answered7FUs = 0;
   }
   bool act = isActive;
   bool queryDone = (p.need == 1 && p.n == 1 && p.buf[0] == 0x0F) && (now - p.lastUs <= (int64_t)cfgc::TELEGRAM_GAP_US);
-  if (queryDone && act) {
+  // Verspätet (Flash-Schreiben hält beide Kerne an)? Dann lieber schweigen: Die CPU hört nur bis ≈ 1 ms nach dem Stoppbit zu und könnte die
+  // Antwort sonst der nächsten Abfrage zuordnen. Stark negativ = das Startbit gehört schon zum nächsten Byte.
+  int64_t wait = now - (bStartUs + FRAME_US);
+  if (queryDone && act && (wait > 1000 || wait < -1500)) {
+    st.lateDrop++;
+    st.unanswered++;
+    LOGF("ANTWORT verworfen: Abfrage 0F %02X zu spaet gelesen (%ld us)", b, (long)wait);
+  } else if (queryDone && act) {
     // ZUERST antworten (Fenster ≈ 0,6 ms nach dem Stoppbit), dann weiterreichen
     uint8_t v;
     if (answerFor(b, &v)) {
@@ -160,7 +171,10 @@ static void onCpuByte(uint8_t b, Parser &p) {
       st.unanswered++;
     }
   }
-  if (act) {
+  // Die Quittung 5F 7F 80 gilt beim Schreiben der Codierung dem ESP, nicht der Uhr
+  bool frisch = p.need == 0 || now - p.lastUs > (int64_t)cfgc::TELEGRAM_GAP_US;
+  bool quittung = codier::busy() && (frisch ? b == 0x5F : p.buf[0] == 0x5F);
+  if (act && !quittung) {
     uart_write_bytes(U_UHR, (const char *)&b, 1);
     st.forwarded++;
   }
@@ -174,9 +188,11 @@ static void onCpuByte(uint8_t b, Parser &p) {
     bool changed = !cpuHas[p.buf[1]] || cpuVal[p.buf[1]] != p.buf[2];
     cpuVal[p.buf[1]] = p.buf[2];
     cpuHas[p.buf[1]] = true;
+    cpuT[p.buf[1]] = now;
     portEXIT_CRITICAL(&mux);
     if (changed || p.buf[0] == 0x3F) LOGF("B %02X %02X %02X", p.buf[0], p.buf[1], p.buf[2]);
   } else if (len == 3) {
+    if (p.buf[0] == 0x5F) codier::onAck();
     LOGF("B %02X %02X %02X", p.buf[0], p.buf[1], p.buf[2]);   // 5F 7F 80 = Quittung Codierebene
   }
 }
@@ -187,11 +203,12 @@ static void onUhrByte(uint8_t b) {
   int a = pendingAddr;
   if (a >= 0 && now - pendingUs < (int64_t)cfgc::ANSWER_MATCH_US) {
     pendingAddr = -1;
+    codier::uhrOverride(a, &b);
     portENTER_CRITICAL(&mux);
     bool changed = !uhrHas[a] || uhrVal[a] != b;
     uhrVal[a] = b;
     uhrHas[a] = true;
-    uhrT[a] = millis();
+    uhrT[a] = esp_timer_get_time();
     portEXIT_CRITICAL(&mux);
     if (changed) LOGF("UHR 0F %02X -> %02X", a, b);
   } else {
@@ -204,6 +221,7 @@ static void rxTask(void *arg) {
   uart_port_t u = cpuSide ? U_CPU : U_UHR;
   QueueHandle_t q = cpuSide ? qCpu : qUhr;
   Parser parser;
+  RxErrorMatcher rxErr;
   uint8_t d[64];
   uart_event_t ev;
   for (;;) {
@@ -215,6 +233,19 @@ static void rxTask(void *arg) {
     switch (ev.type) {
       case UART_DATA: {
         int n = uart_read_bytes(u, d, ev.size < sizeof(d) ? ev.size : sizeof(d), 0);
+        // Byte mit Paritäts-/Rahmenfehler nicht verwenden: nicht beantworten, nicht weiterreichen, nicht merken
+        uart_event_t nx;
+        bool errNext = n > 0 && xQueuePeek(q, &nx, 0) == pdTRUE && (nx.type == UART_PARITY_ERR || nx.type == UART_FRAME_ERR);
+        if (errNext) {
+          xQueueReceive(q, &nx, 0);
+          (cpuSide ? st.cpuErr : st.uhrErr)++;
+          if (cpuSide) probeWatch(true);
+        }
+        if (n > 0 && rxErr.dropByte(esp_timer_get_time(), errNext)) {
+          n--;
+          st.badBytes++;
+          if (n == 0) parser.n = parser.need = 0;
+        }
         for (int i = 0; i < n; i++) cpuSide ? onCpuByte(d[i], parser) : onUhrByte(d[i]);
         break;
       }
@@ -222,6 +253,7 @@ static void rxTask(void *arg) {
       case UART_FRAME_ERR:
         (cpuSide ? st.cpuErr : st.uhrErr)++;
         if (cpuSide) probeWatch(true);
+        rxErr.onError(esp_timer_get_time());
         parser.n = parser.need = 0;
         break;
       case UART_FIFO_OVF:
@@ -269,26 +301,67 @@ bool cpuValue(uint8_t elem, uint8_t *v) {
   return h;
 }
 
+static uint32_t ageMs(int64_t t) {
+  int64_t d = (esp_timer_get_time() - t) / 1000;
+  return d < 0 ? 0 : d >= UINT32_MAX ? UINT32_MAX - 1 : (uint32_t)d;
+}
+
 uint32_t uhrAgeMs(uint8_t addr) {
   portENTER_CRITICAL(&mux);
   bool h = uhrHas[addr];
-  uint32_t t = uhrT[addr];
+  int64_t t = uhrT[addr];
   portEXIT_CRITICAL(&mux);
-  return h ? millis() - t : UINT32_MAX;
+  return h ? ageMs(t) : UINT32_MAX;
 }
 
-uint32_t msSinceCpuByte() { return (uint32_t)((esp_timer_get_time() - lastCpuByteUs) / 1000); }
+void setUhr(uint8_t a, uint8_t v) {
+  portENTER_CRITICAL(&mux);
+  uhrVal[a] = v;
+  uhrHas[a] = true;
+  uhrT[a] = esp_timer_get_time();
+  portEXIT_CRITICAL(&mux);
+}
+void sendUhr(const uint8_t *d, int n) {
+  if (isActive) uart_write_bytes(U_UHR, (const char *)d, n);
+}
+
+bool cpuNewer(uint8_t addr) {
+  portENTER_CRITICAL(&mux);
+  bool r = cpuHas[addr] && (!uhrHas[addr] || cpuT[addr] >= uhrT[addr]);
+  portEXIT_CRITICAL(&mux);
+  return r;
+}
+
+uint32_t cpuAgeMs(uint8_t elem) {
+  portENTER_CRITICAL(&mux);
+  bool h = cpuHas[elem];
+  int64_t t = cpuT[elem];
+  portEXIT_CRITICAL(&mux);
+  return h ? ageMs(t) : UINT32_MAX;
+}
+
+uint32_t msSinceCpuByte() { return ageMs(lastCpuByteUs); }
 // Prüfimpuls ohne PWM-Störungen an IO48 (M10): während der ganzen Prüfung Relais mit 100 %
-static bool probeA3() {
+static Probe probeA3() {
   static portMUX_TYPE pm = portMUX_INITIALIZER_UNLOCKED;
   for (int k = 0; k < 3; k++) {
     // Ruhe an IO48 abwarten (≥ 1 ms ohne Flanke), damit ein Uhrbyte (über NC bei gezogenem JP1) nicht mitzählt
     int64_t t0 = esp_timer_get_time();
+    uint32_t q0 = hw::echoEdges();
     while (esp_timer_get_time() - hw::lastEchoUs() < 1000) {
-      if (esp_timer_get_time() - t0 > 30000) return false;
+      if (esp_timer_get_time() - t0 > 30000) {
+        st.probeFail[0]++;
+        LOGF("PRUEFIMPULS Versuch %d: keine Ruhe an IO48 (30 ms, %lu Flanken)", k + 1, (unsigned long)(hw::echoEdges() - q0));
+        return Probe::NoEcho;
+      }
       vTaskDelay(1);
     }
-    if (msSinceCpuByte() < 12) return false;   // Abfrage läuft: nicht in eine Antwort hineinpulsen
+    uint32_t cpuMs = msSinceCpuByte();
+    if (cpuMs < 12) {
+      st.probeFail[1]++;
+      LOGF("PRUEFIMPULS Versuch %d: CPU-Abfrage begann (%lu ms)", k + 1, (unsigned long)cpuMs);
+      return Probe::Busy;
+    }
     uint32_t e0 = hw::echoEdges();
     probeUs = esp_timer_get_time();
     st.probes++;
@@ -298,18 +371,24 @@ static bool probeA3() {
     uart_set_line_inverse(U_CPU, UART_SIGNAL_TXD_INV);
     portEXIT_CRITICAL(&pm);
     esp_rom_delay_us(60);
-    if (hw::echoEdges() == e0) return false;
+    if (hw::echoEdges() == e0) {
+      esp_rom_delay_us(500);   // nur für die Diagnose: kommt die Flanke verspätet?
+      st.probeFail[2]++;
+      LOGF("PRUEFIMPULS Versuch %d: kein Echo (nach 0,5 ms %lu Flanken, IO48=%d, CPU vor %lu ms)", k + 1,
+           (unsigned long)(hw::echoEdges() - e0), gpio_get_level((gpio_num_t)pin::A_ECHO), (unsigned long)cpuMs);
+      return Probe::NoEcho;
+    }
     vTaskDelay(2);
   }
-  return true;
+  return Probe::Ok;
 }
 
-bool probeA() {
+Probe probeA() {
   hw::relayBoost(true);
   vTaskDelay(1);   // letzte PWM-Spitze abklingen lassen (die Ruhe-Erkennung wartet ohnehin ≥ 1 ms)
-  bool ok = probeA3();
+  Probe r = probeA3();
   hw::relayBoost(false);
-  return ok;
+  return r;
 }
 
 uint32_t answersSent() { return st.answers; }

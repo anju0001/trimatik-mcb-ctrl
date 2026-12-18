@@ -168,7 +168,7 @@ def build_netlist():
             if ok == "OK7":
                 for k in (3, 4):
                     C[ok][str(2 * k)] = "GND"
-    # Display J3 (2x7, 90°)
+    # Erweiterungsanschluss J3 (2x7, 90°): Display und I2C-Teile, siehe ERWEITERUNG_J3.md
     C["J3"] = {"1": "P3V3", "2": "GND", "3": "SCK_D", "4": "GND", "5": "MOSI_D", "6": "IO10", "7": "IO9", "8": "IO14",
                "9": "EN", "10": "GND", "11": "IO43", "12": "IO0", "13": "GND", "14": "IO3"}   # 11 SDA, 12 SCL, 14 Touch-INT
     # DevKit
@@ -224,7 +224,7 @@ VALUES = {}
 
 
 def values():
-    v = {"J1": "CPU (Kabel vom CPU-Board)", "J2": "X4 Platine", "J3": "Display", "XL": "DevKit L", "XR": "DevKit R",
+    v = {"J1": "CPU (Kabel vom CPU-Board)", "J2": "X4 Platine", "J3": "Erweiterung", "XL": "DevKit L", "XR": "DevKit R",
          "X1": "230V~", "F1": "T500mA", "RV1": "S07K275", "PS1": "IRM-03-5",
          "C1": "470u", "C2": "10u", "D1": "LL4148", "D3": "BAT43", "Q1": "AO3400A", "Q2": "BC547",
          "Q3": "BC547", "Q4": "AO3400A", "R1": "100", "R2": "100k", "R3": "1k", "R4": "100k", "R5": "1k", "R6": "100k",
@@ -690,11 +690,11 @@ def place():
         text(DK_RIGHT_NAMES[i], DK_XR + 1.6, y, 0.8, just=-1)
     # Stecker
     text("J1 <- CPU-Board", J1X + 15.2, 12.0, 0.9, bold=True, layer=pcbnew.B_SilkS)
-    text("J3 -> Display", J3X + 7.6, 12.0, 0.9, bold=True, layer=pcbnew.B_SilkS)
+    text("J3 Erweiterung", J3X + 7.6, 12.0, 0.9, bold=True, layer=pcbnew.B_SilkS)
     text("J2 -> X4 Platine", J2X + 15.2, 12.0, 0.9, bold=True, layer=pcbnew.B_SilkS)
     text("J1 CPU", J1X - 4.2, JY - 7.0, 1.0, bold=True, rot=90)
     text("J2 X4", J2X - 4.2, JY - 7.0, 1.0, bold=True, rot=90)
-    text("J3 Display", J3X - 4.2, JY - 7.0, 0.8, bold=True, rot=90)
+    text("J3 Erw.", J3X - 4.2, JY - 7.0, 0.8, bold=True, rot=90)
     text("Relais K1-K5: Ruhe = Bypass", 87.0, 24.2, 0.8)
     text(f"ESP32-S3 X4-Board {BOARD_VERSION}", 70.0, 96.5, 1.2, layer=pcbnew.B_SilkS, bold=True)
     text("Trimatik-MC/B, Schaltplan v5.3", 70.0, 98.5, 1.0, layer=pcbnew.B_SilkS)

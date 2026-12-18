@@ -1,4 +1,5 @@
 #include "control.h"
+#include "blink.h"
 #include <Preferences.h>
 #include "bus.h"
 #include "config.h"
@@ -12,6 +13,10 @@
 #include "esp_timer.h"
 
 namespace control {
+static SemaphoreHandle_t stateMtx = xSemaphoreCreateRecursiveMutex();
+Guard::Guard() { xSemaphoreTakeRecursive(stateMtx, portMAX_DELAY); }
+Guard::~Guard() { xSemaphoreGiveRecursive(stateMtx); }
+
 static Preferences prefs;
 static Mode md = Mode::Boot;
 static Level lvl = Level::Aus;
@@ -20,6 +25,12 @@ static uint32_t tMode = 0, tKick = 0, faultCount = 0, tActiveStable = 0;
 static uint8_t readbackFails = 0;
 static uint32_t lastHbCpu = 0, lastHbMatrix = 0, tHbCheck = 0, tProbe = 0, tRelay = 0;
 static bool relayRequested = false;
+static volatile bool held = false;          // Update läuft: im Bypass bleiben
+static uint32_t stalls = 0, kickGapMax = 0;
+#ifdef TEST_HAENGER
+static volatile uint32_t blockMs = 0;
+void testBlock(uint32_t ms) { blockMs = ms; }
+#endif
 static constexpr uint32_t PROBE_EVERY_MS = 10000, NOJUMPER_RETRY_MS = 60000;
 
 // Sollwerte
@@ -36,12 +47,14 @@ static bool lastUhrKanalKnown = false, lastCodier = false;
 static uint8_t lastUhrKanal = 0;
 
 // Boot-Schleifen-Zähler (überlebt Software-Resets, nicht Stromausfall)
-RTC_NOINIT_ATTR static uint32_t rtcMagic, rtcBadResets;
-static constexpr uint32_t MAGIC = 0x58344553;  // "X4ES"
+// Unterspannung zählt nur als Fehler, wenn sie kurz nach dem Anziehen der Relais kommt (rtcTook): Beim Aus- und Einschalten der Anlage
+// startet der ESP sonst an der sinkenden Spannung viele Male neu (18.12.2026: 19-mal) und bliebe danach dauerhaft gesperrt.
+RTC_NOINIT_ATTR static uint32_t rtcMagic, rtcBadResets, rtcBrown, rtcTook;
+static constexpr uint32_t MAGIC = 0x58344554;   // bei geändertem Aufbau hochzählen
+static constexpr uint32_t TOOK_MS = 60000;      // so lange nach dem Anziehen gilt Unterspannung als Folge der Übernahme
 
-// Störungsblinken an X4-19/20 (grün/rot im Wechsel)
-static bool lastG = false, lastR = false, blink = false;
-static uint32_t tToggleWin = 0, toggles = 0;
+// Störungsblinken an X4-19/20 (grün, rot meist im Gegentakt)
+static bool blink = false, blinkRed = false;
 
 const char *modeName(Mode m) {
   switch (m) {
@@ -76,6 +89,7 @@ static void setMode(Mode m) {
 }
 
 static void goBypass() {
+  rtcTook = 0;
   bus::setActive(false);   // erst nicht mehr antworten/weiterreichen ...
   hw::relayOff();          // ... dann Relais ab; ohne Kick sperrt U6 nach ≈ 0,47 s auch /OE und Q4
   relayRequested = false;
@@ -91,6 +105,16 @@ static void noJumper() {
   setMode(Mode::NoJumper);
 }
 
+// Regelung sendet nichts mehr, der ESP läuft aber noch (z. B. über USB versorgt): kein Fehler, nach dem Einschalten sofort wieder übernehmen.
+// Im Betrieb kommt alle 1,7 s etwas; die Grenze beim Prüfimpuls ist niedriger, weil dort zusätzlich das Echo fehlt.
+static constexpr uint32_t CPU_AUS_MS = 5000, CPU_AUS_ECHO_MS = 2500;
+static void cpuOff() {
+  fault = "Regelung sendet nicht (ausgeschaltet?)";
+  goBypass();
+  setMode(Mode::Bypass);
+  notice::add(notice::HINWEIS, "Regelung sendet nicht mehr (ausgeschaltet?). Der ESP uebernimmt wieder, sobald sie laeuft.");
+}
+
 static void failed(const char *why) {
   fault = why;
   faultCount++;
@@ -100,7 +124,22 @@ static void failed(const char *why) {
               md == Mode::Locked ? " Nach mehreren Fehlern gesperrt: in den Einstellungen entsperren." : "");
 }
 
-static void saveSw() { prefs.putBytes("sw", &sw, sizeof(sw)); }
+// Hauptschleife stand: U6 kann die Relais schon abgeworfen haben. Nicht einfach weiterkicken (mit dem Haltestrom zögen evtl. nur
+// einzelne wieder an, die CPU läse ein Gemisch aus Panel und ESP), sondern ganz in den Bypass und regulär neu übernehmen.
+static void stalled(uint32_t gap) {
+  stalls++;
+  goBypass();
+  setMode(Mode::Bypass);
+  notice::add(notice::HINWEIS, "Programm stand kurz (laenger als 0,3 s). Relais vorsichtshalber abgeworfen, der ESP uebernimmt gleich neu.");
+  LOGF("HAENGER %lu ms ohne Watchdog-Kick", (unsigned long)gap);
+}
+
+static int diagBack = -1;   // Stellung von S4 vor der Diagnose, -1 = keine Diagnose vom ESP aus
+static void saveSw() {
+  SwStore x = sw;
+  if (diagBack >= 0) x.s[3] = diagBack;
+  prefs.putBytes("sw", &x, sizeof(x));
+}
 
 void init() {
   prefs.begin("x4", false);
@@ -110,18 +149,23 @@ void init() {
   if (prefs.getBytes("sw", &sw, sizeof(sw)) != sizeof(sw)) memset(&sw, 0, sizeof(sw));
 
   esp_reset_reason_t r = esp_reset_reason();
-  bool bad = r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT ||
-             r == ESP_RST_BROWNOUT;
+  bool bad = r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT;
+  bool brown = r == ESP_RST_BROWNOUT;
   if (rtcMagic != MAGIC || r == ESP_RST_POWERON) {
     rtcMagic = MAGIC;
-    rtcBadResets = 0;
+    rtcBadResets = rtcBrown = rtcTook = 0;
   }
-  if (bad) rtcBadResets++;
+  bool brownTook = brown && rtcTook;
+  rtcTook = 0;
+  if (brown) rtcBrown++;
+  if (bad || brownTook) rtcBadResets++;
   LOGF("START Reset-Grund %d, Fehler-Resets in Folge %lu, Steuerung %s, Halten %u %%", (int)r,
        (unsigned long)rtcBadResets, levelName(lvl), hw::relayHold());
   md = Mode::Boot;
   tMode = millis();
   if (bad) notice::add(notice::FEHLER, "ESP wurde nach einem Fehler neu gestartet (Grund %d).", (int)r);
+  if (brownTook) notice::add(notice::FEHLER, "Versorgungsspannung kurz nach der Uebernahme eingebrochen.");
+  else if (brown) notice::add(notice::HINWEIS, "Neustart nach Unterspannung (%lu-mal), z. B. beim Aus- und Einschalten der Anlage.", (unsigned long)rtcBrown);
   if (rtcBadResets >= cfgc::BOOTLOOP_MAX) {
     fault = "mehrere Fehler-Resets hintereinander";
     setMode(Mode::Locked);
@@ -133,6 +177,7 @@ Mode mode() { return md; }
 String lastFault() { return fault; }
 Level level() { return lvl; }
 bool stoerungBlinkt() { return blink; }
+bool rotBlinkt() { return blinkRed; }
 
 void setLevel(Level l) {
   if (l == lvl) return;
@@ -155,20 +200,38 @@ void unlock() {
 }
 
 void forceBypass(const char *why) {
+  Guard g;   // auch aus dem OTA-Callback
   LOGF("BYPASS erzwungen: %s", why);
   goBypass();
   if (md != Mode::Locked && md != Mode::Boot) setMode(Mode::Bypass);
 }
 
+void holdBypass(bool on) { held = on; }
+Health health() { return {(uint32_t)esp_reset_reason(), rtcBadResets, stalls, kickGapMax}; }
+
 // ---------- Sollwerte ----------
 bool setSwitch(uint8_t idx, uint8_t code) {
   if (idx > 5 || !espSwitches()) return false;
+  code &= 0x0F;
+  bool diag = idx == 3 && code >= 6;
+  if (diag && diagBack < 0) diagBack = sw.s[3] < 6 ? sw.s[3] : 0;
+  if (idx == 3 && !diag) diagBack = -1;
   portENTER_CRITICAL(&mux);
-  sw.s[idx] = code & 0x0F;
+  sw.s[idx] = code;
   portEXIT_CRITICAL(&mux);
-  saveSw();
+  if (!diag) saveSw();
   LOGF("SOLL %s = %s", texts::switchName(idx), texts::switchValue(idx, code).c_str());
   return true;
+}
+
+bool diagnoseAktiv() { return diagBack >= 0; }
+void endDiagnose() {
+  if (diagBack < 0) return;
+  portENTER_CRITICAL(&mux);
+  sw.s[3] = diagBack;
+  portEXIT_CRITICAL(&mux);
+  LOGF("DIAGNOSE beendet, %s = %s", texts::switchName(3), texts::switchValue(3, diagBack).c_str());
+  diagBack = -1;
 }
 
 bool setPumps(uint8_t bits) {
@@ -228,6 +291,14 @@ static void updateBase() {
   baseValid = valid;
   baseFromProg = fromProg;
   portEXIT_CRITICAL(&mux);
+  static bool noTime = false;
+  if (fromProg && noTime) {
+    noTime = false;
+    notice::add(notice::HINWEIS, "Uhrzeit wieder da: Es gelten die Zeitprogramme des ESP.");
+  } else if (!fromProg && !noTime && md == Mode::Active && espKanaele() && esp_timer_get_time() > 120000000LL) {   // 2 min für NTP/RTC
+    noTime = true;
+    notice::add(notice::FEHLER, "ESP hat keine Uhrzeit (kein Internet?). Bis dahin gelten die Zeiten der Schaltuhr.");
+  }
   if (ended) LOGF("SCHALTPUNKT Programm -> Handvorgabe Kanal %02X beendet", ended);
 }
 
@@ -291,28 +362,31 @@ static void watchOriginal(const matrix::Panel &p) {
   uint8_t s7;
   bool codier = bus::uhrValue(0x7F, &s7) && (s7 & 0x04);
   if (codier && !lastCodier)
-    notice::add(notice::HINWEIS, "Codierebene an der Schaltuhr geoeffnet: Codierungen gehen direkt an die Regelung.");
+    notice::add(notice::HINWEIS, "Codierebene an der Schaltuhr geoeffnet: Die Regelung arbeitet so lange wie original, der ESP uebernimmt danach wieder.");
   lastCodier = codier;
 }
 
 // ---------- Sicherheitsprüfungen ----------
+static uint32_t tDiag = 0;   // zuletzt Diagnosestellung an der CPU (0 = nie)
+
 static void watchLeds() {
-  bool g = hw::ledGreen(), r = hw::ledRed();
+  static BlinkDetector det;
+  if (effective().s[3] >= 6) tDiag = millis() ? millis() : 1;
+  if (det.feed(hw::ledGreen(), hw::ledRed(), millis())) LOGF("LED gruen=%d rot=%d", det.green.level, det.red.level);
+  if (det.on != blink) LOGF("LED Blinken %s", det.on ? "erkannt" : "vorbei");
+  blink = det.on;
+  blinkRed = det.redOn;
+}
+
+// Codierebene an der Schaltuhr offen (0F 7F -> 84) oder gerade geschlossen. Die CPU liest danach die neuen Werte je zweimal von der Uhr; im
+// ESP-Betrieb käme die erste Antwort aus dem Zwischenspeicher, also noch mit dem alten Wert -> so lange Bypass.
+static uint32_t tClockCod = 0;
+static bool clockCoding() {
+  uint8_t v;
   uint32_t now = millis();
-  if (g != lastG || r != lastR) {
-    LOGF("LED gruen=%d rot=%d", g, r);   // Zeitstempel im Log -> Blinkfrequenz am Prototyp bestimmen
-    if (g != r) toggles++;   // im Wechsel: genau eine an
-    lastG = g;
-    lastR = r;
-  }
-  if (now - tToggleWin >= 10000) {
-    bool b = toggles >= 6;   // TODO Prototyp: Blinkfrequenz der Störung messen und Schwelle anpassen
-    if (b && !blink) LOGF("LED Wechselblinken erkannt (%lu Wechsel in 10 s)", (unsigned long)toggles);
-    if (!b && blink) LOGF("LED Wechselblinken vorbei");
-    blink = b;
-    toggles = 0;
-    tToggleWin = now;
-  }
+  if (bus::uhrValue(0x7F, &v) && (v & 0x04) && bus::uhrAgeMs(0x7F) < 10000) tClockCod = now ? now : 1;
+  if (tClockCod && now - tClockCod > 30000) tClockCod = 0;
+  return tClockCod != 0;
 }
 
 static bool tasksAlive() {
@@ -331,6 +405,8 @@ static bool tasksAlive() {
 static bool blinkExplained(String *why) {
   Effective e = effective();
   if (e.s[3] >= 6) { *why = "S4 steht auf Diagnose " + String(e.s[3] - 5); return true; }
+  // Nach dem Ende der Diagnose blinkt die Regelung noch kurz weiter
+  if (tDiag && millis() - tDiag < 15000) { *why = "S4 stand gerade auf Diagnose"; return true; }
   uint8_t ec;
   if (bus::cpuValue(0x2F, &ec) && ec != 0) {
     char b[8];
@@ -346,6 +422,7 @@ static bool readyForTakeover() {
   uint8_t v;
   if (!p.valid || millis() - p.tMs > 5000) return false;   // Panel gelesen
   if (!bus::uhrValue(0x7F, &v) || !bus::uhrValue(0x45, &v)) return false;   // Uhr bekannt (Rückfall)
+  if (clockCoding()) return false;
   String why;
   return !blink || blinkExplained(&why);
 }
@@ -381,6 +458,13 @@ static void startArming() {
 }
 
 void loop() {
+#ifdef TEST_HAENGER
+  if (blockMs) {
+    uint32_t b = blockMs;
+    blockMs = 0;
+    vTaskDelay(pdMS_TO_TICKS(b));
+  }
+#endif
   uint32_t now = millis();
   hw::relayTick();
   watchLeds();
@@ -389,9 +473,20 @@ void loop() {
   watchOriginal(p);
   bool alive = tasksAlive();
   bool on = lvl != Level::Aus;
+  if (relayRequested) {   // Relais an: Abstand der Kicks überwachen
+    uint32_t gap = now - tKick;
+    if (gap > kickGapMax) kickGapMax = gap;
+    if (gap > cfgc::STALL_MS) stalled(gap);
+  }
   if ((md == Mode::Arming || md == Mode::Active) && now - tKick >= cfgc::KICK_MS) {
     tKick = now;
     kick();   // kann failed() auslösen
+  }
+  now = millis();   // stalled()/failed() haben evtl. tMode neu gesetzt: now darf nicht älter sein
+  static bool counted = false;
+  if (!counted && now > 600000) {   // 10 min ohne Absturz, egal in welcher Betriebsart: keine Neustart-Schleife
+    counted = true;
+    rtcBadResets = 0;
   }
 
   switch (md) {
@@ -399,15 +494,16 @@ void loop() {
       if (now - tMode >= cfgc::BOOT_BYPASS_MS) setMode(Mode::Bypass);
       break;
     case Mode::Bypass:
-      if (on && now - tMode >= 5000 && readyForTakeover()) startArming();
+      if (on && !held && now - tMode >= 5000 && readyForTakeover()) startArming();
       break;
     case Mode::Arming:
       // 595 laufen schon mit den Zielwerten (/OE frei); Relais erst kurz nach einem Matrix-Burst und in einer Buspause
-      if (!on || !readyForTakeover()) { goBypass(); setMode(Mode::Bypass); break; }
+      if (!on || held || !readyForTakeover()) { goBypass(); setMode(Mode::Bypass); break; }
       if (!relayRequested) {
         uint32_t sinceRow = matrix::msSinceRowEdge();
         bool quietA = (esp_timer_get_time() - hw::lastEchoUs()) > 3000;   // Uhrantwort (im Bypass an IO48) vorbei
         if (now - tMode >= 300 && sinceRow >= 3 && sinceRow <= 40 && bus::msSinceCpuByte() >= 12 && quietA) {
+          rtcTook = 1;
           hw::relayOn();
           relayRequested = true;
           tRelay = now;
@@ -416,20 +512,26 @@ void loop() {
         }
       } else if (now - tRelay >= 10) {
         // Relais angesteuert: zieht K5 wirklich (JP1 steckt)? Erst dann antworten und weiterreichen.
-        if (bus::probeA()) {
+        bus::Probe pr = bus::probeA();
+        if (pr == bus::Probe::Ok) {
+          if (md == Mode::Arming && (fault.startsWith("JP1") || fault.startsWith("Regelung sendet"))) fault = "";   // Jumper wieder da: kein Fehler mehr
           bus::setActive(true);
           tActiveStable = now;
           tProbe = now;
           setMode(Mode::Active);
           notice::add(notice::HINWEIS, "ESP steuert jetzt: %s.", levelName(lvl));
-        } else if (bus::msSinceCpuByte() >= 12 || now - tRelay > 200) {
+        } else if (pr == bus::Probe::NoEcho) {
           noJumper();
+        } else if (now - tRelay > 200) {   // Busy: gleich noch einmal, aber nicht ewig ohne Antworten an die CPU
+          LOGF("PRUEFIMPULS keine Luecke gefunden, neuer Versuch in 5 s");
+          goBypass();
+          setMode(Mode::Bypass);
         }
       }
       break;
     case Mode::NoJumper:
       if (!on) { setMode(Mode::Bypass); break; }
-      if (now - tMode >= NOJUMPER_RETRY_MS && readyForTakeover()) startArming();   // für die Regelung unsichtbar
+      if (!held && now - tMode >= NOJUMPER_RETRY_MS && readyForTakeover()) startArming();   // für die Regelung unsichtbar
       break;
     case Mode::Active:
       if (!on) {
@@ -438,9 +540,30 @@ void loop() {
         notice::add(notice::HINWEIS, "Steuerung durch den ESP ausgeschaltet: Regelung arbeitet wie original.");
         break;
       }
+      if (clockCoding()) {
+        LOGF("BYPASS: Codierebene an der Schaltuhr offen");
+        goBypass();
+        setMode(Mode::Bypass);
+        break;
+      }
+      if (bus::msSinceCpuByte() > CPU_AUS_MS) { cpuOff(); break; }
       if (now - tProbe >= PROBE_EVERY_MS && bus::msSinceCpuByte() >= 12) {
         tProbe = now;
-        if (!bus::probeA() && bus::msSinceCpuByte() >= 12) { noJumper(); break; }   // Relais abgefallen / JP1 gezogen
+        bus::Probe pr = bus::probeA();
+        if (pr == bus::Probe::Busy) tProbe = now - PROBE_EVERY_MS + 500;   // CPU-Abfrage dazwischen: in 0,5 s wieder
+        if (pr == bus::Probe::NoEcho) {
+          // Ein einzelner Fehlschlag kann eine Störung sein: nach 50 ms einmal wiederholen. Bei gezogenem JP1 fehlt das
+          // Echo jedes Mal, die Erkennung verzögert sich dadurch nur um ≈ 50 ms.
+          vTaskDelay(pdMS_TO_TICKS(50));
+          pr = bus::probeA();
+          if (pr == bus::Probe::NoEcho) {
+            if (bus::msSinceCpuByte() > CPU_AUS_ECHO_MS) cpuOff();
+            else noJumper();
+            break;
+          }   // Relais abgefallen / JP1 gezogen
+          if (pr == bus::Probe::Busy) tProbe = now - PROBE_EVERY_MS + 500;   // noch offen
+          else LOGF("PRUEFIMPULS Wiederholung erfolgreich");
+        }
       }
       if (!alive) { failed("Interner Task haengt"); break; }
       static bool told = false;
@@ -451,7 +574,9 @@ void loop() {
         if (!told) notice::add(notice::HINWEIS, "Regelung blinkt: %s. ESP bleibt aktiv.", why.c_str());
         told = true;
       }
-      if (!p.valid || now - p.tMs > 6000) { failed("Keine Schalterabfrage der Regelung mehr erkannt"); break; }
+      // Vorzeichenbehaftet: die Matrix-Task kann nach der Aufnahme von now einen Burst melden (p.tMs > now)
+      if (!p.valid || (int32_t)(now - p.tMs) > 6000) { failed("Keine Schalterabfrage der Regelung mehr erkannt"); break; }
+      if (rtcTook && now - tRelay > TOOK_MS) rtcTook = rtcBrown = 0;
       if (now - tActiveStable > 600000) {   // 10 min stabil: Fehlerzähler zurücksetzen
         rtcBadResets = 0;
         faultCount = 0;
@@ -459,6 +584,10 @@ void loop() {
       }
       break;
     case Mode::Locked:
+      if (on && now - tMode >= cfgc::LOCK_RETRY_MS) {
+        notice::add(notice::HINWEIS, "Sperre nach 6 Stunden aufgehoben, der ESP versucht die Uebernahme noch einmal.");
+        unlock();
+      }
       break;
   }
 }

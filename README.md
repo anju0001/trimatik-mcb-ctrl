@@ -5,12 +5,12 @@
 > Details und was man noch selbst löten muss: [Platinen abzugeben](#platinen-abzugeben).
 
 > [!WARNING]
-> **Die Firmware ist noch in Entwicklung.** Display-Teil und Web-UI fehlen noch, die Steuerung der Heizkreis-Kanäle
-> (Level 1/2) ist noch nicht erprobt. Bitte noch nicht in eine laufende Heizung einbauen.
+> **Die Firmware ist noch in Entwicklung** und lief bisher nur an einer Test-Regelung mit Festwiderständen statt Fühlern, noch
+> nie an einer laufenden Heizung. Bitte noch nicht in eine laufende Heizung einbauen.
 >
-> **Aktueller Stand (17.12.2026):** Der erste Prototyp der Platine v2.3 ist aufgebaut und hat alle Hardwaretests
-> bestanden. An einer Trimatik auf dem Schreibtisch liest die Firmware Bus, Drehschalter und LEDs richtig mit und kann
-> die Drehschalter übernehmen (Level 3). Als Nächstes: Langzeittest, Kanalsteuerung, Display und Web-UI.
+> **Aktueller Stand (18.12.2026):** Der Prototyp v2.3 kann Schalter und Zeitprogramme vollständig übernehmen (Level 1), die Web-UI
+> läuft auf dem Board. Ein Fehler, der den ESP alle paar Stunden für ≈ 5 s in den Bypass schickte, ist behoben; der Dauerlauf
+> zur Bestätigung läuft. Es fehlen noch: Display, Einrichtung des WLANs und Updates über die Web-UI.
 
 **Kurz gesagt: Das Projekt hebt eine alte Heizungsregelung aus den 90ern in die Gegenwart.** Die Trimatik-MC/B
 bleibt, wie sie ist, und regelt weiter zuverlässig. Eine kleine Zusatzplatine bringt Messwerte, Zeitprogramme und
@@ -36,7 +36,7 @@ CPU, Schaltuhr und Bedienfeld läuft:
 - Schaltuhr: welche Kanäle gerade ein sind (Heizkreis A/B, Warmwasser, Zirkulation), Datumswechsel, Codierebene
 - Störmeldungen und die Codierung der Regelung (nur lesen)
 
-Anzeige über Web-UI und optionales Display. Eine Anbindung an MQTT / Home Assistant für den Loggerbetrieb ist
+Anzeige über die Web-UI, später auch über ein optionales Display. Eine Anbindung an MQTT / Home Assistant für den Loggerbetrieb ist
 vorgemerkt. Wer nur Daten will, kommt auch ohne Platine aus: das Protokoll steht in [BUSPROTOKOLL.md](BUSPROTOKOLL.md),
 ein einfacher Mitleser mit Arduino Uno liegt in `uno/bus_sniff/`.
 
@@ -52,14 +52,16 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
 | 3 nur Schalter | ESP | Original-Schaltuhr |
 
 - **Zeitprogramme im ESP:** bis zu 10 Zeiträume pro Tag und Kanal, Tage frei kombinierbar, auch über Mitternacht;
-  Uhrzeit per NTP. Alternativ ein Modus, der genau dem Modell der Original-Schaltuhr entspricht.
+  Uhrzeit per NTP, auf Wunsch mit batteriegepufferter Uhr (RTC) an J3, dann stimmt sie auch nach einem Stromausfall ohne
+  Internet. Alternativ ein Modus, der genau dem Modell der Original-Schaltuhr entspricht.
 - **Programme der Schaltuhr lernen:** Der ESP beobachtet eine Woche lang, wann die Uhr schaltet, und kann diese Zeiten
   auf Anforderung übernehmen.
 - **Vorrang mit Hinweis:** Steuert der ESP einen Teil, gelten seine Werte; wer trotzdem am Original dreht, bekommt einen
   Hinweis („!“ am Display bzw. in der Web-UI).
 - **Codierung ändern** nur in einem geschützten Expertenmodus mit Freigabecode, Gefahrenhinweis und Bestätigung.
 - **Bedienung:** Web-UI im Heimnetz (Status als gezeichnetes Bedienfeld, Wochenplan-Editor, Meldungen, Einstellungen)
-  und optional das Touch-Display direkt an der Regelung. Updates per OTA.
+  und optional das Touch-Display direkt an der Regelung (Firmware folgt). Updates per OTA.
+- **Erweiterbar:** An J3 hängen Display und weitere I2C-Teile, siehe [Erweiterungsanschluss J3](#erweiterungsanschluss-j3).
 
 **3. Sicherheit: im Zweifel original**
 - Fünf Relais trennen nur die nötigen Leitungen auf. **Stromlos ist alles wie original durchverbunden** (Bypass), ebenso
@@ -74,8 +76,15 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
 - **Bedienfeld**: 6 Drehschalter (4-Bit-Kodierung) + 2 LEDs, Matrix-Abfrage über X4 dekodiert
 - **Stecker 58** (Fernbedienung-F): PWM-Telegramme gemessen, ohne Fernbedienung nur Abfragen, nicht weiter verfolgt
 - **X4-Board v2.3** als Prototyp aufgebaut und getestet: Netzteil, Relais, Watchdog, Bus-Brücke A/B, alle 26 Koppelpunkte
-- **Firmware `x4esp`:** Mitlesen und Übernahme der Drehschalter (Level 3) an einer Test-Trimatik erprobt, Antwort an die
-  CPU ≈ 0,1 ms nach der Stoppbitmitte (Fenster ≈ 1 ms); Kanalsteuerung, Display und Web-UI noch offen
+- **Firmware `x4esp`**, alles an einer Test-Trimatik erprobt:
+  - Mitlesen, Übernahme der Drehschalter und der Kanäle (Level 1 und 3), Antwort an die CPU ≈ 0,1 ms nach der Stoppbitmitte
+    (Fenster ≈ 1 ms)
+  - Web-UI: Bedienfeld und Schaltuhr bedienbar wie am Gerät (auch am Handy), Programmeditor, Verlauf, Meldungen, Einstellungen als
+    Datei sichern
+  - Codierung anzeigen, sichern und im Expertenmodus ändern: geschrieben, nach Aus/Ein bestätigt und zurückgestellt
+  - DS18B20 für Vor- und Rücklauf, batteriegepufferte Uhr DS3231 an J3
+  - Offen: Display, WLAN-Einrichtung ohne Neubau der Firmware, Updates über die Web-UI
+    ([Konzept](firmware/x4esp/UPDATE_KONZEPT.md))
 - **Noch nicht an einer laufenden Heizung erprobt:** Platine und Firmware sind ein Prototyp. Nachbau derzeit nur für Leute, die selbst messen und Fehler suchen können.
 
 ## Viessmann-Teile
@@ -151,7 +160,8 @@ nötig: Alles lässt sich genauso über die Web-UI im Heimnetz anzeigen und steu
   (UC-Treiber) stellen; **keine 5 V** an den Adapter legen (versorgt wird aus 3,3 V über J3).
 - **Bedienkonzept:** Das Display zeigt an und schaltet. Symbole in den Ecken: **Schloss** (Schaltfunktionen gesperrt,
   lang drücken = frei), **„!“** (Meldungen, antippen öffnet den Klartext), **Zahnrad** (Einstellungen, u. a.
-  Steuerungslevel). Ruheanzeige und Gestaltung sind noch in Arbeit, der Display-Teil der Firmware folgt.
+  Steuerungslevel). Ruheanzeige und Gestaltung sind noch in Arbeit, der Display-Teil der Firmware folgt. Das Display bekommt eine
+  eigene Oberfläche, die gezeichneten Knöpfe und die Schaltuhr gibt es nur in der Web-UI.
 - **Einbau:** Display und Adapter sitzen abgesetzt von der Platine, z. B. in einem Ausschnitt der Frontabdeckung
   (sichtbarer Bereich ≈ 48 × 64 mm). Den Adapter mit Abstandsbolzen befestigen, damit das Kabel nicht an den Flexen zieht.
 - **Anschluss:** Platine **J3** (Wannenstecker 2 × 7, gewinkelt) → 14-poliges Flachkabel → am Adapter eine Stiftleiste 2 × 20,
@@ -173,13 +183,25 @@ nötig: Alles lässt sich genauso über die Web-UI im Heimnetz anzeigen und steu
 
   Kaufhilfe für Stecker, Flachkabel und Stiftleiste: [hardware/bestellliste/](hardware/bestellliste/).
 
+## Erweiterungsanschluss J3
+
+J3 ist als Erweiterungsanschluss für das Display **und** weitere I2C-Teile gedacht. Über zusätzliche Pfostenbuchsen auf dem
+14-poligen Flachkabel hängen mehrere Teile gemeinsam daran, auch an der vorhandenen Platine v2.3.
+
+- **Batteriegepufferte Uhr (RTC, DS3231):** erprobt, die Firmware erkennt sie selbst und hat die Uhrzeit nach dem Einschalten
+  sofort, noch bevor das WLAN steht.
+- **Erweiterungsplatine (Konzept):** Über dem X4-Board ist ein weiterer Einschub mit gleicher Breite und 60 mm Tiefe frei. Dort
+  passt eine Platine von 143 × 60 mm hinein, verbunden über einen Stecker identisch zu J3.
+
+Belegung, Regeln (3,3 V, Adressen, Pull-ups, Strom) und Maße: [hardware/x4_pcb/ERWEITERUNG_J3.md](hardware/x4_pcb/ERWEITERUNG_J3.md).
+
 ## Ordner
 
 | Ordner | Inhalt |
 |---|---|
 | [BUSPROTOKOLL.md](BUSPROTOKOLL.md) | Protokoll Bus A/B (Abfragen, Messwerte, Relais, Codierung) |
 | [NOTES.md](NOTES.md) | Laborbuch: alle Messungen und Entscheidungen in zeitlicher Reihenfolge |
-| [hardware/x4_pcb/](hardware/x4_pcb/) | X4-Board (KiCad, Generator-Skripte, Fertigungsdaten), Mängelliste nächste Version |
+| [hardware/x4_pcb/](hardware/x4_pcb/) | X4-Board (KiCad, Generator-Skripte, Fertigungsdaten), Erweiterungsanschluss J3 |
 | [hardware/schaltplan/](hardware/schaltplan/) | Schaltplan-Beschreibung `esp32_x3_schaltplan.md` (Pflichtregeln für die Firmware), HTML-Fassungen |
 | [hardware/bestellliste/](hardware/bestellliste/) | Bestellliste Reichelt (Markdown + CSV im Reichelt-Importformat) |
 | [firmware/x4esp/](firmware/x4esp/) | Firmware ESP32-S3 (PlatformIO, Arduino-Core) |

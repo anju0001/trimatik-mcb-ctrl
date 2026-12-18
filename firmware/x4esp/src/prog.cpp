@@ -1,6 +1,8 @@
 #include "prog.h"
 #include <Preferences.h>
 #include <time.h>
+#include "esp_sntp.h"
+#include "rtc.h"
 #include "log.h"
 
 namespace prog {
@@ -25,25 +27,18 @@ void init() {
   }
   pmode = prefs.getUChar("mode", 0) ? Mode::Erweitert : Mode::Original;
   // Mitteleuropa mit Sommerzeit; NTP läuft im Hintergrund, sobald WLAN da ist
+  sntp_set_time_sync_notification_cb([](struct timeval *) { rtc::timeSynced(); });
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "pool.ntp.org", "time.nist.gov");
 }
 
 bool timeValid() {
   time_t t = time(nullptr);
-  bool v = t > 1767225600;   // nach 1.1.2026: NTP hat synchronisiert
+  bool v = t > TIME_MIN;
   if (v != wasValid) {
     wasValid = v;
-    LOGF("ZEIT %s", v ? "gueltig (NTP)" : "ungueltig -> Kanaele von der Schaltuhr");
+    LOGF("ZEIT %s", v ? "gueltig" : "ungueltig -> Kanaele von der Schaltuhr");
   }
   return v;
-}
-
-static bool active(const Day &d, uint16_t m) {
-  for (const Window &w : d.w) {
-    if (w.on == w.off) continue;
-    if (w.on < w.off ? (m >= w.on && m < w.off) : (m >= w.on || m < w.off)) return true;   // auch über Mitternacht
-  }
-  return false;
 }
 
 bool kanal(uint8_t *out) {
@@ -56,7 +51,7 @@ bool kanal(uint8_t *out) {
   uint8_t k = 0;
   portENTER_CRITICAL(&mux);
   for (int c = 0; c < CHANNELS; c++)
-    if (active(progs[c].day[d], m)) k |= CH_BITS[c];
+    if (activeAt(progs[c], d, m)) k |= CH_BITS[c];
   portEXIT_CRITICAL(&mux);
   *out = k;
   return true;
@@ -137,14 +132,17 @@ bool setDays(int ch, uint8_t dayMask, const Window *w, int n, String *why) {
   return true;
 }
 
-String nowText() {
+static String fmtNow(bool date) {
   if (!timeValid()) return "--";
   static const char *wd[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
   time_t t = time(nullptr);
   struct tm lt;
   localtime_r(&t, &lt);
-  char b[16];
-  snprintf(b, sizeof(b), "%s %02d:%02d", wd[lt.tm_wday], lt.tm_hour, lt.tm_min);
+  char b[40];
+  if (date) snprintf(b, sizeof(b), "%s %02d.%02d. %02d:%02d", wd[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1, lt.tm_hour, lt.tm_min);
+  else snprintf(b, sizeof(b), "%s %02d:%02d", wd[lt.tm_wday], lt.tm_hour, lt.tm_min);
   return b;
 }
+String nowText() { return fmtNow(false); }
+String stampText() { return fmtNow(true); }
 }  // namespace prog

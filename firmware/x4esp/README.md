@@ -1,4 +1,4 @@
-# X4-Board-Firmware (Grundgerüst, Stand 9.12.2026)
+# X4-Board-Firmware (Stand 18.12.2026, in Entwicklung)
 
 ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`). Grundlagen:
 `../../hardware/schaltplan/esp32_x3_schaltplan.md` (Pflichtregeln aus der Hardware) und `../../BUSPROTOKOLL.md`.
@@ -23,7 +23,11 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 | `learn.*` | Programme der Schaltuhr aus ihrem Kanalbyte lernen |
 | `notice.*` | Meldungen (Hinweis/Fehler) für „!“ am Display und Web |
 | `texts.*` | Klartexte für Schalterstellungen, Kanäle, Pumpen |
-| `net.*` | WLAN, OTA, vorläufige Debug-Web-Schnittstelle |
+| `net.*` | WLAN, OTA, Webserver (Web-UI und Abrufe) |
+| `codier.*` | Codierung anzeigen, sichern, im Expertenmodus ändern |
+| `hist.*` | Verlauf im RAM |
+| `temp.*` | DS18B20 für Vor- und Rücklauf (IO20), neue Fühler werden jede Minute gesucht |
+| `rtc.*` | RTC DS3231 am Erweiterungsanschluss J3 (I2C 0x68), selbst erkannt |
 | `log.*` | Ringpuffer (400 Zeilen), abrufbar über `/log` |
 
 ## Ablauf und Sicherheitsprüfungen
@@ -56,16 +60,19 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
   erzeugt keinen Busverkehr; erkannt wird die Änderung ihres Kanalbytes. Die Uhr soll deshalb keine Programme tragen.
 - **Meldungen** (`notice.*`, 24 Einträge): Hinweise und Fehler. Display: **„!“ in einer Ecke** (rot bei Fehlern), Antippen
   öffnet das Popup mit Klartext; Quittieren. Web: `/meldungen`.
+- **Display bildet die Knöpfe und die Schaltuhr nicht nach** (Entscheidung 18.12.2026): Die echten sind direkt daneben. Es bekommt eine
+  eigene Oberfläche; das gezeichnete Bedienfeld und seine Touch-Leiste gibt es nur auf der Webseite.
 - **Display (Touch) zeigt an und schaltet.** Schaltfunktionen gesperrt: **Schloss** in einer Ecke, durch längeres Drücken
   freischalten. GUI-Gestaltung und Ruheanzeige noch offen.
-- **Web-UI:** nur im Heimnetz, offen (ohne Anmeldung). Inhalt noch offen.
+- **Web-UI:** nur im Heimnetz, offen (ohne Anmeldung), siehe unten.
 - **Vorgemerkt:** MQTT / Home Assistant, aber nur im Loggerbetrieb (Steuerungslevel 0 = nur mitlesen).
   Steuern weiterhin nur über Web-UI und Display.
   - **Programmeditor:** Wochenplan je Kanal (7 Zeilen mit Balken, Zeiträume ziehen/eintippen), Tagesauswahl 7 Tasten +
     Abkürzungen (alle, Mo–Fr, Sa+So); im Originalmodus nur, was die Uhr kann.
   - **Uhr-Ansicht als Status**: gezeichnete Schaltuhr (eigene schematische Zeichnung, kein Foto/Logo),
     LC-Display zeigt, was die echte Uhr zeigt (1F 3A, Messwerte), aktive Kanäle leuchten -> wer die Heizung kennt, sieht
-    sofort die Einstellung. Keine Programmierung über das Uhrbild (Idee verworfen: umständlich, passt nicht zum erweiterten Modus).
+    sofort die Einstellung. **Bedienbar wie das Original** (18.12.2026, ersetzt
+    „keine Programmierung über das Uhrbild“): bis 4 Zeiträume; was die Uhr nicht kann, nur im Programmeditor.
   - **Ganzes Bedienfeld als Status**: Schaltuhr + Drehknöpfe S1–S6 (Zeiger auf der Stellung, die die
     CPU sieht) + Pumpenschalter + LEDs grün/rot (live, inkl. Störungsblinken) als eigene SVG-Zeichnung.
     Vorlage: eigene Fotos (geplant unter doku/panel/: Panel frontal mit Maßstab, Knöpfe nah, Uhr in mehreren
@@ -76,7 +83,8 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - **Programmmodus**, Einstellung `progmodus`:
   - **Original** (Standard): bildet die Schaltuhr genau ab – max. 4 Zeiträume je Tag und Kanal, Eingabe für einen
     einzelnen Tag oder die ganze Woche, Zeiträume innerhalb 0–24 Uhr.
-  - **Erweitert**: alle Freiheiten – bis zu 10 Zeiträume, beliebige Tagesgruppen (Mo+Di, Mi+Fr …), auch über Mitternacht.
+  - **Erweitert**: alle Freiheiten – bis zu 10 Zeiträume, beliebige Tagesgruppen (Mo+Di, Mi+Fr …), auch über Mitternacht
+    (Sa 22:00–06:00 endet am Sonntag früh).
   - Wechsel Erweitert -> Original nur, wenn alle Programme ins Uhrmodell passen; sonst Ablehnung mit Liste (Kanal/Tag),
     nie stilles Kürzen.
 - **Uhrprogramme lernen** (`learn.*`): Der ESP beobachtet das Kanalbyte der Uhr (0F 45, ≈ alle 1,7 s)
@@ -91,12 +99,44 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - **ESP-Sollwerte der Schalter** werden dauerhaft gespeichert; bei der ersten Übernahme mit der Panelstellung belegt.
 - Die Schaltuhr bleibt am Bus: Anzeige der Messwerte, Codierebene (0F 7F, 0F 64–67 weiter von ihr, Hinweis beim Öffnen).
 
+## Web-UI (`web/`)
+- Eine Seite (≈ 27 kB gepackt, ohne fremde Quellen) unter `/`: Übersicht mit Bedienfeld, Programme, Verlauf, Meldungen,
+  Einstellungen, Codierung, Buslog. Quellen `index.html`, `app.css`, `app.js`, `bedienfeld.*`; `build_web.py` packt sie vor jedem
+  `pio run` nach `include/web_ui.h`.
+- Der Webserver läuft in einem **eigenen Task** (Kern 0): Ein langsamer Client darf den Watchdog-Kick der Hauptschleife nicht
+  aufhalten. Zustand nur unter `control::Guard` lesen/ändern, nie während des Sendens.
+- **Verlauf** (`hist.*`): 24 h (2 min) und 7 Tage (15 min), nur im RAM, beginnt nach einem Neustart neu. Nicht im Flash, weil
+  Flash-Schreiben beide Kerne anhält (Antwortfenster ≈ 1 ms).
+- **Bedienfeld bedienen** (`bedienung.js`): Linksklick dreht S1–S6 nach links, Rechtsklick nach rechts, Tastatur: Pfeile.
+  **Touch:** Antippen wählt nur aus, eingestellt wird mit − / + in der Leiste darunter (auch Ein, Aus, Zeitraum 1–4, Fertig), so
+  verstellt ein Fehltipp nichts. Gesendet wird erst 0,9 s nach dem letzten Klick, S4-Diagnose nur im Expertenmodus. Nur, wenn der ESP die Schalter steuert.
+- **Schaltuhr bedienen** nach Betriebsanleitung S. 12–15: Eine angeklickte Taste bleibt gedrückt (erneut klicken oder 6 s warten =
+  loslassen und speichern), am Drehknopf ändern. Rot + Blau zusammen („+“ oder Rechtsklick) -> Zeitraum 1–4 mit dem Drehknopf, die
+  Balken im LCD zeigen seine Nummer. `--:--` bei Ein und Aus löscht ihn. „1-7“ wählt den Tag oder alle. Tage mit mehr als
+  4 Zeiträumen oder über Mitternacht werden nur angezeigt, ändern im Programmeditor; ein Hinweis auf Übersicht und Programmseite nennt sie. Uhrzeit stellen geht noch nicht.
+- **Codierung** (`codier.*`): anzeigen und im ESP sichern (die erste vollständige automatisch). Die CPU sendet sie nur beim Einschalten.
+- **Schornsteinfeger-Prüfschalter (S3 im Schaltplan):** rein in Hardware, weder über X4 noch über den Bus; der ESP kann ihn nicht stören,
+  nicht auslösen und nicht erkennen. `1F 25` zeigt dann nur, was die CPU will, nicht was läuft. Einzelheiten in NOTES.md.
+- **S4-Diagnose 1–10** (`control::endDiagnose`): nur mit Token des Expertenmodus, nie im NVS. Am Ende des Expertenmodus (auch 10 min nach
+  der letzten Verstellung oder nach einem Neustart) gilt wieder die Stellung davor.
+- **Expertenmodus**: Codierung ändern nach Passwort (gesalzener Hash im NVS, 10 min gültig, 5 Fehlversuche -> 5 min Sperre). Vergessen:
+  Board stromlos machen, danach 10 min lang neu setzbar. Nur Werte der Codiertabelle, Codes ohne Beschreibung gesperrt, Ablauf in
+  `codier.h`. Endgültig bestätigt erst, wenn die Regelung beim Einschalten dieselben Bytes sendet. Die Seite ist unverschlüsselt
+  (HTTP): Das Passwort ist im Heimnetz mitlesbar, also kein anderswo benutztes nehmen.
+- Logiktests am PC: `g++ -std=c++17 -Wall -Wextra -Isrc test_host/test.cpp -o /tmp/t && /tmp/t` (Blinken, gestörte Bytes, RTC, Mitternacht).
+- Testen ohne Board: `node web/test_ui.mjs <bildordner>` (Chrome headless gegen `web/mock_server.py`).
+- Zusätzliche Abrufe: `/verlauf?bereich=24h|7d`, `/codierung`, `/codierung?sichern=1`, POST `/experte`, POST `/codieren`.
+
 ## Debug-Web-Schnittstelle (vorläufig, ohne Anmeldung – nur im eigenen Netz)
 - `/status.json`: Betriebsart, Steuerungslevel, Panel, was die CPU sieht (mit Klartext), ESP-Sollwerte, Kanalquelle,
-  Uhrzeit, Uhr-/CPU-Werte, LEDs, Buszähler, Anzahl offener Meldungen
-- `/meldungen` (Liste, neueste zuerst), `/meldungen?quittieren=<id>` (0 = alle)
+  Uhrzeit, Uhr-/CPU-Werte, LEDs, Buszähler, Anzahl offener Meldungen, `system`: Build-Kennung (Anfang der SHA-256 der ELF-Datei),
+  Reset-Grund, Fehler-Resets, Hänger, größter Kick-Abstand bei angezogenen Relais, Heap
+- **Alles, was etwas ändert, geht nur per POST** (Parameter im Formularteil) und nur von der eigenen Seite (Host = IP-Adresse oder
+  trimatik-x4, Origin passend), z. B. `curl -d s1=8 http://<ip>/set`. Das ist keine Anmeldung: Wer im Netz ist, kann weiterhin verstellen.
+- `/meldungen` (Liste, neueste zuerst), `/meldungen?quittieren=<id>` (0 = alle), `/meldungen?loeschen=<id>` (nur quittierte,
+  0 = alle quittierten)
 - `/log?seit=N`: Logzeilen nach Nummer N (Header `X-Log-Last`)
-- `/set?steuerung=0..3`, `halten=60`, `bypass=1`, `entsperren=1`, `s1..s6=<Code>`, `pumpen=<hex>`,
+- `/set?steuerung=0..3`, `halten=55..100`, `bypass=1`, `entsperren=1`, `s1..s6=<Code>`, `pumpen=<hex>`,
   `kanal_maske=<hex>&kanal=<hex>`, `frei=kanal` (409, wenn der Teil nicht vom ESP gesteuert wird)
 - `/set?prog=<0..3>&tage=12345&zeiten=05:30-07:00,17:00-21:00` (Kanal 0 HK A, 1 HK B, 2 WW, 3 Zirk.; Tage 1 = Mo … 7 = So;
   max. 10 Zeiträume je Tag, Tage beliebig kombinierbar, leer = aus)
@@ -104,15 +144,30 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - `/lernen`: Programmmodus, Lernstand je Tag, gelernte und aktuelle ESP-Programme; `/set?lernen=uebernehmen|zuruecksetzen`
 
 ## Offen (Prototyp an der Dummy-Regelung)
+- **Updates, Internet-Schalter, Uhrzeit von Hand, WLAN-Einrichtung, Rückfall-Check:** siehe `UPDATE_KONZEPT.md` (nicht umgesetzt).
+- **Web-UI auf dem Board** (geflasht 18.12.2026, Lasttest ohne Busfehler, NOTES.md). Noch prüfen: Codierung nach Aus/Ein der Regelung,
+  Verlauf, Bedienung am echten Handy. Ein langsamer Client blockiert andere Abrufe der Seite (nicht den Bus).
+- Codierebene an der Uhr im ESP-Betrieb: geht jetzt in den Bypass, solange sie offen ist und 30 s danach. Am Board prüfen.
+- **Nächste Firmware (vorgemerkt 18.12.2026):** Unter „Technik“ Datum und Uhrzeit der RTC selbst anzeigen (aus dem Chip gelesen, in Ortszeit, mit
+  Abweichung zur Systemzeit) und den Batteriezustand. Der DS3231 kann die Spannung nicht messen, nur das Oszillator-Stopp-Flag (OSF): Nach
+  stromlosem Start (Reset-Grund 1) OSF = 0 -> „hat beim letzten Ausschalten gehalten“ mit Datum (im NVS merken), OSF = 1 -> „leer oder
+  fehlt“ plus Meldung; sonst „noch nicht geprüft“. Ein Neustart ohne Stromausfall sagt nichts aus.
+- **Erweiterungsanschluss J3** (`../../hardware/x4_pcb/ERWEITERUNG_J3.md`): unter „Technik“ alle gefundenen I2C-Adressen mit Namen anzeigen,
+  soweit bekannt. I2C dann gemeinsam für Touch, RTC und weitere Teile verwalten (ein Zugriff zur Zeit, Zeitlimit, nie in der Hauptschleife).
+- RTC am J3-Kabel: geprüft (18.12.2026, NOTES.md). Offen: Start ganz ohne WLAN, Verhalten mit angeschlossenem Display am selben I2C.
+- **Langzeitlauf nach dem Fix „Keine Schalterabfrage“** (18.12.2026) auswerten: Erwartung 0 Ausfälle, siehe NOTES.md.
 - Prüfimpuls am Oszi ansehen (A an J1-10, IO48), CPU darf nicht reagieren.
 - Antwortlatenz: Selbstmessung prüfen (Soll ≤ 0,6 ms nach dem Stoppbit), auch unter WLAN-Last; notfalls eigener UART-ISR.
 - Bitlage beim Rücklesen der 595-Kette (SPI-Mode), Treiberstärke IO11/12.
-- Schwelle Störungsblinken (LED-Flanken stehen mit Zeit im Log). Blinken mit Erklärung (S4-Diagnose, Fehlercode 3F 2F)
+- Störungsblinken: Takt 1,7 s gemessen (NOTES.md). Blinken mit Erklärung (S4-Diagnose, Fehlercode 3F 2F)
   lässt den ESP aktiv (Hinweis), nur unerklärtes Blinken -> Bypass. Fehlercode der Regelung -> Fehlermeldung.
-- Annahme der Antworten: `bus.angenommen/ignoriert` (Abstand nach 0F 7F, Schwelle 38 ms) am Oszi bestätigen.
+- Annahme der Antworten: `bus.angenommen/ignoriert` (Abstand nach 0F 7F, Schwelle 30 ms) am Oszi bestätigen.
 - **Antwortzeit misst die Firmware selbst** (dauerhaft): Startbit an IO16 + 11 Bit = Ende Stoppbit, erste Flanke an IO48 =
   eigenes Startbit; `/status.json` -> `bus.antwortzeit_us` (min/mittel/max, über 600 µs -> Hinweis). Prüfimpuls:
   `bus.pruefimpuls_auffaellig` zählt Rahmenfehler/unbekannte CPU-Telegramme bis 200 ms danach. Oszi nur noch zur Bestätigung.
 - Relais-Halten (Klopftest, `halten` senken bis zum Abfall, ×2).
-- Codierung: lesen/sichern; Expertenmodus zum Schreiben (BUSPROTOKOLL.md) fehlt noch.
-- **Display und Web-UI:** Inhalte und Bedienung noch zu klären; DS18B20 (IO20) noch nicht eingebunden.
+- **Nach dem Flashen prüfen:** Ende der S4-Diagnose ohne Bypass; Regelung aus bei Board an USB -> Meldung „Regelung sendet nicht mehr“.
+- **Schornsteinfeger-Prüfschalter am Dummy prüfen:** im ESP-Betrieb in S4-Diagnose 4 auf „Hand“ und zurück. Erwartet: Relais für Brenner und Pumpen
+  fallen hörbar ab, ESP bleibt aktiv, 0 Busfehler, danach normaler Betrieb.
+- Codierung schreiben: am Dummy geprüft (18.12.2026, NOTES.md), auch das Nachziehen der Schaltuhr.
+- **Display:** Inhalte und Bedienung noch zu klären, Firmware dafür fehlt.

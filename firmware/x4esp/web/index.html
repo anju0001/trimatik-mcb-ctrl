@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trimatik</title>
+<link rel="icon" href="data:,">
+<style>
+/*CSS*/
+</style></head><body>
+<header><div class="kopf"><strong>Trimatik</strong><span id="uhrzeit"></span></div>
+<nav id="nav" aria-label="Seiten"></nav></header>
+<div id="offline" class="hinweis schlecht" role="alert" hidden></div>
+<main>
+<section id="p-uebersicht">
+  <div id="lage" class="karte lage"></div>
+  <div id="kacheln" class="kacheln"></div>
+  <div class="spalten">
+    <div class="karte"><h2>Heizkreise und Warmwasser</h2><div id="kanaele"></div></div>
+    <div class="karte"><h2>Brenner und Pumpen</h2><ul id="relais" class="liste"></ul></div>
+  </div>
+  <div class="karte"><h2>Bedienfeld</h2><p id="bf-hilfe" class="leise"></p><div id="bf"><!--SVG--></div>
+    <div id="bf-leiste" role="group" aria-label="Gewähltes Bedienelement" hidden>
+      <div class="leiste-wert"><button id="bl-minus" aria-label="weniger">−</button><div aria-live="polite"><span id="bl-name"></span><b id="bl-wert"></b></div><button id="bl-plus" aria-label="mehr">+</button></div>
+      <div class="leiste-tasten"><button id="bl-rot" class="zweit">Ein</button><button id="bl-blau" class="zweit">Aus</button><button id="bl-wahl" class="zweit">Zeitraum 1–4</button><button id="bl-um" class="zweit">Umschalten</button><button id="bl-fertig" class="zweit">Fertig</button></div>
+    </div>
+    <p id="bf-text" role="status"></p>
+    <div class="hinweis uhrgrenze" hidden></div>
+    <div class="knoepfe"><button id="bf-experte" class="zweit">Expertenmodus …</button></div></div>
+  <div class="karte"><h2>Einstellwerte</h2><p id="sollhinweis" class="leise"></p><div id="soll" class="formular"></div></div>
+</section>
+<section id="p-programme" hidden>
+  <div class="karte"><h2>Zeitprogramme</h2><p id="proghinweis" class="leise"></p><div class="hinweis uhrgrenze" hidden></div>
+    <div id="progkanal" class="wahl" role="group" aria-label="Kanal"></div><div id="woche"></div></div>
+  <div class="karte"><h2>Programme der Schaltuhr lernen</h2><p id="lerntext"></p><div id="lerntage" class="tagreihe"></div>
+    <div class="knoepfe"><button id="lernen-ok">Gelernte Programme übernehmen</button><button id="lernen-neu" class="zweit">Von vorn lernen</button></div></div>
+</section>
+<section id="p-verlauf" hidden>
+  <div class="knoepfe"><div id="bereich" class="wahl" role="group" aria-label="Zeitraum"></div><button id="tabelle-an" class="zweit" aria-pressed="false">Als Tabelle</button></div>
+  <p id="verlaufhinweis" class="leise"></p><div id="charts"></div><div id="vtabelle" class="karte rollen" hidden></div>
+</section>
+<section id="p-meldungen" hidden><div class="karte"><h2>Meldungen</h2><div id="meldungen"></div>
+  <div class="knoepfe"><button id="alle-ok">Alle quittieren</button><button id="alle-weg" class="zweit">Quittierte löschen</button></div>
+  <p class="leise">Löschen geht erst nach dem Quittieren. Nach einem Neustart des ESP ist die Liste leer.</p></div></section>
+<section id="p-einstellungen" hidden>
+  <div class="karte"><h2>Wer steuert?</h2><div id="level"></div></div>
+  <div class="karte"><h2>Programmmodus</h2><div id="progmodus"></div></div>
+  <div class="karte"><h2>Temperaturfühler</h2><p class="leise">Zum Unterscheiden einen Fühler in die Hand nehmen: Sein Wert steigt. Neu angesteckte Fühler erscheinen nach spätestens einer Minute.</p><div id="fuehler"></div></div>
+  <div class="karte"><h2>Einstellungen sichern</h2><p class="leise">Die Datei enthält Zeitprogramme, Programmmodus, Schalter und Codierung. Eingespielt werden nur Zeitprogramme, Programmmodus und Schalter, die Codierung steht zum Nachlesen dabei.</p>
+  <div class="knoepfe"><button id="sich-datei">Als Datei speichern</button><button id="sich-laden" class="zweit">Aus Datei einspielen</button><input id="sich-wahl" type="file" accept=".json,application/json" aria-label="Sicherungsdatei" hidden></div></div>
+  <div class="karte"><h2>Technik</h2><dl id="technik"></dl></div>
+</section>
+<section id="p-codierung" hidden><div class="karte"><h2>Codierung der Regelung</h2><p id="codtext"></p><div class="knoepfe">
+  <button id="cod-sichern">Im ESP sichern</button><button id="cod-datei" class="zweit">Als Datei speichern</button></div>
+  <div id="experte" style="margin-top:14px"></div>
+  <div class="rollen"><table id="codtab"></table></div></div></section>
+<section id="p-buslog" hidden><div class="karte"><h2>Buslog</h2><p class="leise">B = von der Regelung, UHR = Antwort der Schaltuhr. Wiederholte Werte erscheinen nur bei Änderung.</p>
+  <div class="knoepfe"><input id="logfilter" type="search" placeholder="Filter, z. B. 1F 25" aria-label="Filter"><button id="logpause" class="zweit" aria-pressed="false">Anhalten</button>
+  <button id="logdatei" class="zweit">Als Datei speichern</button></div><pre id="log" tabindex="0"></pre></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-titel"><form method="dialog" id="dlg-form"><h2 id="dlg-titel"></h2><div id="dlg-inhalt"></div>
+  <p id="dlg-fehler" class="fehlertext" role="alert"></p><div class="knoepfe"><button id="dlg-ok" value="ok"></button><button value="" class="zweit" formnovalidate>Abbrechen</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script>
+/*BEDIENFELD*/
+</script>
+<script>
+/*APP*/
+/*BEDIENUNG*/
+</script></body></html>

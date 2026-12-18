@@ -119,6 +119,12 @@ void relayTick() {
     pullIn = false;
     if (!boost) pwmPercent(holdPct);
   }
+  // Nachpuls: Ein einzeln abgefallenes Relais (z. B. kurzer 5-V-Einbruch) zieht mit dem Haltestrom evtl. nicht mehr an
+  if (relayOnState && !pullIn && millis() - relayT0 >= cfgc::RELAY_REPULL_MS) {
+    pwmPercent(100);
+    pullIn = true;
+    relayT0 = millis();
+  }
 }
 
 void relayBoost(bool on) {
@@ -129,7 +135,7 @@ void relayBoost(bool on) {
 bool relayIsOn() { return relayOnState; }
 
 void setRelayHold(uint8_t percent) {
-  if (percent < 20) percent = 20;   // darunter sicher kein Halten mehr
+  if (percent < cfgc::RELAY_HOLD_MIN) percent = cfgc::RELAY_HOLD_MIN;
   if (percent > 100) percent = 100;
   holdPct = percent;
   if (relayOnState && !pullIn && !boost) pwmPercent(holdPct);

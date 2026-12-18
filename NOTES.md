@@ -385,6 +385,7 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
 - X4-20 (LED rot, = X3-7): statischer Pegel, kein Multiplex. Aus = ~0 V, an = ~4,8 V (2 V/div, LED-Zustand beobachtet).
   Passt zum Uno-Test (Pin 7 HIGH -> rot). Rote LED ging während der Messung aus und wieder an (WW-Bereitung).
 - Scan-Zyklus genau (200 ms/div, 3,8 s): Burst bei 0 und +66 ms, Wiederholung alle 1,70 s.
+  (Korrektur: +66 ms ist kein zweiter Burst, sondern ein anderes Zeilenmuster, siehe Langzeitlauf Dummy.)
 - X4-19 (LED grün, = X3-8): statisch, aus ~0 V (S4 Dauernd Normal), an ~4,8 V (S4 Dauernd Absenk, grün an).
   => Beide LED-Steuerleitungen 5-V-Logik aktiv HIGH, statisch; Emitter X4-21 ≈ GND; Versorgung X4-18 ≈ 22,8 V.
 - Oszi-Messung X4 damit vollständig: 4 Zeilen (5 V aktiv HIGH, 1,04 ms, Folge 16-22-11-17, Burst 0/+66 ms alle 1,70 s),
@@ -765,4 +766,68 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
   - Antwortzeit jetzt per Sendezeitstempel (IO48 wegen Störspitzen der Relais-PWM unbrauchbar, lieferte 0 µs): 328 Antworten,
     −363 … −251 µs zum Stoppbitende = 60–170 µs nach der Stoppbitmitte, Reserve ≈ 0,9 ms. 0 Busfehler im Steuerbetrieb.
   - Zu niedrige Eingangspegel (Befund vom 15.12.) traten nicht wieder auf.
-- Offen: Stufe 1/2 (Kanäle aus ESP-Programmen), Display/Web-UI, Langzeitlauf am Dummy.
+- Offen: Stufe 2, Display/Web-UI. Stufe 1 und Langzeitlauf siehe unten.
+
+## Langzeitlauf Dummy, Stufe 1 (12/2026)
+- Lauf 1 (≈ 5 h): 0 Busfehler, Prüfimpulse unauffällig. 4× „Keine Schalterabfrage der Regelung mehr erkannt“,
+  je ≈ 5 s Bypass, dann wieder aktiv.
+- Panel-Diagnose eingebaut (`/status.json` -> `panel_diag`, `/panel_trace`, Ring 256 Flanken, friert nach 3 s ohne Burst
+  ein). Lauf 2 (7,5 h): 15 975/15 976 Bursts gültig, 0 Lücken, längster Übernahmeabstand 1891 ms; Bus 0 Fehler,
+  Antwortzeit −379 … −193 µs. Trotzdem 2× „Keine Schalterabfrage“.
+- **Ursache (Firmwarefehler, nicht Panel/Hardware):** `control::loop()` nimmt `now = millis()` am Anfang, holt
+  `matrix::get()` erst danach; dazwischen läuft u. a. der Prüfimpuls (einige ms). Veröffentlicht die Matrix-Task
+  (höhere Priorität) in diesem Fenster einen Burst, ist `p.tMs > now` -> `now - p.tMs` läuft unsigned über
+  (≈ 4,29·10⁹ > 6000) -> Bypass. Häufigkeit passt: Fenster wenige ms je 10-s-Prüfimpuls, Burst alle 1,70 s
+  -> ein Treffer alle paar Stunden. Gleiches Muster an der Prüfung „Panel gelesen“ (Grenze 5000 ms).
+- Fix: Alter vorzeichenbehaftet rechnen (18.12.2026 geflasht); danach erneuter Langzeitlauf, siehe unten.
+- „Burst bei +66 ms“ ist **keine Wiederholung**: genau ein Burst 16→22→11→17 (je 1,04 ms) pro 1,70 s;
+  64 ms danach ein anderes Muster (X4-11+17 gemeinsam 3× ≈ 470 µs, dann X4-16+22 100 ms, X4-16 150 ms, X4-22 970 ms).
+
+## Überlauf-Fix, OTA-Abstürze, DS18B20 (18.12.2026)
+- OTA stürzte ab (zwei Firmwarefehler, behoben): 1. Interrupt-Watchdog, weil ein IRAM-Interrupt eine Tabelle aus dem Flash las, während
+  der Flash-Cache beim Schreiben aus ist; jetzt `DRAM_ATTR`. 2. Task-Watchdog, weil `ArduinoOTA.handle()` für den ganzen Upload blockiert;
+  OTA läuft inzwischen in einem eigenen Task.
+- 2 × DS18B20 an J4/J5 erkannt, Fühlertausch im laufenden Betrieb geprüft (Suche jede Minute).
+- Außenwert `1F 31`: `81` auf dem Bus, Uhr zeigt −32 °C -> vorzeichenbehaftet /4 (−31,75 °C) bestätigt.
+
+## Schornsteinfeger-Prüfschalter und TÜV-Taste (18.12.2026, aus den Anleitungen)
+- Beide sind reine Hardware: Der Prüfschalter liegt in der Spulenversorgung der Relais für Brenner und Pumpen, die TÜV-Taste überbrückt
+  den Kesseltemperaturregler auf der Netzseite. Keiner der beiden liegt an X4 oder am Bus, der ESP kann sie weder stören noch auslösen noch erkennen.
+- `1F 25` meldet nur den Sollzustand der CPU. Bei „Hand“ stimmt die Anzeige von Brenner und Pumpen deshalb nicht.
+
+## Web-UI auf dem Board (18.12.2026)
+- Lasttest 75 s: 104 Antworten, 0 unbeantwortet, 0 Busfehler, Antwortzeit −336 … −156 µs. Ein langsamer Client hält andere Abrufe der
+  Seite auf, nicht den Bus.
+- Unterspannung (Reset-Grund 9) zählte als Fehler-Reset und konnte die Übernahme sperren. Trat nur auf, wenn das Board bei ausgeschalteter
+  Regelung noch halb über USB versorgt war. Korrigiert; ohne USB startet es sauber, ESP aktiv nach ≈ 15 s.
+
+## Codierung über den ESP geschrieben (18.12.2026)
+- Code 13 (Nachlauf Speicherladepumpe) 01 -> 00: A8 11 68 80 -> A8 11 60 80. ESP antwortet auf 0F 7F mit 84, CPU quittiert 3× mit
+  5F 7F 80 und liest dann 0F 67/66/65/64; nach ≈ 22 s alle Werte abgeholt. 0 Busfehler.
+- Nach Aus/Ein sendet die CPU 1F 66 60 -> dauerhaft gespeichert. Danach zurückgeschrieben, die Schaltuhr zeigte wieder Code 13 = 01.
+
+## S4-Diagnose und Blinken (18.12.2026)
+- Grün und rot wechseln alle 1,70 s (einmal je CPU-Zyklus), Beginn ≈ 4 s nach dem Umstellen. In Diagnose 4 blinkt nur grün, rot bleibt dunkel.
+- Die alte Blinkerkennung lag genau auf der Grenze und übersah „nur grün“. Jetzt zählt nur grün, Takt 1,2–2,3 s.
+- Traf der Prüfimpuls auf eine CPU-Abfrage, galt das als fehlendes Relais („JP1 gezogen?“). Jetzt unterscheidet die Firmware Ok, Busy
+  und kein Echo, nur Letzteres zählt.
+
+## Durchsicht für den Dauerbetrieb (18.12.2026)
+- Hänger-Erkennung (Kick-Abstand > 300 ms -> Bypass, neue Übernahme nach 5 s): mit 600 ms künstlichem Stillstand geprüft.
+- Bytes mit Paritäts-/Rahmenfehler werden verworfen, zu spät gelesene Abfragen nicht mehr beantwortet (Grenze 1,0 ms nach dem Stoppbit).
+- Codierebene an der Uhr offen -> Bypass bis 30 s nach dem Schließen (am Board noch nicht geprüft).
+- Änderungen über die Web-Schnittstelle nur noch per POST und nur von der eigenen Seite.
+
+## RTC am J3-Kabel (18.12.2026)
+- DS3231-Modul an einer zusätzlichen Pfostenbuchse auf dem J3-Kabel: Start normal, erkannt nach 61 ms. Ohne Batterie Zeit ungültig, nach
+  NTP gestellt. Mit CR2032 hat der ESP die Zeit nach dem Einschalten nach 64 ms, das WLAN erst nach 1,9 s.
+
+## Langzeitlauf nach dem Fix (ab 18.12.2026, 13:46)
+- Vollsteuerung mit Kanalwechsel alle 15 min. Zwischenstand nach 2¼ h: kein „Keine Schalterabfrage“, 0 Busfehler, 8829 von 8829 Abfragen
+  beantwortet. Noch kein Nachweis: Früher trat der Fehler im Mittel etwa alle 2 h auf. Ergebnis folgt.
+
+## J3 als Erweiterungsanschluss (18.12.2026)
+- J3 gilt ab jetzt als Erweiterungsanschluss für Display und weitere I2C-Teile. Belegung unverändert, Regeln, Adressen und Konzept
+  in `hardware/x4_pcb/ERWEITERUNG_J3.md`.
+- Über dem Einschub des X4-Boards ist ein weiterer frei: gleiche Breite, nur 60 mm tief. Idee: Erweiterungsplatine 143 × 60 mm mit
+  Stecker identisch zu J3. Noch zu messen: Höhen, Lage der 60 mm, Kabelweg.

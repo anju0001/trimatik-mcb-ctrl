@@ -29,11 +29,15 @@ namespace cfgc {
 constexpr uint32_t BOOT_BYPASS_MS = 10000;  // nach dem Start mindestens so lange nur mitlesen
 constexpr uint32_t KICK_MS = 50;            // 595 neu latchen = Watchdog-Kick (U6 fällt nach ≈ 0,47 s ab)
 constexpr uint32_t RELAY_PULLIN_MS = 50;    // Anzug mit 100 %
+constexpr uint32_t RELAY_REPULL_MS = 5000;  // so oft wieder kurz 100 %
+constexpr uint32_t STALL_MS = 300;          // Kick-Abstand darüber = Hänger (U6 fällt ab ≈ 440 ms)
 constexpr uint32_t RELAY_PWM_HZ = 20000;
+constexpr uint8_t RELAY_HOLD_MIN = 55;
 constexpr uint8_t RELAY_HOLD_DEFAULT = 70;  // Halten in % (Prototyp 15.12.2026: fällt unter 40 % ab -> Reserve)
 constexpr uint32_t ROW_SAMPLE_US = 600;     // Spalten spät im 1,04-ms-Zeilenfenster abtasten
 constexpr uint32_t TELEGRAM_GAP_US = 25000; // > 25 ms Pause = neues Telegramm
 constexpr uint32_t ANSWER_MATCH_US = 30000; // Uhrantwort gehört zur letzten Abfrage, wenn sie so bald kommt
 constexpr uint8_t READBACK_FAIL_MAX = 3;    // so viele Fehler beim Rücklesen der 595-Kette -> Bypass
+constexpr uint32_t LOCK_RETRY_MS = 6 * 3600000UL;   // aus der Sperre nach 6 h von selbst ein neuer Versuch
 constexpr uint8_t BOOTLOOP_MAX = 3;         // so viele Fehler-Resets hintereinander -> Bypass gesperrt
 }  // namespace cfgc

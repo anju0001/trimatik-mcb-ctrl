@@ -74,7 +74,7 @@ Bedeutung der einzelnen Codierungen: Diagnoseanleitung S. 4-03 (in NOTES.md zusa
 | `1F 25` | Relais: 0x80 HKP 20B, 0x40 HKP 20A, 0x20 Mischer auf, 0x10 Mischer zu, 0x08 Zirkulationspumpe, 0x04 Speicherladepumpe, 0x01 Brenner |
 | `1F 26` | Kesselcodierstecker (`CB` = Cb, Vitola-biferral) |
 | `1F 2F` | Fehlercode: `00` = keiner. Als `3F 2F xy`: x = Sensor-Kennziffer, y = 8 Unterbrechung / 0 Kurzschluss |
-| `1F 31` | Außen (Wert/4 laut früherer Messung, Anzeige-geglättet) |
+| `1F 31` | Außen: **vorzeichenbehaftet**, Wert/4 = °C, Anzeige-geglättet (`81` = −31,75 °C, Uhr zeigt −32; geprüft 18.12.2026) |
 | `1F 32` | Vorlauf (nur Mischerkreis) |
 | `1F 33` | Kessel |
 | `1F 35` | Speicher (`FF`, wenn S3 = 0) |

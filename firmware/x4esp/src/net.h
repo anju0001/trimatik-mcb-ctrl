@@ -2,5 +2,4 @@
 #pragma once
 namespace net {
 void init();
-void loop();
 }

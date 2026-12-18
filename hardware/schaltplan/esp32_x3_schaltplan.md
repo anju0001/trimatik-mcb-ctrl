@@ -77,7 +77,7 @@ NC an J2 (Platine), NO an den ESP-Treiber. Ausnahme B (X4-9): COM an J2 (Schaltu
 | 10 / 9 / 14 | E-Paper CS / D/C / BUSY (Eingang) | Adapter-Pi-Leiste P1-24 / 22 / 18; MOSI P1-19, SCK P1-23 |
 | 43 / 0 | Touch I2C SDA / SCL (FT6336U, 0x38) | P1-33 / 31, 10k-Pull-ups auf dem Adapter (halten IO0 beim Booten HIGH); keine serielle Konsole (native USB = IO20 1-Wire, U0TXD = SDA): UART0-Logs abschalten, Logging über WLAN. IO44 bleibt frei (U0RXD wird von der USB-UART-Brücke des DevKit getrieben) |
 | EN | E-Paper-RES (P1-11) und Touch-RST (P1-37), eine Ader (J3-9) | Firmware: Power-off (0x02) statt Deep Sleep, RST nur beim Booten; Touch-INT (P1-35) über J3-14 an GPIO3 |
-| J3 (2×7) | 1 3V3 · 2 GND · 3 SCK (47 Ω) · 4 GND · 5 MOSI (47 Ω) · 6 CS · 7 D/C · 8 BUSY · 9 RST (EN) · 10 GND · 11 SDA (IO43) · 12 SCL (IO0) · 13 GND · 14 Touch-INT (GPIO3) | Ader n = Pin n; Gegenseite Pi-Pins 1, 6, 23, 9, 19, 24, 22, 18, 11+37, 14, 33, 31, 20, 35 |
+| J3 Erweiterung (2×7), Display und I2C-Teile, siehe `../x4_pcb/ERWEITERUNG_J3.md` | 1 3V3 · 2 GND · 3 SCK (47 Ω) · 4 GND · 5 MOSI (47 Ω) · 6 CS · 7 D/C · 8 BUSY · 9 RST (EN) · 10 GND · 11 SDA (IO43) · 12 SCL (IO0) · 13 GND · 14 Touch-INT (GPIO3) | Ader n = Pin n; Gegenseite Pi-Pins 1, 6, 23, 9, 19, 24, 22, 18, 11+37, 14, 33, 31, 20, 35 |
 | 45 | 595 RCLK + Watchdog-Trigger (U6 1B) | 100 kΩ nach GND (Strapping LOW = VDD_SPI 3,3 V); Firmware latcht mindestens alle 100 ms |
 | – | 595 /OE | von U6 1/Q: Ausgänge nur bei laufendem Watchdog aktiv |
 | 8 / 18 | LED grün X4-19 / rot X4-20 lesen | Teiler 100k/200k |
@@ -254,7 +254,7 @@ Danach `gpio_set_pull_mode(16/47, GPIO_FLOATING)`; alle Teiler-Pins ohne Pull ko
 | BAT43/BAT54 (Schottky vor R8, Watchdog D36, Klemmdioden 1-Wire D37/D38) | 4 |
 | C 100 nF (je IC, C13 am Fühlerstecker) | 10 |
 | Elko 470 µF / 10 V (5 V), 10 µF (3,3 V) | 1 + 1 |
-| J3 Display: Wannenstecker 2×7 (14-pol., 90°, WSL 14W) + 14-pol. IDC-Flachband; Adapterseite 2×20-Stiftleiste in der Pi-Buchse, 14 Adern angelötet (Belegung NOTES.md) | 1 |
+| J3 Erweiterung (Display, I2C): Wannenstecker 2×7 (14-pol., 90°, WSL 14W) + 14-pol. IDC-Flachband; Adapterseite 2×20-Stiftleiste in der Pi-Buchse, 14 Adern angelötet (Belegung NOTES.md) | 1 |
 | 26-pol. Wannenstecker | 2 |
 | J4/J5 DS18B20: Grundleiste MCV 1,5/3-G-3,5 (stehend) + Stecker FMC 1,5/3-ST-3,5, R 4,7 kΩ + R 100 Ω | 2 + 2, 1 + 1 |
 | 26-pol. IDC-Kabel kurz (J2 → X4 Platine) | 1 |
