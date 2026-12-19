@@ -117,7 +117,7 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
   `pio run -e release`, dann `tools/signiere.py datei .pio/build/release/firmware.bin trimatik.x4fw --schluessel <privater Schlüssel>`. Das
   Programm lehnt Dateien mit Zugangsdaten ab. Vor dem Installieren zeigt die Seite, was sich mit der Original-Regelung ändert; danach gilt die
   Probezeit. Die privaten Schlüssel gehören nie in eine öffentliche Fassung.
-  **Eigene Firmware:** mit `tools/signiere.py schluessel` zwei eigene Schlüssel anlegen, mit `tools/signiere.py oeffentlich <a.pem> <b.pem>`
+  **Eigene Firmware** geht ohne Signatur per USB oder OTA, auf eigene Verantwortung; die Webseite nimmt nur signierte Dateien an. Wer sie dafür nutzen will: mit `tools/signiere.py schluessel` zwei eigene Schlüssel anlegen, mit `tools/signiere.py oeffentlich <a.pem> <b.pem>`
   `src/update_key.h` erzeugen und das Board einmal per USB oder OTA damit flashen; danach nimmt es die eigenen signierten Dateien an. Test: `test_host/run_update.sh`.
 - **Bedienfeld bedienen** (`bedienung.js`): Linksklick dreht S1–S6 nach links, Rechtsklick nach rechts, Tastatur: Pfeile.
   **Touch:** Antippen wählt nur aus, eingestellt wird mit − / + in der Leiste darunter (auch Ein, Aus, Zeitraum 1–4, Fertig), so

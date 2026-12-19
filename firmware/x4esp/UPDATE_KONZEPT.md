@@ -21,6 +21,11 @@
 - Idee, am Board zu prüfen: Das Mitternachtsbit der Schaltuhr (`0F 7F` -> `A0`, ≈ 1 min vor 0:00) zur täglichen Kontrolle
   der Abweichung. Nur so genau wie die Schaltuhr, liefert keinen Wochentag -> höchstens Hinweis, nicht automatisch stellen.
 
+## Offizieller Weg und eigene Firmware (Entscheidung 19.12.2026)
+- **Offizieller Weg** (Release-Firmware, Upload über die Webseite, später der Update-Hinweis): nur signierte Dateien, ohne Ausnahme und ohne Schalter.
+- **Selbst gebaut:** per USB oder mit eigenem OTA-Passwort flashen, ohne Signatur und auf eigene Verantwortung. Von der Release-Firmware aus geht
+  das beim ersten Mal nur per USB, sie enthält kein OTA. Wer den Upload über die Webseite nutzen will, trägt eigene Schlüssel ein (README).
+
 ## Update: nur auf Knopfdruck, nie automatisch
 1. Hinweis „Version x.y verfügbar“ mit Änderungen in der Web-UI, später am Display. Ausblendbar bis zur nächsten Version.
 2. Nach dem Knopf: Laden in den PSRAM, Größe und **Signatur** prüfen (ECDSA P-256, öffentlicher Schlüssel in der Firmware,
