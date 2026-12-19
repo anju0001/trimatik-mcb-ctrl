@@ -4,6 +4,7 @@
 #include "bus.h"
 #include "codier.h"
 #include "control.h"
+#include "freigabe.h"
 #include "hist.h"
 #include "hw.h"
 #include "log.h"
@@ -18,6 +19,7 @@
 void setup() {
   esp_log_level_set("*", ESP_LOG_NONE);   // UART0-TX = IO43 = Touch-SDA: keine IDF-Logs
   logbuf::init();
+  freigabe::init();    // neue Firmware auf Probe: Rückfall-Frist läuft ab hier
   hw::init();          // Relais sicher aus, Eingänge ohne Pull, USB-Pad aus, SPI
   control::init();     // Einstellungen, Reset-Grund, Boot-Schleifen-Sperre
   prog::init();        // Zeitprogramme, NTP
@@ -27,6 +29,7 @@ void setup() {
   bus::init();         // ab hier wird mitgelesen (Bypass)
   temp::init();       // DS18B20 (eigener Task auf Kern 0)
   codier::init();      // gespeicherte Codierung
+  hist::init();        // Verlauf: Archiv im Flash (eigener Task auf Kern 0)
   net::init();         // WLAN, Web-Task (Kern 0)
   enableLoopWDT();     // hängt die Hauptschleife: Task-WDT-Reset; die Relais fallen schon vorher über U6 ab
   // TODO: Display (GxEPD2, UC8253 3,1") + Touch (FT6336U) – Inhalte/Bedienung noch zu klären

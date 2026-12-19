@@ -1,4 +1,4 @@
-# X4-Board-Firmware (Stand 18.12.2026, in Entwicklung)
+# X4-Board-Firmware (Version 1.2.1, Stand 19.12.2026)
 
 ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`). Grundlagen:
 `../../hardware/schaltplan/esp32_x3_schaltplan.md` (Pflichtregeln aus der Hardware) und `../../BUSPROTOKOLL.md`.
@@ -25,7 +25,9 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 | `texts.*` | Klartexte für Schalterstellungen, Kanäle, Pumpen |
 | `net.*` | WLAN, OTA, Webserver (Web-UI und Abrufe) |
 | `codier.*` | Codierung anzeigen, sichern, im Expertenmodus ändern |
-| `hist.*` | Verlauf im RAM |
+| `api.*` | Lese-API `/api/v1/status` |
+| `hist.*` | Verlauf im RAM, Archiv im Flash |
+| `update.*` | Signiertes Update über die Webseite |
 | `temp.*` | DS18B20 für Vor- und Rücklauf (IO20), neue Fühler werden jede Minute gesucht |
 | `rtc.*` | RTC DS3231 am Erweiterungsanschluss J3 (I2C 0x68), selbst erkannt |
 | `log.*` | Ringpuffer (400 Zeilen), abrufbar über `/log` |
@@ -47,6 +49,8 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - Vorrang: Steuert der ESP einen Teil (Schalter bzw. Kanäle), gelten seine Werte; Bedienungen am Original erzeugen nur einen Hinweis (siehe unten).
 
 ## Entscheidungen Bedienung (9.12.2026)
+- **Umschalten auf ESP-Einstellwerte** (Level 0/2 -> 1/3): Der ESP beginnt mit den jetzigen Stellungen am Panel (`uebernahme.h`). Ist das Panel nicht lesbar
+  oder auf Diagnose, bleiben die gespeicherten Sollwerte, mit Meldung. Zeitprogramme sind nicht lesbar, nur lernbar.
 - **Steuerungslevel** (`control::Level`), einstellbar über die Web-UI **und** ein Einstellungsmenü am Display
   (Zahnrad/Werkzeug-Symbol in einer Ecke):
   | Level | Schalter (S1–S6, Pumpen) | Kanäle/Programme |
@@ -87,11 +91,11 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
     (Sa 22:00–06:00 endet am Sonntag früh).
   - Wechsel Erweitert -> Original nur, wenn alle Programme ins Uhrmodell passen; sonst Ablehnung mit Liste (Kanal/Tag),
     nie stilles Kürzen.
-- **Uhrprogramme lernen** (`learn.*`): Der ESP beobachtet das Kanalbyte der Uhr (0F 45, ≈ alle 1,7 s)
-  in jedem Level und rekonstruiert daraus je Wochentag die Zeiträume (≈ 2 s genau). Ein Tag zählt nur bei lückenloser
-  Beobachtung 0:00–24:00 mit NTP-Zeit -> nach dem Einbau **gut 7 Tage** bis komplett. > 4 Zeiträume = „unklar“
-  (Handbedienung?), Abweichung zur Vorwoche = Hinweis. Fertig -> Hinweis, **Übernehmen nur auf Anforderung**.
-  Wer nicht warten will, trägt die Programme von Hand ein (`/set?prog=…`, später Web-UI/Display).
+- **Uhrprogramme lernen** (`learn.*`, `lernlogik.h`): Der ESP beobachtet das Kanalbyte der Uhr (0F 45, ≈ alle 1,7 s) in jedem Level und
+  merkt sich je Wochentag, wann welcher Kanal ein ist (Schritte von 5 min). Teilwissen bleibt über Neustarts erhalten, Lücken bis 1 h zählen als
+  gesehen, wenn die Uhr davor und danach gleich stand. Ein ganz gesehener Tag ist gelernt (alle: etwa 7 Tage). > 4 Zeiträume = „unklar“
+  (Handbedienung?), Abweichung zur Vorwoche = Hinweis. Solange die Schaltuhr gilt, gehen gelernte Tage von selbst in die ESP-Programme, bis
+  jemand sie von Hand ändert. Das Bedienfeld zeigt beim Mitlesen nur Gesehenes. Test: `test_host/run_learn.sh`.
   Die Uhr kennt je Zeitraum nur AN und AUS innerhalb 0–24 Uhr: kein Zeitraum über Mitternacht,
   das Lernmodell (max. 4 Zeiträume je Tag und Kanal) passt also genau.
   Programmiert wird an der Uhr je Kanal entweder ein einzelner Tag oder die ganze Woche (keine Tagesgruppen wie Mo+Di).
@@ -105,8 +109,16 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
   `pio run` nach `include/web_ui.h`.
 - Der Webserver läuft in einem **eigenen Task** (Kern 0): Ein langsamer Client darf den Watchdog-Kick der Hauptschleife nicht
   aufhalten. Zustand nur unter `control::Guard` lesen/ändern, nie während des Sendens.
-- **Verlauf** (`hist.*`): 24 h (2 min) und 7 Tage (15 min), nur im RAM, beginnt nach einem Neustart neu. Nicht im Flash, weil
-  Flash-Schreiben beide Kerne anhält (Antwortfenster ≈ 1 ms).
+- **Verlauf** (`hist.*`): 24 h (2 min) und 7 Tage (15 min) im RAM, dazu ein Archiv im Flash (Datenpartition `spiffs`, 3,4 MB, 16 Byte alle
+  2 min, 5 bis 10 Monate). Nach Neustart oder Update füllt der ESP die Diagramme daraus, sobald die Uhrzeit bekannt ist (RTC oder NTP).
+  Flash-Schreiben hält beide Kerne an (Antwortfenster ≈ 1 ms): darum nur 16 Byte in einer Buspause, gelöscht wird nur auf Vorrat, solange der ESP
+  nicht steuert. Export als CSV auf der Seite; Rohdaten: `/verlauf_roh?ab=0&n=16` (Sektoren zu 4 kB). Test: `test_host/run_hist.sh`.
+- **Update über die Webseite** (`update.*`): Einstellungen → Firmware, Expertenpasswort, signierte Datei `.x4fw` (ECDSA P-256). Erstellen:
+  `pio run -e release`, dann `tools/signiere.py datei .pio/build/release/firmware.bin trimatik.x4fw --schluessel <privater Schlüssel>`. Das
+  Programm lehnt Dateien mit Zugangsdaten ab. Vor dem Installieren zeigt die Seite, was sich mit der Original-Regelung ändert; danach gilt die
+  Probezeit. Die privaten Schlüssel gehören nie in eine öffentliche Fassung.
+  **Eigene Firmware:** mit `tools/signiere.py schluessel` zwei eigene Schlüssel anlegen, mit `tools/signiere.py oeffentlich <a.pem> <b.pem>`
+  `src/update_key.h` erzeugen und das Board einmal per USB oder OTA damit flashen; danach nimmt es die eigenen signierten Dateien an. Test: `test_host/run_update.sh`.
 - **Bedienfeld bedienen** (`bedienung.js`): Linksklick dreht S1–S6 nach links, Rechtsklick nach rechts, Tastatur: Pfeile.
   **Touch:** Antippen wählt nur aus, eingestellt wird mit − / + in der Leiste darunter (auch Ein, Aus, Zeitraum 1–4, Fertig), so
   verstellt ein Fehltipp nichts. Gesendet wird erst 0,9 s nach dem letzten Klick, S4-Diagnose nur im Expertenmodus. Nur, wenn der ESP die Schalter steuert.
@@ -125,7 +137,39 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
   (HTTP): Das Passwort ist im Heimnetz mitlesbar, also kein anderswo benutztes nehmen.
 - Logiktests am PC: `g++ -std=c++17 -Wall -Wextra -Isrc test_host/test.cpp -o /tmp/t && /tmp/t` (Blinken, gestörte Bytes, RTC, Mitternacht).
 - Testen ohne Board: `node web/test_ui.mjs <bildordner>` (Chrome headless gegen `web/mock_server.py`).
-- Zusätzliche Abrufe: `/verlauf?bereich=24h|7d`, `/codierung`, `/codierung?sichern=1`, POST `/experte`, POST `/codieren`.
+- Zusätzliche Abrufe: `/verlauf?bereich=24h|7d`, `/codierung`, POST `/codierung` mit `sichern=1` oder `loeschen=1` (Stand und Sicherung vergessen, vor dem Umzug an eine
+  andere Regelung; danach Board ausschalten), POST `/experte`, POST `/codieren`.
+
+## Lese-API
+`GET http://<board>/api/v1/status` liefert fertig umgerechnete Werte als JSON, nur lesend, ohne Anmeldung, nur aus dem Heimnetz. In v1 kommen höchstens
+Felder dazu, keines wird umbenannt oder entfernt. `null` = unbekannt (kein Fühler, kein Mischerkreis, Bus still, S4-Diagnose).
+
+| Feld | Inhalt |
+|---|---|
+| `version`, `zeit`, `laufzeit_s` | Firmware, Unixzeit (UTC), Sekunden seit dem Start |
+| `betrieb` | `modus`, `steuerung` (Text), `esp_steuert` |
+| `temperaturen` | `aussen`, `kessel`, `warmwasser`, `mischer` (Vorlauf des Mischerkreises) von der Regelung; `vorlauf`, `ruecklauf` von den eigenen Fühlern des Boards (extern); in °C |
+| `relais` | `brenner`, `heizkreispumpe`, `mischerkreispumpe`, `speicherladepumpe`, `zirkulationspumpe`, `mischer_auf`, `mischer_zu` |
+| `zeitprogramm` | `heizkreis`, `mischerkreis`, `warmwasser`, `zirkulation`: gerade eingeschaltet? |
+| `einstellungen` | `raum_normal_k`, `raum_reduziert_k`, `warmwasser_ein`, `warmwasser_soll`, `programm`, `neigung`, `niveau` |
+| `stoerung`, `meldungen_offen`, `bus_ok` | `aktiv` und Fehlercode der Regelung, offene Meldungen, Regelung sendet |
+
+`GET /api/v1/verlauf?bereich=24h|7d`: Mittelwerte alle 2 bzw. 15 min, älteste zuerst; `alter_s` = Alter der letzten Zeile. Alle 10 s abfragen genügt, der Webserver
+bedient nur eine Anfrage zur Zeit. Beispiel Home Assistant: `rest`-Sensor mit `value_template: "{{ value_json.temperaturen.kessel }}"`.
+Test: `test_host/run_api.sh`.
+
+## WLAN und Update-Rückfall (`wlan.*`, `freigabe.*`)
+- Netze liegen im NVS (höchstens 4, das erste hat Vorrang). `secrets.h` zählt nur beim allerersten Start. Verwalten: Einstellungen -> WLAN.
+- **Wechsel:** Das neue Netz wird probiert (40 s, mit DHCP 75 s) und erst behalten, wenn binnen 10 min jemand die Webseite darüber öffnet. Das gilt auch für Netze aus
+  der Einrichtung.
+- **Einrichtungs-WLAN „Trimatik-Einrichtung“** (offen, ohne Passwort): nach 3 min ohne Netz, ohne gespeichertes Netz sofort, oder per Knopf
+  10 min. Seite http://192.168.4.1, dort geht nur das WLAN, nicht die Heizung. OTA geht auch darüber.
+- **Nach jedem OTA-Update die Webseite zwischen 3 und 12 min nach dem Start über das WLAN öffnen** (oder offen lassen), sonst startet wieder die alte Version, ebenso nach einem
+  Absturz oder Stromausfall davor. Bis dahin bleibt der Bypass, und das Board nimmt kein
+  weiteres Update an. Stand: `/status.json` -> `system.update`.
+- **Version:** Nummer in `VERSION` (von Hand hochzählen), beim Bauen kommt der Git-Stand dazu, `*` = mit nicht eingecheckten Änderungen gebaut. Zu sehen unter
+  Einstellungen -> Technik und in `/status.json` -> `system.version`.
+- Test der Abläufe mit nachgebildetem Funk: `test_host/run_wlan.sh`.
 
 ## Debug-Web-Schnittstelle (vorläufig, ohne Anmeldung – nur im eigenen Netz)
 - `/status.json`: Betriebsart, Steuerungslevel, Panel, was die CPU sieht (mit Klartext), ESP-Sollwerte, Kanalquelle,
@@ -143,19 +187,16 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - `/set?progmodus=original|erweitert`
 - `/lernen`: Programmmodus, Lernstand je Tag, gelernte und aktuelle ESP-Programme; `/set?lernen=uebernehmen|zuruecksetzen`
 
-## Offen (Prototyp an der Dummy-Regelung)
-- **Updates, Internet-Schalter, Uhrzeit von Hand, WLAN-Einrichtung, Rückfall-Check:** siehe `UPDATE_KONZEPT.md` (nicht umgesetzt).
+## Offen
+- **Update-Hinweis, Internet-Schalter, Uhrzeit von Hand:** siehe `UPDATE_KONZEPT.md`.
 - **Web-UI auf dem Board** (geflasht 18.12.2026, Lasttest ohne Busfehler, NOTES.md). Noch prüfen: Codierung nach Aus/Ein der Regelung,
   Verlauf, Bedienung am echten Handy. Ein langsamer Client blockiert andere Abrufe der Seite (nicht den Bus).
 - Codierebene an der Uhr im ESP-Betrieb: geht jetzt in den Bypass, solange sie offen ist und 30 s danach. Am Board prüfen.
-- **Nächste Firmware (vorgemerkt 18.12.2026):** Unter „Technik“ Datum und Uhrzeit der RTC selbst anzeigen (aus dem Chip gelesen, in Ortszeit, mit
-  Abweichung zur Systemzeit) und den Batteriezustand. Der DS3231 kann die Spannung nicht messen, nur das Oszillator-Stopp-Flag (OSF): Nach
-  stromlosem Start (Reset-Grund 1) OSF = 0 -> „hat beim letzten Ausschalten gehalten“ mit Datum (im NVS merken), OSF = 1 -> „leer oder
-  fehlt“ plus Meldung; sonst „noch nicht geprüft“. Ein Neustart ohne Stromausfall sagt nichts aus.
+- **RTC unter „Technik“** (Uhrzeit des Chips, Abweichung beim letzten Nachstellen, Batterie): am Board prüfen. Der DS3231 misst die Spannung nicht, die
+  Aussage zur Batterie stammt vom Oszillator-Stopp-Flag nach dem Einschalten (Reset-Grund 1), sonst gilt die letzte gespeicherte.
 - **Erweiterungsanschluss J3** (`../../hardware/x4_pcb/ERWEITERUNG_J3.md`): unter „Technik“ alle gefundenen I2C-Adressen mit Namen anzeigen,
   soweit bekannt. I2C dann gemeinsam für Touch, RTC und weitere Teile verwalten (ein Zugriff zur Zeit, Zeitlimit, nie in der Hauptschleife).
 - RTC am J3-Kabel: geprüft (18.12.2026, NOTES.md). Offen: Start ganz ohne WLAN, Verhalten mit angeschlossenem Display am selben I2C.
-- **Langzeitlauf nach dem Fix „Keine Schalterabfrage“** (18.12.2026) auswerten: Erwartung 0 Ausfälle, siehe NOTES.md.
 - Prüfimpuls am Oszi ansehen (A an J1-10, IO48), CPU darf nicht reagieren.
 - Antwortlatenz: Selbstmessung prüfen (Soll ≤ 0,6 ms nach dem Stoppbit), auch unter WLAN-Last; notfalls eigener UART-ISR.
 - Bitlage beim Rücklesen der 595-Kette (SPI-Mode), Treiberstärke IO11/12.

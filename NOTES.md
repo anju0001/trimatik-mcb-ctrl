@@ -831,3 +831,17 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
   in `hardware/x4_pcb/ERWEITERUNG_J3.md`.
 - Über dem Einschub des X4-Boards ist ein weiterer frei: gleiche Breite, nur 60 mm tief. Idee: Erweiterungsplatine 143 × 60 mm mit
   Stecker identisch zu J3. Noch zu messen: Höhen, Lage der 60 mm, Kabelweg.
+
+## Dauerlauf bestanden (18. bis 19.12.2026)
+- Test-Regelung, ESP steuert: 19,5 h ohne Neustart, 0 Busfehler, 0 Hänger, 38 407 von 38 407 Antworten auf 0F 7F angenommen
+  (nachts nur über die Zähler des Boards).
+
+## Firmware 1.0.0 bis 1.2.1, Einbau in eine echte Heizung (19.12.2026)
+- Eingebaut mit offenem JP1, nur mitlesend. Die angezeigten Einstellwerte stimmen mit den Knöpfen überein, 0 Busfehler, nichts verworfen.
+- 1.0.0: WLAN-Daten im Flash, Einrichtungs-WLAN, Rückfall nach Updates. Der Wechsel in ein anderes WLAN hat am Einbauort geklappt.
+- 1.1.0: signiertes Update über die Webseite mit Rückfall-Check, Verlauf-Archiv im Flash und CSV-Export, RTC-Anzeige, Lese-API `/api/v1/status`,
+  Werksvergleich und Erklärung der Rohwerte bei der Codierung.
+- 1.1.1 über die Webseite eingespielt: Signatur, Probezeit, Meldung und Verlauf nach dem Neustart am Board bestätigt.
+- 1.2.0: Beim Umschalten auf ESP-Einstellwerte übernimmt der ESP die Stellungen am Panel.
+- 1.2.1: Die Schaltuhr wird laufend gelernt, auch über Neustarts; das Bedienfeld zeigt beim Mitlesen nur Gesehenes statt der ESP-Programme.
+- Noch offen: Steuern an der laufenden Heizung, RTC-Batterie nach Aus/Ein, Antwortzeiten während Flash-Zugriffen bei steuerndem ESP.

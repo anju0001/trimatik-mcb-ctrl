@@ -6,6 +6,9 @@
 #include "rtc_zeit.h"
 #include "rxerr.h"
 #include "zeitplan.h"
+#include "wlan_liste.h"
+#include "uebernahme.h"
+#include "lernlogik.h"
 #define CHECK(x) do { if (!(x)) { printf("FEHLER %s:%d: %s\n", __FILE__, __LINE__, #x); exit(1); } } while (0)
 
 static BlinkDetector lauf(uint32_t t0, uint32_t halb, int wechsel, bool rot, uint32_t prell = 0) {
@@ -72,7 +75,71 @@ static void zeitplan() {
   g.day[2].w[0] = {0, 1440};
   CHECK(activeAt(g, 2, 0) && activeAt(g, 2, 1439) && !activeAt(g, 3, 0));
 }
+static void wlanListe() {
+  using namespace wlanl;
+  std::string lang(33, 'x'), pw64(64, 'p');
+  CHECK(!*pruefe("Netz", "12345678") && !*pruefe("Offen", "") && !*pruefe(lang.c_str() + 1, pw64.c_str() + 1));
+  CHECK(*pruefe("", "12345678") && *pruefe(lang.c_str(), "12345678") && *pruefe("Netz", "kurz") && *pruefe("Netz", pw64.c_str()));
+  Liste l = {};
+  loesche(l, 0);
+  for (const char *n : {"a", "b", "c", "d"}) vorn(l, netz(n, "12345678"));
+  CHECK(l.n == 4 && suche(l, "d") == 0 && suche(l, "a") == 3 && gueltig(l));
+  vorn(l, l.netz[2]);                        // gespeichertes Netz nach vorn, nichts geht verloren
+  CHECK(l.n == 4 && suche(l, "b") == 0 && suche(l, "d") == 1 && suche(l, "c") == 2 && suche(l, "a") == 3);
+  vorn(l, netz("e", ""));                    // voll: der letzte fällt weg
+  CHECK(l.n == 4 && suche(l, "e") == 0 && suche(l, "a") < 0);
+  vorn(l, netz("c", "neuespasswort"));       // gleicher Name: Passwort ersetzt, kein doppelter Eintrag
+  CHECK(l.n == 4 && suche(l, "c") == 0 && !strcmp(l.netz[0].pw, "neuespasswort"));
+  loesche(l, 1);
+  loesche(l, 9);
+  CHECK(l.n == 3 && suche(l, "e") < 0 && !l.netz[3].ssid[0] && gueltig(l));
+  const uint32_t heim = 0x0A000007, gast = 0x0A000009, ap = 0xC0A80401, apGast = 0xC0A80402;
+  CHECK(ausHeimnetz(heim, gast, heim));
+  CHECK(!ausHeimnetz(ap, apGast, heim) && !ausHeimnetz(heim, apGast, heim) && !ausHeimnetz(ap, gast, heim));
+  CHECK(!ausHeimnetz(0, 0, heim) && !ausHeimnetz(heim, 0, heim) && !ausHeimnetz(heim, gast, 0) && !ausHeimnetz(0, gast, 0));
+  Liste kaputt;
+  memset(&kaputt, 0xFF, sizeof(kaputt));
+  CHECK(!gueltig(kaputt));
+  kaputt.n = 1;
+  CHECK(!gueltig(kaputt));
+  CHECK(json("a\"b\\c\n") == "\"a\\\"b\\\\c\\u000a\"");
+}
+static void panelUebernahme() {
+  const uint8_t panel[6] = {7, 9, 6, 1, 3, 5}, diag[6] = {7, 9, 6, 6, 3, 5};
+  uint8_t s[6] = {7, 9, 1, 2, 8, 4}, p = 2;
+  auto alt = [&] { return s[2] == 1 && s[3] == 2 && s[4] == 8 && s[5] == 4 && p == 2; };
+  using uebernahme::vomPanel;
+  CHECK(!vomPanel(false, 1000, 1500, panel, 4, s, &p) && alt());
+  CHECK(!vomPanel(true, 1000, 12000, panel, 4, s, &p) && alt());    // Panel zu lange nicht gelesen
+  CHECK(!vomPanel(true, 1000, 1500, diag, 4, s, &p) && alt());
+  CHECK(vomPanel(true, 1500, 1499, panel, 0xFF, s, &p) && p == 6);   // der Panel-Task war einen Tick jünger
+  for (int i = 0; i < 6; i++) CHECK(s[i] == panel[i]);
+  CHECK(vomPanel(true, 0xFFFFFF00u, 0x100, panel, 0, s, &p) && p == 0);   // Überlauf von millis()
+}
+static void lernen() {
+  lern::Tag t = {};
+  lern::Fenster f[4];
+  CHECK(lern::fenster(t, 0, f, 4) == 0 && lern::anzahl(t) == 0);
+  for (int i = 174; i < 180; i++) CHECK(!lern::setze(t, i, 0x11));           // 14:30 bis 15:00 gesehen, nur Heizkreis ein
+  CHECK(lern::fenster(t, 0, f, 4) == 1 && f[0].an == -1 && f[0].ab == -1);
+  CHECK(lern::fenster(t, 2, f, 4) == 0 && lern::fenster(t, 3, f, 4) == 0 && lern::anzahl(t) == 6);
+  for (int i = 252; i < 288; i++) lern::setze(t, i, i < 264 ? 0x11 : 0);      // ab 21:00, aus um 22:00; die Lücke dazwischen trennt nicht
+  CHECK(lern::fenster(t, 0, f, 4) == 1 && f[0].an == -1 && f[0].ab == 22 * 60);
+  for (int i = 0; i < 174; i++) lern::setze(t, i, i >= 72 ? 0x11 : 0);        // nächste Woche der Morgen: ein um 6:00
+  CHECK(lern::fenster(t, 0, f, 4) == 1 && f[0].an == 6 * 60 && f[0].ab == 22 * 60 && lern::anzahl(t) == 288 - 72);
+  for (int i = 180; i < 252; i++) lern::setze(t, i, 0x11);
+  CHECK(lern::anzahl(t) == lern::SLOTS && lern::fenster(t, 0, f, 4) == 1);
+  CHECK(!lern::setze(t, 100, 0x11) && lern::setze(t, 100, 0x55) && lern::fenster(t, 2, f, 4) == 1 && f[0].an == 500 && f[0].ab == 505);
+  lern::Tag v = {};
+  for (int i = 0; i < 288; i++) lern::setze(v, i, i / 20 % 2 ? 0 : 0xFF);     // 8 Zeiträume, der erste ab 0:00
+  CHECK(lern::fenster(v, 1, f, 4) == 8 && f[0].an == 0 && f[0].ab == 100 && lern::fenster(v, 1, nullptr, 0) == 8);
+  for (int i = 0; i < 288; i++) lern::setze(v, i, 0xFF);
+  CHECK(lern::fenster(v, 3, f, 4) == 1 && f[0].an == 0 && f[0].ab == 1440);
+}
 int main() {
+  lernen();
+  panelUebernahme();
+  wlanListe();
   blinken();
   stoerbytes();
   rtcZeit();

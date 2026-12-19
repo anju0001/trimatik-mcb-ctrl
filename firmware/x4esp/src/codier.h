@@ -13,7 +13,9 @@ namespace codier {
 void init();
 void tick();          // aus der Hauptschleife
 bool backup();        // aktuellen Stand sichern; false, solange er unvollständig ist
+void vergessen();     // Stand und Sicherung löschen (Umzug an eine andere Regelung); bis zum Neustart wird nichts neu übernommen
 String json();
+bool aktuell(uint8_t out[4]);   // Bytes 64..67; false, solange unvollständig (unter control::Guard)
 
 // Expertenmodus. Rückgabe "" = ok, sonst Fehlertext
 String setPassword(const String &neu, const String &alt);

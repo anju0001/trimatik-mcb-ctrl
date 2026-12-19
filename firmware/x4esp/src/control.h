@@ -31,14 +31,15 @@ Mode mode();
 String lastFault();
 
 // Einstellungen (Preferences, bleiben über Neustarts)
-void setLevel(Level l);
+void setLevel(Level l);            // übernimmt die Schalter das erste Mal: Sollwerte = Stellungen am Panel (uebernahme.h)
 Level level();
 bool espSwitches();                // ESP bestimmt die Schalter (Voll, Schalter)
 bool espKanaele();                 // ESP bestimmt die Kanäle (Voll, Kanaele)
 void setRelayHold(uint8_t pct);
 void unlock();                     // Sperre nach Fehler-Resets/Fehlern aufheben
 void forceBypass(const char *why); // z. B. OTA
-void holdBypass(bool on);          // während eines Updates keine neue Übernahme
+enum Halter : uint8_t { PROBEZEIT = 1, OTA = 2, UPDATE = 4 };
+void holdBypass(Halter wer, bool on);   // keine neue Übernahme, solange einer hält; jeder hebt nur seine eigene Sperre auf
 struct Health { uint32_t resetReason, badResets, stalls, kickGapMaxMs; };
 Health health();
 #ifdef TEST_HAENGER

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trimatik: WLAN einrichten</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--s:#f4f4f2;--f:#fff;--t:#191919;--l:#5f5f5f;--r:#dcdcd8;--a:#b8460c;--at:#fff;--x:#b3261e}
+@media(prefers-color-scheme:dark){:root{--s:#0f0f0f;--f:#191919;--t:#efefef;--l:#a6a6a6;--r:#3a3a3a;--a:#f0864b;--at:#191919;--x:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--s);color:var(--t);font:16px/1.45 system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:16px}
+.k{background:var(--f);border:1px solid var(--r);border-radius:10px;padding:16px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 12px}.l{color:var(--l);font-size:14px}
+label{display:block;margin:12px 0 4px}select,input:not([type=checkbox]),button{font:inherit;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--r);background:var(--f);color:inherit}
+.c{display:flex;gap:8px;align-items:center}.c input{width:20px;height:20px}button{margin-top:14px;background:var(--a);border-color:var(--a);color:var(--at)}button.z{background:none;color:var(--t);border-color:var(--r)}
+button:disabled{opacity:.45}#stand{margin-top:14px;font-weight:600}#stand.f{color:var(--x)}
+</style></head><body><main><div class="k"><h1>WLAN einrichten</h1><p>Wähle das WLAN, mit dem sich das Trimatik-Board verbinden soll. Die Heizung läuft dabei normal weiter.</p>
+<form id="f"><label for="n">Gefundene Netze</label><select id="n"><option value="">Suche läuft …</option></select><button type="button" class="z" id="s">Neu suchen</button>
+<label for="i">Netzname</label><input id="i" maxlength="32" required autocapitalize="none" autocomplete="off" spellcheck="false">
+<label for="p">WLAN-Passwort</label><input id="p" type="password" maxlength="63" autocomplete="off"><label class="c"><input type="checkbox" id="z"> Passwort anzeigen</label>
+<button id="b">Verbinden</button></form><p id="stand" role="status"></p><p class="l">Nur 2,4-GHz-Netze. Beim Verbinden kann dieses Einrichtungs-WLAN kurz abreißen: dann neu verbinden und die Seite wieder öffnen.</p></div></main>
+<script>
+'use strict';
+const $ = i => document.getElementById(i);
+let probiert = false, stand = '', gesucht = '';
+const sag = (t, f) => { $('stand').textContent = t; $('stand').className = f ? 'f' : ''; };
+async function hole(par) {
+  const r = await fetch('/wlan', { ...(par ? { method: 'POST', body: new URLSearchParams(par) } : {}), cache: 'no-store', signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw Object.assign(new Error(await r.text()), { antwort: true });
+  return r.json();
+}
+function zeige(w) {
+  const g = w.sucht ? 'sucht' : JSON.stringify(w.gefunden);
+  if (g !== gesucht) {
+    gesucht = g;
+    const o = (v, t) => { const e = document.createElement('option'); e.value = v; e.textContent = t; return e; };
+    $('n').replaceChildren(o('', w.sucht ? 'Suche läuft …' : w.gefunden && w.gefunden.length ? 'Bitte wählen' : 'Nichts gefunden'), ...(w.sucht ? [] : w.gefunden || []).map(x => o(x.ssid, `${x.ssid} (${x.rssi} dBm${x.offen ? ', offen' : ''})`)));
+  }
+  $('s').disabled = w.sucht || w.probe.stand === 'laeuft'; $('b').disabled = w.probe.stand === 'laeuft';
+  if (w.probe.stand === 'laeuft') { probiert = true; sag(`Verbindung mit „${w.probe.ssid}“ wird probiert, etwa eine Minute …`); }
+  else if (w.probe.stand === 'fehler') sag(`„${w.probe.ssid}“: ${w.probe.fehler}`, true);
+  else if (w.probe.stand === 'wartet') sag(`Verbunden mit „${w.verbunden}“. Jetzt das Handy mit diesem WLAN verbinden und innerhalb von 10 Minuten http://${w.ip}/ öffnen, sonst kehrt das Board ins bisherige Netz zurück.`);
+  else if (w.verbunden !== null) sag(`Verbunden mit „${w.verbunden}“. Das Board ist dort unter http://${w.ip}/ erreichbar. Dieses Einrichtungs-WLAN schließt sich von selbst.`);
+  stand = w.probe.stand;
+}
+async function lade(par) {
+  try { zeige(await hole(par)); return true; } catch (e) { sag(e.antwort ? e.message : probiert ? 'Keine Verbindung zum Board. Bitte prüfen, ob das Handy noch im Einrichtungs-WLAN ist.' : 'Board antwortet nicht. Neuer Versuch läuft.', true); return false; }
+}
+$('n').onchange = () => { if ($('n').value) { $('i').value = $('n').value; $('p').value = ''; $('p').focus(); } };
+$('z').onchange = () => { $('p').type = $('z').checked ? 'text' : 'password'; };
+$('s').onclick = () => lade({ aktion: 'suchen' });
+$('f').onsubmit = e => { e.preventDefault(); lade({ aktion: 'verbinden', ssid: $('i').value, passwort: $('p').value }); };
+lade({ aktion: 'suchen' });
+(async () => { for (;;) { await new Promise(r => setTimeout(r, 2000)); if (!document.hidden && !(stand === 'fehler' && gesucht !== 'sucht')) await lade(); } })();
+</script></body></html>

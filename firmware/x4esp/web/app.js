@@ -163,13 +163,13 @@ function temperaturen() {
   const rolle = r => { const t = st.temperaturen.find(x => x.rolle === r); return t ? t.c : undefined; };
   const l = [['Außen', a], ['Kessel', halb('33')], ['Warmwasser', halb('35')]];
   if (mischer()) l.push(['Vorlauf Mischer', halb('32')]);
-  if (rolle('vorlauf') !== undefined) l.push(['Vorlauf', rolle('vorlauf')]);
-  if (rolle('ruecklauf') !== undefined) l.push(['Rücklauf', rolle('ruecklauf')]);
+  if (rolle('vorlauf') !== undefined) l.push(['Vorlauf', rolle('vorlauf'), true]);
+  if (rolle('ruecklauf') !== undefined) l.push(['Rücklauf', rolle('ruecklauf'), true]);   // true = eigener Fühler des Boards, nicht von der Regelung
   return l;
 }
 function zeigeUebersicht() {
   zeigeLage();
-  $('kacheln').replaceChildren(...temperaturen().map(([n, v]) => h('div', { class: 'kachel' }, h('span', { class: 'leise' }, n), h('b', {}, grad(v)))));
+  $('kacheln').replaceChildren(...temperaturen().map(([n, v, ext]) => h('div', { class: 'kachel' }, h('span', { class: 'leise' }, n, ext ? extern() : null), h('b', {}, grad(v)))));
   const r = cpu('25'), rel = [['Brenner', 1], ['Heizkreispumpe', 0x40], ['Speicherladepumpe', 4], ['Zirkulationspumpe', 8]];
   if (mischer()) rel.splice(2, 0, ['Mischerkreispumpe', 0x80], ['Mischer öffnet', 0x20], ['Mischer schließt', 0x10]);
   const offen = r === null || diagnose() || busStill();
@@ -236,6 +236,7 @@ function zeigeProgramme() {
   zeigeUhrGrenze();
   if (kanalNr === 1 && !mischer()) kanalNr = 0;
   $('proghinweis').textContent = (espKanaele() ? 'Diese Programme gelten. ' : 'Zurzeit gilt die Schaltuhr; diese Programme wirken erst, wenn der ESP die Programme steuert (Einstellungen). ') +
+    (!lern.folgt ? '' : espKanaele() ? 'Eine Änderung hier beendet das Übernehmen von der Schaltuhr. ' : 'Gelernte Tage übernimmt der ESP selbst von der Schaltuhr' + (lern.vollstaendig ? '. ' : `; noch nicht gelernt und damit noch nicht angepasst: ${TAGE.filter((_, d) => !lern.tage[d].bekannt || lern.tage[d].unklar).join(', ')}. `) + 'Eine Änderung hier beendet das. ') +
     'Zum Ändern einen Tag antippen.' + (st.zeit === '--' ? ' Der ESP hat noch keine Uhrzeit, bis dahin gilt die Schaltuhr.' : '');
   $('progkanal').replaceChildren(...KANAELE.map(([n], i) => i === 1 && !mischer() ? null : h('button', { 'aria-pressed': String(i === kanalNr), onclick: () => { kanalNr = i; zeigeProgramme(); } }, n)).filter(Boolean));
   const j = jetztMin();
@@ -246,9 +247,11 @@ function zeigeProgramme() {
       h('span', { class: 'zeiten' }, z.length ? z.map(x => x.replace('-', '–')).join(', ') : 'ganztags aus'));
   }), h('div', { class: 'stunden', 'aria-hidden': 'true' }, ...[0, 6, 12, 18, 24].map(x => h('span', {}, x + ' Uhr'))));
   const fertig = lern.tage.filter(t => t.bekannt && !t.unklar).length;
-  $('lerntext').textContent = lern.vollstaendig ? 'Alle 7 Tage sind gelernt.' : `${fertig} von 7 Tagen gelernt. Ein Tag zählt, wenn der ESP ihn von 0 bis 24 Uhr lückenlos beobachtet hat.`;
-  $('lerntage').replaceChildren(...lern.tage.map((t, d) => h('span', {}, TAGE[d] + ': ' + (t.unklar ? 'unklar' : t.bekannt ? (t.abweichend ? 'geändert' : 'gelernt') : 'offen'))));
-  $('lernen-ok').disabled = !lern.vollstaendig;
+  $('lerntext').textContent = lern.vollstaendig ? 'Alle 7 Tage sind gelernt.' : `${fertig} von 7 Tagen gelernt. Der ESP sammelt laufend, was die Schaltuhr schaltet, auch über Neustarts hinweg. Fertig ist ein Tag, wenn er ihn ganz gesehen hat.`;
+  $('lerntage').replaceChildren(...lern.tage.map((t, d) => h('span', {}, TAGE[d] + ': ' + (t.unklar ? 'unklar' : t.bekannt ? (t.abweichend ? 'geändert' : 'gelernt') : t.gesehen ? t.gesehen + ' %' : 'offen'))));
+  if (!lern.folgt) $('lerntext').textContent += ' Die ESP-Programme sind von Hand geändert und folgen der Schaltuhr nicht.';
+  $('lernen-ok').hidden = lern.folgt;
+  $('lernen-ok').disabled = espKanaele() && !lern.vollstaendig;
 }
 async function ladeLernen() { try { lern = await hole('/lernen'); zeigeProgramme(); if (st) zeichnePanel(); } catch (e) { offline(e); } }
 async function bearbeite(tag) {
@@ -311,6 +314,8 @@ async function bearbeite(tag) {
 }
 
 // ---------- Verlauf ----------
+const EXTERN = ['vorlauf', 'ruecklauf'], extern = () => h('small', { class: 'extern', title: 'Eigener Fühler des Boards, nicht von der Regelung' }, ' extern');
+const reihenName = r => [REIHEN[r][0], EXTERN.includes(r) ? extern() : null];
 const REIHEN = { kessel: ['Kessel', 1], speicher: ['Warmwasser', 2], vorlauf: ['Vorlauf', 3], ruecklauf: ['Rücklauf', 4], mischer: ['Vorlauf Mischer', 5], aussen: ['Außen', 7], brenner: ['Brenner an', 8] };
 async function ladeVerlauf() {
   const b = bereich;
@@ -327,7 +332,7 @@ function maleVerlauf() {
   if (!verlauf) return;
   const n = verlauf.werte.length, voll = bereich === '24h' ? 720 : 672;
   $('verlaufhinweis').textContent = n < 2 ? 'Noch keine Aufzeichnung. Die ersten Werte erscheinen nach ' + (bereich === '24h' ? 'etwa 4 Minuten.' : 'etwa 30 Minuten.')
-    : n < voll ? 'Aufzeichnung seit ' + wann(zeitpunkt(0)) + ' Uhr. Nach einem Neustart des ESP beginnt sie neu.' : '';
+    : n < voll ? 'Aufzeichnung seit ' + wann(zeitpunkt(0)) + ' Uhr.' + (verlauf.archiv ? '' : ' Nach einem Neustart des ESP beginnt sie neu.') : '';
   $('tabelle-an').setAttribute('aria-pressed', String(tabelle));
   $('charts').hidden = tabelle || n < 2; $('vtabelle').hidden = !tabelle || n < 2;
   if (n < 2) return;
@@ -335,18 +340,61 @@ function maleVerlauf() {
   if (tabelle) {
     const rs = Object.keys(REIHEN).filter(da), je = bereich === '24h' ? 15 : 4;   // halbstündlich bzw. stündlich
     const idx = [...Array(n).keys()].filter(i => (n - 1 - i) % je === 0).reverse();
-    $('vtabelle').replaceChildren(h('table', {}, h('tr', {}, h('th', {}, 'Zeit'), rs.map(r => h('th', {}, REIHEN[r][0]))),
+    $('vtabelle').replaceChildren(h('table', {}, h('tr', {}, h('th', {}, 'Zeit'), rs.map(r => h('th', {}, ...reihenName(r)))),
       idx.map(i => h('tr', {}, h('td', {}, wann(zeitpunkt(i))), rs.map(r => h('td', {}, einheit(r, verlauf.werte[i][verlauf.reihen.indexOf(r)])))))));
     return;
   }
   $('charts').replaceChildren(...[['Heizung und Warmwasser', ['kessel', 'speicher', 'vorlauf', 'ruecklauf', 'mischer'], 260], ['Außentemperatur', ['aussen'], 160], ['Brenner: Anteil der Zeit an', ['brenner'], 130]]
     .map(([t, r, hoehe]) => [t, r.filter(da), hoehe]).filter(x => x[1].length).map(x => diagramm(...x)));
 }
+// Export als CSV für Excel & Co. (Strichpunkt, Dezimalkomma, Ortszeit) aus dem Archiv des Boards
+function crc16(b, o, n) { let c = 0xFFFF; for (let i = 0; i < n; i++) { c ^= b[o + i] << 8; for (let k = 0; k < 8; k++) c = (c & 0x8000 ? c << 1 ^ 0x1021 : c << 1) & 0xFFFF; } return c; }
+function archivZeilen(b, seit) {   // [{ t, zeile }]; Aufbau wie packe() in hist.cpp
+  const l = [], zwei = x => String(x).padStart(2, '0'), komma = v => v === -2048 ? '' : (v / 10).toFixed(1).replace('.', ',');
+  for (let o = 0; o + 16 <= b.length; o += 16) {
+    const t = (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+    if (t === 0xFFFFFFFF || t < seit || crc16(b, o, 14) !== (b[o + 14] << 8 | b[o + 15])) continue;
+    const v = [0, 1, 2, 3, 4, 5].map(i => { const p = o + 4 + (i >> 1) * 3, x = i & 1 ? (b[p + 1] & 15) << 8 | b[p + 2] : b[p] << 4 | b[p + 1] >> 4; return x & 0x800 ? x - 4096 : x; });
+    const d = new Date(t * 1000);
+    l.push({ t, zeile: [`${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()} ${zwei(d.getHours())}:${zwei(d.getMinutes())}`, ...v.map(komma), b[o + 13] === 255 ? '' : b[o + 13]].join(';') });
+  }
+  return l;
+}
+async function holeArchiv(seit, melde) {
+  const n = (await hole('/verlauf?bereich=24h')).archiv || 0, teile = [];
+  for (let bis = n; bis > 0;) {   // vom Neuesten rückwärts, bis der Zeitraum abgedeckt ist
+    const ab = Math.max(0, bis - 8);
+    let r;
+    for (let versuch = 0; !r; versuch++) try {
+      const a = await fetch(`/verlauf_roh?ab=${ab}&n=${bis - ab}`, { cache: 'no-store', signal: AbortSignal.timeout(30000) });
+      if (!a.ok) throw new Error(await a.text());
+      r = new Uint8Array(await a.arrayBuffer());
+    } catch (e) { if (versuch >= 4) throw new Error('Verbindung zu schlecht, Export abgebrochen'); await new Promise(x => setTimeout(x, 1000)); }
+    const z = archivZeilen(r, seit);
+    teile.unshift(z);
+    bis = ab;
+    melde(Math.round(100 * (n - bis) / n));
+    if (!z.length && seit) break;
+  }
+  return [...new Map(teile.flat().map(z => [z.t, z])).values()];   // Löscht das Board währenddessen einen Sektor, verschieben sich die Nummern
+}
+async function exportiere() {
+  const wahl = h('select', { id: 'ex-zeit' }, [[1, 'Letzte 24 Stunden'], [7, 'Letzte 7 Tage'], [31, 'Letzte 31 Tage'], [0, 'Alles, was gespeichert ist']].map(([v, t]) => h('option', { value: v, selected: v === 7 }, t)));
+  let z;
+  if (!await dialog('Verlauf exportieren', [h('div', { class: 'feld' }, h('label', { for: 'ex-zeit' }, 'Zeitraum'), wahl), h('p', { class: 'leise' }, 'CSV-Datei mit einer Zeile alle 2 Minuten, zum Beispiel für Excel oder LibreOffice.')], 'Exportieren', async () => {
+    const tage = +wahl.value;
+    try { z = await holeArchiv(tage ? Date.now() / 1000 - tage * 86400 : 0, p => { $('dlg-ok').textContent = p + ' %'; }); } catch (e) { return fehlerText(e); } finally { $('dlg-ok').textContent = 'Exportieren'; }
+    return z.length ? '' : 'In diesem Zeitraum ist nichts gespeichert. Gespeichert wird alle 2 Minuten, sobald der ESP die Uhrzeit kennt.';
+  })) return;
+  datei(`trimatik_verlauf_${heute()}.csv`, '\ufeff' + ['Zeit', 'Außen °C', 'Kessel °C', 'Warmwasser °C', 'Vorlauf Mischer °C', 'Vorlauf extern °C', 'Rücklauf extern °C', 'Brenner an %'].join(';') + '\r\n' + z.map(x => x.zeile).join('\r\n') + '\r\n', 'text/csv');
+  toast(`${z.length} Zeilen exportiert`);
+}
+$('export').onclick = exportiere;
 function schritte(lo, hi) { const s = [1, 2, 5, 10, 20, 50].find(x => (hi - lo) / x <= 5) || 50; const a = []; for (let v = Math.floor(lo / s) * s; v < hi + s; v += s) a.push(v); return a.length > 1 ? a : [a[0], a[0] + s]; }
 function diagramm(titel, reihen, H) {
   const NS = 'http://www.w3.org/2000/svg', s = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; return e; };
   const karte = h('div', { class: 'karte' }, h('h2', {}, titel));
-  if (reihen.length > 1) karte.append(h('div', { class: 'legende' }, reihen.map(r => h('span', {}, h('i', { style: `background:var(--r${REIHEN[r][1]})` }), REIHEN[r][0]))));
+  if (reihen.length > 1) karte.append(h('div', { class: 'legende' }, reihen.map(r => h('span', {}, h('i', { style: `background:var(--r${REIHEN[r][1]})` }), ...reihenName(r)))));
   const W = Math.max(280, Math.min(1000, document.querySelector('main').clientWidth) - 66), L = 38, R = 8, T = 10, B = 24, n = verlauf.werte.length, voll = bereich === '24h' ? 720 : 672;
   const daten = reihen.map(spalte), alle = daten.flat().filter(v => v !== null);
   const ys = reihen[0] === 'brenner' ? [0, 50, 100] : schritte(Math.min(...alle), Math.max(...alle)), y0 = ys[0], y1 = ys[ys.length - 1];
@@ -381,7 +429,7 @@ function diagramm(titel, reihen, H) {
     akt = Math.max(0, Math.min(n - 1, i));
     const px = x(akt);
     linie.setAttribute('x1', px); linie.setAttribute('x2', px); linie.setAttribute('visibility', 'visible');
-    tip.replaceChildren(h('div', { class: 'leise' }, wann(zeitpunkt(akt))), ...reihen.map((r, k) => h('div', {}, h('i', { style: `background:var(--r${REIHEN[r][1]})` }), h('b', {}, einheit(r, daten[k][akt])), ' ' + REIHEN[r][0])));
+    tip.replaceChildren(h('div', { class: 'leise' }, wann(zeitpunkt(akt))), ...reihen.map((r, k) => h('div', {}, h('i', { style: `background:var(--r${REIHEN[r][1]})` }), h('b', {}, einheit(r, daten[k][akt])), ' ', ...reihenName(r))));
     tip.hidden = false;
     const f = box.clientWidth / W, pos = px * f;
     tip.style.left = (pos > box.clientWidth / 2 ? Math.max(0, pos - tip.offsetWidth - 10) : pos + 10) + 'px';
@@ -420,10 +468,19 @@ function optionen(ziel, name, liste, aktuell, waehlen) {
     zeigeEinstellungen();
   } }), h('span', {}, t, h('small', {}, u)))));
 }
+function rtcZeilen() {
+  const r = st.rtc_info, uhr = t => new Date(t * 1000).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'medium' }), n = 'Batterie-Uhr (RTC)';
+  if (st.rtc !== 'ok' && st.rtc !== 'ungueltig') return [[n, 'nicht angeschlossen']];
+  const s = Math.abs(r.abweichung_ms / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return [[n, r.zeit ? uhr(r.zeit) : 'gefunden, noch nicht gestellt'],
+    ['Abweichung der RTC', !r.gemessen ? 'noch nicht gemessen' : (s === '0,00' ? 'ging genau' : `ging ${s} s ${r.abweichung_ms > 0 ? 'vor' : 'nach'}`) + `, gestellt ${uhr(r.gemessen)}`],
+    ['Batterie der RTC', { gehalten: 'hielt beim Einschalten am ' + uhr(r.batterie_zeit), leer: 'leer oder fehlt (beim letzten Einschalten)' }[r.batterie] || 'noch nicht geprüft (erst nach Aus/Ein)']];
+}
 function zeigeEinstellungen() {
   optionen('level', 'level', [[0, 'Regelung wie original', 'Der ESP liest nur mit. Panel und Schaltuhr gelten.'], [1, 'ESP steuert alles', 'Einstellwerte und Zeitprogramme kommen vom ESP, Panel und Schaltuhr werden ignoriert.'],
     [2, 'ESP steuert nur die Zeitprogramme', 'Die Knöpfe am Panel gelten weiter.'], [3, 'ESP steuert nur die Einstellwerte', 'Die Schaltuhr gilt weiter.']], st.steuerung, async (w, t) => {
-    if (await frage(t + '?', w === 0 ? 'Der ESP gibt die Steuerung sofort ab. Es gelten wieder Panel und Schaltuhr.' : 'Danach gelten die im ESP gespeicherten Werte statt Panel bzw. Schaltuhr. Bitte anschließend in der Übersicht prüfen.', 'Umstellen')) await setze({ steuerung: w }, t);
+    if (w) return frageUebernahme(w, t);
+    if (await frageRueckfall(t + '?', ['Der ESP gibt die Steuerung sofort ab. Es gelten wieder Panel und Schaltuhr.'], 'Umstellen')) await setze({ steuerung: w }, t);
   });
   optionen('progmodus', 'progmodus', [['Original', 'Wie die Schaltuhr', 'Höchstens 4 Zeiträume am Tag, ein einzelner Tag oder alle Tage.'], ['Erweitert', 'Erweitert', 'Bis zu 10 Zeiträume, beliebige Tage, auch über Mitternacht.']], st.progmodus,
     async (w, t) => { await setze({ progmodus: w.toLowerCase() }, 'Programmmodus: ' + t); });
@@ -437,9 +494,9 @@ function zeigeEinstellungen() {
     } }, [['', 'nicht verwendet'], ['vorlauf', 'Vorlauf'], ['ruecklauf', 'Rücklauf']].map(([v, n]) => h('option', { value: v, selected: v === t.rolle }, n)));
     return h('div', { class: 'kanal' }, h('div', {}, h('strong', {}, grad(t.c)), h('div', { class: 'leise' }, t.rom + (t.fehler ? `, ${t.fehler} Lesefehler` : ''))), sel);
   }) : [h('p', {}, 'Kein Fühler gefunden. Nach dem Anschließen dauert es bis zu einer Minute.')]));
-  const b = st.bus, u = st.uptime_s, z = [['ESP läuft seit', u < 3600 ? Math.floor(u / 60) + ' min' : u < 172800 ? Math.floor(u / 3600) + ' h' : Math.floor(u / 86400) + ' Tagen'], ['WLAN', String(st.rssi).replace('-', '−') + ' dBm'],
+  const b = st.bus, u = st.uptime_s, z = [['Firmware', `${st.system.version}, Build ${st.system.build}` + (st.system.update === 'auf Probe' ? ', noch auf Probe' : '')], ['ESP läuft seit', u < 3600 ? Math.floor(u / 60) + ' min' : u < 172800 ? Math.floor(u / 3600) + ' h' : Math.floor(u / 86400) + ' Tagen'], ['WLAN', String(st.rssi).replace('-', '−') + ' dBm'],
     ['Busfehler', `${b.cpu_fehler} Regelung, ${b.uhr_fehler} Schaltuhr`], ['Antworten an die Regelung', b.antworten + (b.unbeantwortet ? `, ${b.unbeantwortet} unbeantwortet` : '')],
-    ['Antworten zu spät', String(b.antwortzeit_us.ueber_600)], ['Relais halten mit', st.halten + ' %'], ['Batterie-Uhr (RTC)', { ok: 'läuft', ungueltig: 'gefunden, noch nicht gestellt' }[st.rtc] || 'nicht angeschlossen']];
+    ['Antworten zu spät', String(b.antwortzeit_us.ueber_600)], ['Relais halten mit', st.halten + ' %'], ...rtcZeilen()];
   $('technik').replaceChildren(...z.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
 }
 
@@ -461,17 +518,47 @@ async function ladeCodierung(sichern) {
   if (!document.activeElement.closest('#codtab')) maleCodierung();
   folgen();
 }
+const COD_WERK = [0xA8, 0x11, 0x68, 0x80];   // Anlieferungszustand, Diagnoseanleitung S. 4-03
+const codZelle = (c, w) => w ? c[1](w) + (c[2](w) ? ' · ' + c[2](w) : '') : '–';
+const codAbweichungen = a => a ? CODES.filter(([, c]) => c[1](a) !== c[1](COD_WERK)) : [];
+function zeigeWerksvergleich(a) {   // ohne Expertenmodus sichtbar
+  const el = $('codwerk'), l = codAbweichungen(a);
+  el.hidden = !a;
+  if (!a) return;
+  el.replaceChildren(...(l.length ? [h('strong', {}, l.length === 1 ? 'Eine Codierung weicht vom Werkszustand laut Anleitung ab:' : `${l.length} Codierungen weichen vom Werkszustand laut Anleitung ab:`),
+    h('ul', {}, l.map(([n, c]) => h('li', {}, `${c[0]} ${n}: ${codZelle(c, a)} (ab Werk ${codZelle(c, COD_WERK)})`))),
+    h('p', { class: 'leise', style: 'margin:6px 0 0' }, 'Das muss kein Fehler sein: Über die Codierung wird die Regelung an die Anlage angepasst.')]
+    : ['Alle Codierungen entsprechen dem Werkszustand laut Anleitung.']));
+}
+function zeigeRohwerte(a) {
+  $('codroh').hidden = !a;
+  if (!a) return;
+  const name = nr => { const [n, c] = CODES.find(x => x[1][0] === nr); return [n, c]; };
+  const ziffer = (nr, wo, byte, oben) => { const [n, c] = name(nr), z = oben ? a[byte] >> 4 : a[byte] & 15; return h('li', {}, `${wo} Ziffer ${z.toString(16).toUpperCase()}${z > 9 ? ' = ' + z : ''}: Codierung ${nr} ${n}, ${c[2](a)}`); };
+  const bits = (byte, zehner) => [7, 6, 5, 4, 3, 2, 1, 0].map(b => { const nr = zehner + String(b), [n, c] = name(nr); return h('li', {}, `${a[byte] >> b & 1} = Codierung ${nr} ${n}${c[2](a) ? ': ' + c[2](a) : ''}`); });
+  const block = (byte, titel, inhalt) => [h('h3', {}, `Byte ${64 + byte}: ${hex2(a[byte])}` + (a[byte] === COD_WERK[byte] ? ' (wie ab Werk)' : ` (ab Werk ${hex2(COD_WERK[byte])})`)), h('p', { class: 'leise' }, titel), h('ul', {}, inhalt)];
+  const bin = byte => a[byte].toString(2).padStart(8, '0').replace(/(....)/, '$1 ');
+  $('codrohtext').replaceChildren(
+    h('p', {}, 'Die Regelung speichert die Codierungen 05 bis 27 in vier Bytes und sendet sie so beim Einschalten. Die Tabelle oben zeigt dieselben Werte im Klartext. Geschrieben sind die Bytes hexadezimal: Die Ziffern A bis F stehen für 10 bis 15.'),
+    ...block(0, 'Jede Ziffer ist ein Zahlenwert: Temperatur = 35 °C + 5 × Wert.', [ziffer('06', 'Erste', 0, true), ziffer('05', 'Zweite', 0, false)]),
+    ...block(1, 'Jede Ziffer ist ein Zahlenwert.', [ziffer('08', 'Erste', 1, true), ziffer('07', 'Zweite', 1, false)]),
+    ...block(2, `Acht Schalter, binär ${bin(2)}. Von links: 17 bis 10, 1 = Codierung steht auf 01.`, bits(2, '1')),
+    ...block(3, `Acht Schalter, binär ${bin(3)}. Von links: 27 bis 20, 1 = Codierung steht auf 01.`, bits(3, '2')),
+    h('p', { class: 'leise' }, '„Ohne Beschreibung“: In der Anleitung nicht erklärt, darum hier gesperrt. Die Codierungen 00, 01 und 40 bis 47 sendet die Regelung nicht.'));
+}
 function maleCodierung() {
-  const a = cod.aktuell && cod.aktuell.map(hex), s = cod.sicherung && cod.sicherung.map(hex), werk = [0xA8, 0x11, 0x68, 0x80];
+  const a = cod.aktuell && cod.aktuell.map(hex), s = cod.sicherung && cod.sicherung.map(hex), werk = COD_WERK;
   const gleich = a && s && a.every((v, i) => v === s[i]);
   $('codtext').textContent = !a ? 'Noch nicht empfangen. Die Regelung sendet ihre Codierung nur beim Einschalten: bitte einmal aus- und wieder einschalten.'
     : `Empfangen am ${datum(cod.stand)}. ` + (!s ? 'Noch keine Sicherung.' : gleich ? `Stimmt mit der Sicherung vom ${datum(cod.gesichert)} überein.` : `Weicht von der Sicherung vom ${datum(cod.gesichert)} ab (markiert).`) + ['', ' Die letzte Änderung ist geschrieben, aber noch nicht bestätigt: bitte die Regelung einmal aus- und einschalten.', ' Die letzte Änderung hat die Regelung bestätigt.', ' Achtung: Die Regelung meldet etwas anderes, als geschrieben wurde.'][cod.pruefung];
   $('cod-sichern').disabled = !a || gleich; $('cod-datei').disabled = !a;
   if (exp && !exp.werte && a) exp.werte = [...a];
   zeigeExperte(a, s);
-  const zelle = (c, w) => w ? c[1](w) + (c[2](w) ? ' · ' + c[2](w) : '') : '–';
+  zeigeWerksvergleich(a);
+  zeigeRohwerte(a);
+  const zelle = codZelle;
   $('codtab').replaceChildren(...(a ? [h('tr', {}, ['Code', 'Bedeutung', 'Aktuell', ...(exp ? ['Neu'] : []), 'Sicherung', 'Ab Werk'].map(t => h('th', {}, t))),
-    ...CODES.map(([n, c]) => h('tr', { class: exp ? (c[1](a) !== c[1](exp.werte) ? 'anders' : '') : s && c[1](a) !== c[1](s) ? 'anders' : '' }, h('td', {}, c[0]), h('td', {}, n), h('td', {}, zelle(c, a)), exp ? h('td', {}, codFeld(n, c)) : null, h('td', {}, zelle(c, s)), h('td', {}, c[1](werk)))),
+    ...CODES.map(([n, c]) => h('tr', { class: exp ? (c[1](a) !== c[1](exp.werte) ? 'anders' : '') : s && c[1](a) !== c[1](s) ? 'anders' : '' }, h('td', {}, c[0]), h('td', {}, n), h('td', {}, zelle(c, a)), exp ? h('td', {}, codFeld(n, c)) : null, h('td', {}, zelle(c, s)), h('td', { class: c[1](a) !== c[1](werk) ? 'abw' : '' }, zelle(c, werk)))),
     h('tr', {}, h('td', {}), h('td', {}, 'Rohwerte Byte 64–67'), h('td', {}, cod.aktuell.join(' ')), exp ? h('td', {}, exp.werte.map(hex2).join(' ')) : null, h('td', {}, cod.sicherung ? cod.sicherung.join(' ') : '–'), h('td', {}, 'A8 11 68 80'))] : []));
   if (st) zeigeSoll();
 }
@@ -500,7 +587,7 @@ function zeigeExperte(a, s) {
 const pwFeld = (id, text, auto) => h('div', { class: 'feld', style: 'margin-bottom:10px' }, h('label', { for: id }, text), h('input', { id, type: 'password', autocomplete: auto }));
 async function passwortSetzen() {
   const alt = cod.passwort && !cod.neu_ohne_altes;
-  return dialog(cod.passwort ? 'Passwort ändern' : 'Passwort festlegen', [h('p', {}, 'Es schützt das Ändern der Codierung. Mindestens 8 Zeichen. Vergessen? Board kurz stromlos machen, danach lässt es sich 10 Minuten lang neu setzen.'),
+  return dialog(cod.passwort ? 'Passwort ändern' : 'Passwort festlegen', [h('p', {}, 'Es schützt das Ändern der Codierung und Updates. Mindestens 8 Zeichen. Vergessen? Board kurz stromlos machen, danach lässt es sich 10 Minuten lang neu setzen.'),
     alt ? pwFeld('pw-alt', 'Bisheriges Passwort', 'current-password') : null, pwFeld('pw-neu', 'Neues Passwort', 'new-password'), pwFeld('pw-neu2', 'Neues Passwort wiederholen', 'new-password')].filter(Boolean), 'Speichern', async () => {
     if ($('pw-neu').value !== $('pw-neu2').value) return 'Die beiden neuen Passwörter sind verschieden.';
     try { await sende('/experte', { neu: $('pw-neu').value, alt: alt ? $('pw-alt').value : '' }); cod.passwort = true; toast('Passwort gespeichert'); return ''; } catch (e) { return fehlerText(e); }
@@ -560,9 +647,12 @@ async function ladeLog() {
 
 // ---------- Rahmen ----------
 const SEITEN = { uebersicht: ['Übersicht', ladeLernen], programme: ['Programme', ladeLernen], verlauf: ['Verlauf', () => { maleVerlauf(); return ladeVerlauf(); }], meldungen: ['Meldungen', () => ladeMeldungen()],
-  einstellungen: ['Einstellungen'], codierung: ['Codierung', () => ladeCodierung()], buslog: ['Buslog', ladeLog] };
+  einstellungen: ['Einstellungen', () => { ladeWlan(); ladeUpdate(); }], codierung: ['Codierung', () => ladeCodierung()], buslog: ['Buslog', ladeLog] };
 function zeige(neu, erzwingen) {
   st = neu;
+  if (build0 && st.system.build !== build0 && !$('dlg').open) return location.reload();   // andere Firmware: ihre Seite laden
+  build0 = build0 || st.system.build;
+  $('fwver').textContent = 'v' + st.system.version.split(' ')[0]; document.title = 'Trimatik ' + $('fwver').textContent;
   $('uhrzeit').textContent = st.zeit === '--' ? 'keine Uhrzeit' : st.zeit + ' Uhr';
   const z = $('zahl');
   z.hidden = !st.meldungen_offen; z.textContent = st.meldungen_offen; z.className = 'zahl' + (st.meldung_fehler ? '' : ' mild');
@@ -596,12 +686,186 @@ async function ladeStatus() {
 }
 for (const s in SEITEN) $('nav').append(h('a', { id: 'n-' + s, href: '#' + s }, SEITEN[s][0], s === 'meldungen' ? h('span', { id: 'zahl', class: 'zahl', hidden: true }) : null));
 baueSoll();
-$('lernen-ok').onclick = async () => { if (await frage('Gelernte Programme übernehmen?', 'Alle bisherigen ESP-Programme werden ersetzt.', 'Übernehmen') && await setze({ lernen: 'uebernehmen' }, 'Programme übernommen')) ladeLernen(); };
-$('lernen-neu').onclick = async () => { if (await frage('Von vorn lernen?', 'Die bisher gelernten Tage gehen verloren. Das Lernen dauert wieder gut 7 Tage.', 'Verwerfen und neu lernen') && await setze({ lernen: 'zuruecksetzen' }, 'Lernen beginnt neu')) ladeLernen(); };
+$('lernen-ok').onclick = async () => { if (await frage('Wieder der Schaltuhr folgen?', 'Alle gelernten Tage ersetzen die ESP-Programme, auch deine Änderungen. Weitere Tage folgen, sobald sie gelernt sind.', 'Übernehmen') && await setze({ lernen: 'uebernehmen' }, 'Programme übernommen')) ladeLernen(); };
+$('lernen-neu').onclick = async () => { if (await frage('Von vorn lernen?', 'Die bisher gelernten Tage gehen verloren. Das Lernen dauert wieder etwa 7 Tage.', 'Verwerfen und neu lernen') && await setze({ lernen: 'zuruecksetzen' }, 'Lernen beginnt neu')) ladeLernen(); };
 $('tabelle-an').onclick = () => { tabelle = !tabelle; maleVerlauf(); };
 $('alle-ok').onclick = () => ladeMeldungen('quittieren', 0);
 $('alle-weg').onclick = () => ladeMeldungen('loeschen', 0);
 $('cod-sichern').onclick = async () => { if (!cod.sicherung || await frage('Sicherung ersetzen?', 'Die bisherige Sicherung wird mit der aktuellen Codierung überschrieben.', 'Ersetzen')) ladeCodierung(true); };
+// ---------- WLAN ----------
+let wl = null, wlS = '';
+async function ladeWlan(par) {   // Rückgabe: Fehlertext oder ''
+  try { wl = await hole('/wlan', false, par); } catch (e) { return fehlerText(e); }   // offline meldet schon ladeStatus
+  maleWlan();
+  return '';
+}
+function maleWlan() {
+  const p = wl.probe, k = JSON.stringify([wl.verbunden, wl.ip, wl.netze, p, wl.ap]);
+  $('wlantext').textContent = (wl.verbunden !== null ? `Verbunden mit „${wl.verbunden}“, ${wl.ip}, Empfang ${String(wl.rssi).replace('-', '−')} dBm (${wl.rssi >= -67 ? 'gut' : wl.rssi >= -80 ? 'mäßig' : 'schwach'}).` : 'Nicht verbunden.')
+    + (p.stand === 'laeuft' ? ` „${p.ssid}“ wird probiert …` : p.stand === 'wartet' ? ' Wird jetzt gespeichert …' : p.stand === 'fehler' ? ` Wechsel zu „${p.ssid}“ gescheitert: ${p.fehler}.` : '');
+  if (k === wlS) return;   // nicht unter dem Finger neu aufbauen
+  wlS = k;
+  const zu = p.stand === 'laeuft';
+  $('wlannetze').replaceChildren(...wl.netze.map((n, i) => h('div', { class: 'kanal' }, h('div', {}, h('strong', {}, n), h('div', { class: 'leise' }, [n === wl.verbunden ? 'verbunden' : '', i === 0 && wl.netze.length > 1 ? 'wird zuerst versucht' : ''].filter(Boolean).join(', '))),
+    n === wl.verbunden ? null : h('button', { disabled: zu, 'aria-label': `Mit ${n} verbinden`, onclick: () => wechsleWlan(n) }, 'Verbinden'),
+    n === wl.verbunden ? null : h('button', { class: 'zweit', disabled: zu, 'aria-label': `${n} löschen`, onclick: async () => { if (await frage('Netz löschen?', `„${n}“ und sein Passwort werden aus dem Board gelöscht.`, 'Löschen')) toast(await ladeWlan({ aktion: 'loeschen', ssid: n }) || 'Netz gelöscht'); } }, 'Löschen'))));
+  $('wlan-neu').disabled = zu;
+  $('ap-auf').disabled = wl.ap.offen;
+  $('aptext').replaceChildren('Findet das Board 3 Minuten lang kein bekanntes Netz, öffnet es das WLAN ', h('strong', {}, wl.ap.name), ' (offen, ohne Passwort). Damit am Handy verbinden und http://192.168.4.1 öffnen. Dort lässt sich nur das WLAN einstellen.', wl.ap.offen ? ' Es ist gerade offen.' : '');
+}
+const WECHSEL = 'Nach dem Wechsel ist das Board unter dieser Adresse meist nicht mehr erreichbar. Die neue steht im Router unter „trimatik-x4“. Bitte die Seite dort innerhalb von 10 Minuten öffnen, erst dann bleibt es beim neuen Netz. Sonst, oder wenn die Verbindung nicht klappt, kehrt das Board ins bisherige zurück.';
+async function wechsleWlan(n) {
+  if (await frage(`Mit „${n}“ verbinden?`, WECHSEL, 'Verbinden')) toast(await ladeWlan({ aktion: 'wechseln', ssid: n }) || 'Wechsel läuft');
+}
+$('wlan-neu').onclick = async () => {
+  const sel = h('select', { id: 'wl-liste', onchange: () => { if (sel.value) $('wl-name').value = sel.value; } });
+  let offen = true, alt = '';
+  const male = () => {
+    const s = wl.sucht ? '' : JSON.stringify(wl.gefunden);
+    if (s === alt && sel.options.length) return;
+    alt = s;
+    sel.replaceChildren(h('option', { value: '' }, wl.sucht ? 'Suche läuft …' : (wl.gefunden || []).length ? 'Bitte wählen' : 'Nichts gefunden'), ...(wl.sucht ? [] : wl.gefunden || []).map(x => h('option', { value: x.ssid }, `${x.ssid} (${String(x.rssi).replace('-', '−')} dBm${x.offen ? ', offen' : ''})`)));
+  };
+  const f = await ladeWlan({ aktion: 'suchen' });
+  if (f) return toast(f);
+  male();
+  (async () => { while (offen) { await new Promise(r => setTimeout(r, 1000)); if (offen && wl.sucht) await ladeWlan(); if (offen) male(); } })();
+  const ok = await dialog('Netz hinzufügen', [h('div', { class: 'feld' }, h('label', { for: 'wl-liste' }, 'Gefundene Netze (2,4 GHz)'), sel), h('div', { class: 'feld' }, h('label', { for: 'wl-name' }, 'Netzname'), h('input', { id: 'wl-name', type: 'text', maxlength: 32, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' })),
+    h('div', { class: 'feld' }, h('label', { for: 'wl-pw' }, 'WLAN-Passwort'), h('input', { id: 'wl-pw', type: 'password', maxlength: 63, autocomplete: 'off' })), h('p', { class: 'leise', style: 'margin-top:10px' }, WECHSEL + ' Das Passwort geht unverschlüsselt durchs jetzige WLAN.')],
+    'Verbinden', () => ladeWlan({ aktion: 'verbinden', ssid: $('wl-name').value, passwort: $('wl-pw').value }));
+  offen = false;
+  if (ok) toast('Wechsel läuft');
+};
+$('ap-auf').onclick = async () => toast(await ladeWlan({ aktion: 'ap' }) || 'Einrichtungs-WLAN ist 10 Minuten offen');
+// ---------- Rückfall-Check: Was ändert sich, wenn die Original-Regelung übernimmt? ----------
+function abweichungen() {   // [Anweisung, …]; leer = nichts
+  const l = [], p = st.panel, esp = st.esp_soll;
+  if (espSchalter()) {
+    if (!p.gueltig) l.push('Die Knöpfe am Panel sind gerade nicht lesbar: bitte selbst vergleichen.');
+    else {
+      SCHALTER.forEach((n, i) => { if (p.s[i] !== esp.s[i]) l.push(`${n} (S${i + 1}) am Panel auf ${schalterText(i, esp.s[i])} stellen, steht auf ${schalterText(i, p.s[i])}.`); });
+      ['Heizkreispumpe', 'Mischerkreispumpe'].forEach((n, i) => { const b = 2 << i; if ((i === 0 || mischer()) && (p.pumpen ^ esp.pumpen) & b) l.push(`${n} am Panel auf ${esp.pumpen & b ? 'Abschalt' : 'Automatik'} stellen.`); });
+    }
+  }
+  if (espKanaele()) {
+    const u = st.uhr['45'] === undefined ? null : hex(st.uhr['45']), k = hex(st.cpu_sieht.kanal);
+    if (u === null) l.push('Die Schaltuhr antwortet nicht: ihre Programme bitte selbst prüfen.');
+    else KANAELE.forEach(([n, m]) => { if ((m !== 0x22 || mischer()) && !(u & m) !== !(k & m)) l.push(`${n}: jetzt ${k & m ? 'ein' : 'aus'}, nach der Schaltuhr ${u & m ? 'ein' : 'aus'}.`); });
+  }
+  return l;
+}
+function rueckfallListe() {
+  if (!st.steuerung) return [h('p', {}, 'Der ESP liest nur mit. An der Heizung ändert sich nichts.')];
+  const l = abweichungen(), n = lern ? lern.tage.filter(t => t.bekannt && !t.unklar).length : 0;
+  return [l.length ? h('p', {}, 'Dann gelten Panel und Schaltuhr. Diese Unterschiede vorher angleichen, die Liste aktualisiert sich:') : h('p', {}, 'Dann gelten Panel und Schaltuhr. Im Moment stimmen sie mit dem ESP überein.'),
+    l.length ? h('ul', { id: 'rf-liste' }, l.map(x => h('li', {}, x))) : null,
+    espKanaele() ? h('p', { class: 'leise' }, `Verglichen ist nur der jetzige Zustand. Die Zeiten in der Schaltuhr kann der ESP nicht lesen (${n} von 7 Tagen gelernt): bitte dort nachsehen.` + (st.progmodus === 'Erweitert' ? ' Zeiträume über Mitternacht oder mehr als 4 am Tag kann die Schaltuhr nicht.' : '') + ' Von Hand geschaltete Kanäle gehen verloren.') : null].filter(Boolean);
+}
+async function frageRueckfall(titel, oben, ok, pruefen) {
+  if (espKanaele()) await ladeLernen();
+  return frageLive(titel, oben, rueckfallListe, ok, pruefen);
+}
+async function frageLive(titel, oben, liste, ok, pruefen) {   // liste() wird jede Sekunde neu gefragt
+  const feld = h('div', {}, liste());
+  let alt = feld.textContent;
+  const t = setInterval(() => { const neu = liste(), s = neu.map(e => e.textContent).join(''); if (s !== alt) { alt = s; feld.replaceChildren(...neu); } }, 1000);
+  const r = await dialog(titel, [...oben.map(x => h('p', {}, x)), feld], ok, pruefen);
+  clearInterval(t);
+  return r;
+}
+// Umstellen auf einen ESP-Betrieb: zeigt vorher, welche Werte gelten werden
+async function frageUebernahme(w, t) {
+  const schalter = (w === 1 || w === 3) && !espSchalter(), kanaele = (w === 1 || w === 2) && !espKanaele();
+  if (kanaele) await ladeLernen();
+  const gelernt = kanaele && lern && lern.vollstaendig && JSON.stringify(lern.gelernt) !== JSON.stringify(lern.esp);
+  const haken = h('input', { type: 'checkbox', id: 'ue-lernen', checked: true });
+  const oben = kanaele ? [gelernt ? h('label', { for: 'ue-lernen' }, haken, ' Die gelernten Zeiten der Schaltuhr als ESP-Programme übernehmen')
+    : lern && lern.vollstaendig ? 'Zeitprogramme: Die ESP-Programme entsprechen den gelernten Zeiten der Schaltuhr.'
+      : `Zeitprogramme: Es gelten die ESP-Programme auf der Seite „Programme“, nicht die Zeiten der Schaltuhr. Die kann der ESP nur durch Beobachten lernen (${lern ? lern.tage.filter(x => x.bekannt && !x.unklar).length : 0} von 7 Tagen). Bitte vorher vergleichen.`] : [];
+  const liste = () => {
+    if (!schalter) return [];
+    const p = st.panel;
+    if (!p.gueltig || p.s[3] > 5) return [h('p', { class: 'fehlertext' }, p.gueltig ? 'Die Programmwahl am Panel steht auf Diagnose: Es würden die zuletzt im ESP gespeicherten Einstellwerte gelten.' : 'Die Knöpfe am Panel sind gerade nicht lesbar: Es würden die zuletzt im ESP gespeicherten Einstellwerte gelten.'),
+      h('ul', { id: 'ue-liste' }, SCHALTER.map((n, i) => h('li', {}, `${n}: ${schalterText(i, st.esp_soll.s[i])}`)))];
+    const pumpen = [['Heizkreispumpe', 2], ['Mischerkreispumpe', 4]].filter(([, b]) => b === 2 || mischer());
+    return [h('p', {}, 'Der ESP übernimmt die jetzigen Einstellungen vom Panel:'),
+      h('ul', { id: 'ue-liste' }, SCHALTER.map((n, i) => h('li', {}, `${n}: ${schalterText(i, p.s[i])}`)), pumpen.map(([n, b]) => h('li', {}, `${n}: ${p.pumpen & b ? 'Abschalt' : 'Automatik'}`)))];
+  };
+  if (!await frageLive(t + '?', oben, liste, 'Umstellen')) return;
+  await setze({ steuerung: w, ...(gelernt && haken.checked ? { lernen: 'uebernehmen' } : {}) }, t);
+  if (kanaele) ladeLernen();
+}
+// ---------- Firmware-Update ----------
+const KOPF = 256, STUECK = 32768;
+let up = null, upSendet = false, build0 = '';
+async function ladeUpdate() {
+  if (upSendet) return;
+  try { up = await hole('/update'); } catch (e) { return; }   // offline meldet ladeStatus
+  maleUpdate();
+}
+function maleUpdate() {
+  const s = up.stand, mb = x => (x / 1048576).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  $('fwtext').textContent = `Es läuft Version ${up.laufend}. ` + (s === 'empfang' ? `Version ${up.version} wird übertragen: ${mb(up.empfangen)} von ${mb(up.groesse)} MB.` + (upSendet ? '' : ' Die Übertragung ist unterbrochen.')
+    : s === 'bereit' ? `Version ${up.version} ist übertragen und geprüft.` : s === 'schreibt' ? `Version ${up.version} wird installiert. Bitte nichts ausschalten.` : s === 'fehler' ? up.fehler + '.'
+      : up.probe ? `Sie ist auf Probe: Diese Seite bitte offen lassen, nach 3 Minuten gilt die Version als bestätigt. Sonst kehrt in ${Math.ceil(up.probe_rest_s / 60)} min die alte zurück.` : '');
+  const b = $('fwbalken'); b.hidden = s !== 'empfang' && s !== 'schreibt'; b.value = up.groesse ? 100 * (s === 'schreibt' ? up.geschrieben : up.empfangen) / up.groesse : 0;
+  $('fw-datei').disabled = upSendet || up.probe || s === 'schreibt'; $('fw-rein').hidden = s !== 'bereit'; $('fw-weg').hidden = upSendet || !['bereit', 'empfang', 'fehler'].includes(s);
+}
+async function expertenToken() {
+  if (exp) return true;
+  if (!cod) await ladeCodierung();
+  if (cod) await anmelden();
+  return !!exp;
+}
+async function sendeStueck(datei, ab, n) {
+  const r = await fetch('/update_teil', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Offset': ab, 'X-Token': exp.token }, body: datei.slice(ab, ab + n), cache: 'no-store', signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw Object.assign(new Error(await r.text()), { antwort: true });
+  return r.json();
+}
+async function uebertrage(datei) {
+  const anfang = new Uint8Array(await datei.slice(0, 4).arrayBuffer());
+  if (datei.size <= KOPF || String.fromCharCode(...anfang) !== 'X4FW') return toast('Das ist keine Update-Datei (.x4fw).');
+  if (!await expertenToken()) return;
+  upSendet = true;
+  let fehler = 0;
+  try {
+    up = await sendeStueck(datei, 0, KOPF);
+    while (up.stand === 'empfang') {
+      maleUpdate();
+      if (!exp) throw Object.assign(new Error('Expertenmodus beendet, Übertragung abgebrochen'), { antwort: true });
+      const vor = up.empfangen;
+      try {
+        up = await sendeStueck(datei, vor, STUECK);
+        if (up.empfangen > vor) fehler = 0; else fehler++;
+      } catch (e) {
+        if (e.antwort) throw e;
+        fehler++;
+        await new Promise(r => setTimeout(r, 1000));
+        try { up = await hole('/update'); } catch (x) { /* nächster Versuch */ }
+      }
+      if (fehler > 20) throw Object.assign(new Error('Verbindung zu schlecht, Übertragung abgebrochen'), { antwort: true });
+      freigabeUhr();
+    }
+  } catch (e) { toast(fehlerText(e)); }
+  upSendet = false;
+  await ladeUpdate();
+  if (up && up.stand === 'bereit') installiere();
+}
+const nummer = v => (v.match(/^\d+(\.\d+)*/) || ['0'])[0].split('.').map(Number);
+function aelter(a, b) { const x = nummer(a), y = nummer(b); for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; }
+async function installiere() {
+  if (!await expertenToken()) return;
+  const oben = [`Bisher läuft ${up.laufend}.` + (aelter(up.version, up.laufend) ? ' Achtung: Die Datei ist ÄLTER.' : ''), 'Das Installieren dauert etwa eine Minute. Danach ist die neue Version auf Probe: Diese Seite mindestens 3 Minuten offen lassen. Meldet sie sich nicht, startet nach 12 Minuten wieder die alte.',
+    'Bis zum Ende der Probezeit arbeitet die Original-Regelung, nach einem Fehlschlag unter Umständen dauerhaft.'];
+  if (!await frageRueckfall(`Version ${up.version} installieren?`, oben, 'Installieren', async () => {
+    try { up = await sende('/update', { aktion: 'installieren', token: exp ? exp.token : '' }); return ''; } catch (e) { return fehlerText(e); }
+  })) return;
+  maleUpdate();
+}
+$('fw-datei').onclick = () => $('fw-wahl').click();
+$('fw-wahl').onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) uebertrage(f); };
+$('fw-rein').onclick = installiere;
+$('fw-weg').onclick = async () => { if (!await expertenToken()) return; try { up = await sende('/update', { aktion: 'verwerfen', token: exp.token }); maleUpdate(); } catch (e) { toast(fehlerText(e)); } };
 // ---------- Einstellungen als Datei ----------
 $('sich-datei').onclick = async () => {
   try {
@@ -661,5 +925,6 @@ setInterval(() => {
   if (document.hidden) return;
   ladeStatus();
   if (seite === 'buslog') ladeLog();
+  if (seite === 'einstellungen') { ladeWlan(); ladeUpdate(); }
   if (++takt % 20 === 0) { if (seite === 'verlauf') ladeVerlauf(); if (seite === 'meldungen') ladeMeldungen(); }
 }, 3000);

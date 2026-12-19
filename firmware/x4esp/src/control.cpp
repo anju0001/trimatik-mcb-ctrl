@@ -1,4 +1,5 @@
 #include "control.h"
+#include <atomic>
 #include "blink.h"
 #include <Preferences.h>
 #include "bus.h"
@@ -9,6 +10,7 @@
 #include "notice.h"
 #include "prog.h"
 #include "texts.h"
+#include "uebernahme.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 
@@ -25,7 +27,7 @@ static uint32_t tMode = 0, tKick = 0, faultCount = 0, tActiveStable = 0;
 static uint8_t readbackFails = 0;
 static uint32_t lastHbCpu = 0, lastHbMatrix = 0, tHbCheck = 0, tProbe = 0, tRelay = 0;
 static bool relayRequested = false;
-static volatile bool held = false;          // Update läuft: im Bypass bleiben
+static std::atomic<uint8_t> held{0};          // Update läuft: im Bypass bleiben
 static uint32_t stalls = 0, kickGapMax = 0;
 #ifdef TEST_HAENGER
 static volatile uint32_t blockMs = 0;
@@ -182,6 +184,18 @@ bool rotBlinkt() { return blinkRed; }
 void setLevel(Level l) {
   if (l == lvl) return;
   LOGF("EINST Steuerung %s -> %s", levelName(lvl), levelName(l));
+  if (!espSwitches() && (l == Level::Voll || l == Level::Schalter)) {   // nahtlos: mit den Stellungen am Panel beginnen
+    matrix::Panel p = matrix::get();
+    SwStore x = sw;
+    if (uebernahme::vomPanel(p.valid, p.tMs, millis(), p.s, p.pumps, x.s, &x.pumps)) {
+      diagBack = -1;
+      portENTER_CRITICAL(&mux);
+      sw = x;
+      portEXIT_CRITICAL(&mux);
+      saveSw();   // vor dem Umschalten: Nach einem Neustart dazwischen gelten nie alte Werte
+      for (int i = 0; i < 6; i++) LOGF("SOLL vom Panel: %s = %s", texts::switchName(i), texts::switchValue(i, x.s[i]).c_str());
+    } else notice::add(notice::HINWEIS, "Knoepfe am Panel nicht lesbar oder auf Diagnose: Es gelten die zuletzt im ESP gespeicherten Einstellwerte. Bitte pruefen.");
+  }
   lvl = l;
   prefs.putUChar("level", (uint8_t)l);
 }
@@ -206,7 +220,10 @@ void forceBypass(const char *why) {
   if (md != Mode::Locked && md != Mode::Boot) setMode(Mode::Bypass);
 }
 
-void holdBypass(bool on) { held = on; }
+void holdBypass(Halter wer, bool on) {
+  if (on) held |= wer;
+  else held &= (uint8_t)~wer;
+}
 Health health() { return {(uint32_t)esp_reset_reason(), rtcBadResets, stalls, kickGapMax}; }
 
 // ---------- Sollwerte ----------

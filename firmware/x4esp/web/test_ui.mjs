@@ -117,6 +117,18 @@ try {
   await maus2('h_frage'); await bis('Außen 1: -4', `${lcd}==='1 -4'||${lcd}==='1 -5'`); await maus2('h_dreh', 'right'); await bis('Kessel 3: 72', `${lcd}==='3 72'`); await maus2('h_frage');
   await maus2('h_uhr'); await bis('Uhrzeit 14:05', `${lcd}==='1405'`); await maus2('h_uhr'); await bis('zurück zur Kesseltemperatur', `${lcd}==='  72'`);
   await maus2('h_werk'); await bis('Werkseinstellung fragt', `document.querySelector('#dlg').open`); await js(`document.querySelector('#dlg-ok').click()`); await bis('Werkseinstellung', `lern.esp.every(k=>k.every(d=>d.join()==='06:00-22:00'))`); await bis('Hinweis Uhrgrenze weg', `[...document.querySelectorAll('.uhrgrenze')].every(e=>e.hidden)`);
+  // ESP-Programme folgen der Schaltuhr, bis jemand sie von Hand ändert (oben geschehen)
+  await js(`ladeLernen()`); await bis('von Hand geändert: Knopf zum Folgen', `lern.folgt===false&&!document.querySelector('#lernen-ok').hidden&&document.querySelector('#lerntext').textContent.includes('von Hand geändert')`);
+  await js(`(()=>{setze({lernen:'uebernehmen'}).then(ladeLernen)})()`); await bis('folgt wieder', `lern.folgt===true&&document.querySelector('#lernen-ok').hidden&&!document.querySelector('#lerntext').textContent.includes('von Hand')`);
+  // Die echte Schaltuhr gilt: keine ESP-Programme zeigen, nur Gelerntes (heute = Fr)
+  await mock({ steuerung: 0, modus: 'Bypass (mitlesen)', 'uhr.45': '11' }); await bis('Schaltuhr meldet nur Heizkreis', `st.steuerung===0&&st.uhr['45']==='11'`);
+  await js(`(()=>{loslassen();U.tag=null;lern.esp=[0,1,2,3].map(()=>Array(7).fill(['06:00-22:00']));lern.tage.forEach(t=>{t.bekannt=false;t.unklar=false;t.gesehen=0});lern.tage[4].gesehen=3;lern.beobachtet=[0,1,2,3].map(()=>Array.from({length:7},()=>[]));lern.beobachtet[0][4]=['?-?'];zeichnePanel()})()`);
+  const pfeil = (k, p) => `document.querySelector('#lcd_k${k}_${p}').classList.contains('on')`;
+  pruefe('nur Heizkreis: Pfeil nach oben und ein Strich', await js(`${balkenN(0)}===1&&${pfeil(0, 'auf')}&&!${pfeil(0, 'ab')}&&[${balkenN(2)},${balkenN(3)}].join()==='0,0'&&!${pfeil(2, 'auf')}&&!${pfeil(3, 'auf')}&&!${pfeil(3, 'ab')}`)); await bild('uhr_teilwissen');
+  await maus2('h_rot3'); await bis('Zirkulation: nichts gesehen', text('bisher nichts gesehen')); pruefe('Anteil und Zustand genannt', await js(`document.querySelector('#bf-text').textContent.includes('3 % beobachtet')&&document.querySelector('#bf-text').textContent.includes('ist der Kanal aus')`), await js(`document.querySelector('#bf-text').textContent`)); await maus2('h_rot3');
+  await maus2('h_rot0'); await bis('Heizkreis: Einschaltzeit offen', text('hat der ESP noch nicht gesehen')); await maus2('h_rot0');
+  await js(`(()=>{lern.beobachtet[0][4]=['05:30-?'];zeichnePanel()})()`); await maus2('h_rot0'); await bis('gesehene Zeit im LCD', `${lcd}===' 530'`); await maus2('h_rot0');
+  await js(`(()=>{lern.tage.forEach(t=>{t.bekannt=true;t.gesehen=100});lern.beobachtet[0].fill(['05:30-21:00']);zeichnePanel()})()`); pruefe('alle Tage gleich gelernt', await js(`uhrTag(0)===0&&${pfeil(0, 'ab')}&&${balkenN(3)}===0`)); await maus2('h_blau3'); await bis('Zirkulation: kein Programm', text('kein Programm an der Schaltuhr')); await maus2('h_blau3'); await js(`ladeLernen()`);
   await mock({ steuerung: 0, modus: 'Bypass (mitlesen)' }); await maus2('h_s1'); await bis('Mitlesen: Knopf gesperrt', text('Knöpfe an der Anlage')); pruefe('nichts vorgemerkt', await js('Object.keys(gedreht).length') === 0);
   await mock({ reset: 1 });
   // Lampen blinken im echten Takt (alle 1,7 s im Wechsel), unabhängig vom Abruf des Status
@@ -165,13 +177,39 @@ try {
   pruefe('Tage 1-5 gesendet', (await letzte()).tage === '12345', await letzte());
   // Einstellungen
   await neu('einstellungen'); await bis('Einstellungen', `!!document.querySelector('#level input')`);
-  await bis('RTC fehlt', `[...document.querySelectorAll('#technik dd')].at(-1)?.textContent==='nicht angeschlossen'`); await mock({ rtc: 'ok' }); await bis('RTC läuft', `[...document.querySelectorAll('#technik dd')].at(-1).textContent==='läuft'`); await mock({ rtc: 'keine' });
+  const fw = t => `document.querySelector('#technik dt').textContent==='Firmware'&&document.querySelector('#technik dd').textContent==='${t}'`;
+  await bis('Firmware-Version', fw('1.0.0 (abc1234), Build 12ab34cd')); await mock({ 'system.update': 'auf Probe' }); await bis('Firmware auf Probe', fw('1.0.0 (abc1234), Build 12ab34cd, noch auf Probe')); await mock({ 'system.update': 'freigegeben' });
+  const rtc = (n, w) => `[...document.querySelectorAll('#technik dt')].find(e=>e.textContent==='${n}')?.nextElementSibling.textContent.includes('${w}')`;
+  await bis('RTC fehlt', rtc('Batterie-Uhr (RTC)', 'nicht angeschlossen')); await mock({ rtc: 'ok' }); await bis('RTC Datum und Uhrzeit', rtc('Batterie-Uhr (RTC)', '2026'));
+  pruefe('RTC Abweichung', await js(rtc('Abweichung der RTC', 'ging 0,34 s nach'))); pruefe('RTC Batterie ungeprüft', await js(rtc('Batterie der RTC', 'noch nicht geprüft'))); await bild('rtc');
+  await mock({ 'rtc_info.batterie': 'gehalten', 'rtc_info.batterie_zeit': 1797500000, 'rtc_info.abweichung_ms': 1200 }); await bis('RTC Batterie hielt', rtc('Batterie der RTC', 'hielt beim Einschalten am')); pruefe('RTC geht vor', await js(rtc('Abweichung der RTC', '1,20 s vor')));
+  await mock({ 'rtc_info.batterie': 'leer' }); await bis('RTC Batterie leer', rtc('Batterie der RTC', 'leer oder fehlt')); await mock({ rtc: 'ungueltig', 'rtc_info.zeit': 0 }); await bis('RTC ungestellt', rtc('Batterie-Uhr (RTC)', 'noch nicht gestellt')); await mock({ rtc: 'keine' });
   await js(`document.querySelector('#progmodus input[value=Original]').click()`); await bis('Wechsel nach Original begründet abgelehnt', `document.querySelector('#toast').textContent.includes('Uhrmodell')&&document.querySelector('#progmodus input[value=Erweitert]').checked`);
   await js(`document.querySelector('#level input[value="0"]').click()`); await bis('Nachfrage', `document.querySelector('#dlg').open`); await js(kl('Abbrechen'));
   await bis('Abbruch ändert nichts', `!document.querySelector('#dlg').open&&st.steuerung===1&&document.querySelector('#level input[value="1"]').checked`);
-  await js(`document.querySelector('#level input[value="0"]').click()`); await js(kl('Umstellen')); await bis('auf Mitlesen gestellt', `st.steuerung===0&&document.querySelector('#level input[value="0"]').checked`);
+  await js(`document.querySelector('#level input[value="0"]').click()`); await bis('Nachfrage vor dem Umstellen', `document.querySelector('#dlg').open`); await js(kl('Umstellen')); await bis('auf Mitlesen gestellt', `st.steuerung===0&&document.querySelector('#level input[value="0"]').checked`);
   await js(`(()=>{const s=document.querySelectorAll('#fuehler select')[0];s.value='vorlauf';s.dispatchEvent(new Event('change'))})()`);
   await bis('Fühler getauscht', `st.temperaturen[0].rolle==='vorlauf'&&st.temperaturen[1].rolle==='ruecklauf'`);
+  // WLAN
+  const wlanText = t => `document.querySelector('#wlantext').textContent.includes('${t}')`;
+  await bis('WLAN-Netze', `document.querySelectorAll('#wlannetze .kanal').length===2&&${wlanText('schwach')}&&document.querySelector('#wlannetze b')===null&&document.querySelector('#aptext').textContent.includes('ohne Passwort')`);
+  pruefe('verbundenes Netz ohne Knöpfe', await js(`document.querySelectorAll('#wlannetze .kanal')[0].querySelectorAll('button').length===0`));
+  const neuesNetz = async pw => { await js(`document.querySelector('#wlan-neu').click()`); await bis('Netze gefunden', `document.querySelector('#dlg').open&&document.querySelectorAll('#wl-liste option').length===3`);
+    await js(`(()=>{const s=document.querySelector('#wl-liste');s.value='Werkstatt';s.dispatchEvent(new Event('change'));document.querySelector('#wl-pw').value='${pw}';document.querySelector('#dlg-ok').click()})()`); };
+  await neuesNetz('kurz'); await bis('kurzes Passwort abgelehnt', `document.querySelector('#dlg').open&&document.querySelector('#dlg-fehler').textContent.includes('8 bis 63')`); await bild('wlan_dialog');
+  await js(`document.querySelector('#wl-pw').value='falschfalsch';document.querySelector('#dlg-ok').click()`); await bis('Probe läuft', `!document.querySelector('#dlg').open&&${wlanText('wird probiert')}&&document.querySelector('#wlan-neu').disabled`);
+  await bis('Wechsel gescheitert, altes Netz bleibt', `${wlanText('falsches Passwort')}&&wl.verbunden==='Heimnetz'&&wl.netze.length===2`);
+  await neuesNetz('richtigrichtig'); await bis('Wechsel geglückt', `wl.verbunden==='Werkstatt'&&wl.netze[0]==='Werkstatt'&&wl.netze.length===3&&${wlanText('gut')}`); await bild('wlan');
+  await js(`[...document.querySelectorAll('#wlannetze button')].at(-1).click()`); await js(`(async()=>{const d=document.querySelector('#dlg'),zu=new Promise(r=>d.addEventListener('close',r,{once:true}));${kl('Abbrechen')};await zu})()`); pruefe('Löschen abgebrochen', await js('wl.netze.length===3'));
+  await js(`[...document.querySelectorAll('#wlannetze button')].at(-1).click()`); await js(`document.querySelector('#dlg-ok').click()`); await bis('Netz gelöscht', 'wl.netze.length===2');
+  await js(`document.querySelector('#ap-auf').click()`); await bis('Einrichtungs-WLAN offen', `document.querySelector('#ap-auf').disabled&&document.querySelector('#aptext').textContent.includes('gerade offen')`);
+  // Seite im Einrichtungs-WLAN
+  await mock({ reset: true }).catch(() => 0); await groesse(360, 740, true);
+  await cdp('Page.navigate', { url: basis + 'setup' }); await bis('Einrichtung: Netze', `document.querySelectorAll('#n option').length===3`);
+  await js(`(()=>{const s=document.querySelector('#n');s.value='Werkstatt';s.dispatchEvent(new Event('change'));document.querySelector('#p').value='falschfalsch';document.querySelector('#b').click()})()`);
+  await bis('Einrichtung: Fehler', `document.querySelector('#stand').textContent.includes('falsches Passwort')&&!document.querySelector('#b').disabled`); pruefe('Einrichtung nicht zu breit', await js('document.documentElement.scrollWidth<=innerWidth')); await bild('einrichtung');
+  await js(`document.querySelector('#p').value='richtigrichtig';document.querySelector('#b').click()`); await bis('Einrichtung: verbunden', `document.querySelector('#stand').textContent.includes('http://192.168.2.77/')`);
+  await groesse(1100, 800, false); await mock({ steuerung: 0 }).catch(() => 0); await neu('einstellungen'); await bis('zurück in den Einstellungen', `st&&st.steuerung===0&&!!document.querySelector('#level input')`);
   // Einstellungen sichern und einspielen
   await js(`window.__orig=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>window.__sich=t);return 'blob:test'};HTMLAnchorElement.prototype.click=function(){}`);
   await js(`document.querySelector('#sich-datei').click()`); await bis('Sicherung erzeugt', `!!window.__sich&&JSON.parse(window.__sich).programme.length===4`);
@@ -190,6 +228,7 @@ try {
   await waehle(gesichert); await bis('zurück: fragt', `document.querySelector('#dlg').open&&document.querySelector('#dlg-inhalt').textContent.includes('Schalter bleiben unverändert')`); await js(`document.querySelector('#toast').textContent='';document.querySelector('#dlg-ok').click()`); await bis('zurückgespielt', `document.querySelector('#toast').textContent==='Einstellungen eingespielt und geprüft'&&JSON.stringify(lern.esp)===${JSON.stringify(JSON.stringify(gesichert.programme))}`);
   pruefe('Mitlesen: Schalter nicht eingespielt', await js('st.esp_soll.s[4]') === 3); await mock({ 'esp_soll.s': sVor.split(',').map(Number), 'cpu_sieht.s': sVor.split(',').map(Number) });
   // Meldungen, Codierung, Verlauf, Log
+  await mock({ reset: 1, 'cpu.32': '50' }); await neu('uebersicht'); await bis('externe Fühler neben dem Mischer-Vorlauf', `(()=>{const k=[...document.querySelectorAll('.kachel span')].map(e=>e.textContent);return k.includes('Vorlauf Mischer')&&k.includes('Vorlauf extern')&&k.includes('Rücklauf extern')&&k.includes('Kessel')})()`); await bild('extern');
   await neu('meldungen'); await bis('Meldungen', `document.querySelectorAll('.meldung').length===2`);
   pruefe('kein HTML aus Meldungen', !(await js(`!!document.querySelector('.meldung b')`)));
   pruefe('Wiederholungen gezählt', await js(`document.querySelectorAll('.meldung')[0].textContent.includes('(3-mal)')&&!document.querySelectorAll('.meldung')[1].textContent.includes('-mal')`));
@@ -205,6 +244,10 @@ try {
   await mock({ reset: 1 }); await neu('codierung'); await bis('Codierung geladen', `!!cod&&!!st&&!!cod.aktuell&&!cod.passwort`);
   await mock({ steuerung: 1, modus: 'ESP aktiv' });
   const fuelle = (id, v) => js(`document.getElementById('${id}').value='${v}'`), okTaste = () => js(`document.querySelector('#dlg-ok').click()`);
+  pruefe('Abweichung vom Werk ohne Expertenmodus', await js(`!exp&&!document.querySelector('#codwerk').hidden&&document.querySelector('#codwerk').textContent.includes('Eine Codierung weicht')&&document.querySelector('#codwerk li').textContent==='13 Nachlauf Speicherladepumpe: 00 · nein (ab Werk 01 · ja)'&&document.querySelectorAll('#codtab td.abw').length===1`), await js(`document.querySelector('#codwerk').textContent`));
+  await js(`document.querySelector('#codroh').open=true`); pruefe('Rohwerte erklärt', await js(`(()=>{const t=document.querySelector('#codrohtext').textContent;return document.querySelectorAll('#codrohtext li').length===20&&t.includes('Erste Ziffer A = 10: Codierung 06 Kessel höchstens, 85 °C')&&t.includes('Zweite Ziffer 8: Codierung 05 Vorlauf höchstens (Mischerkreis), 75 °C')&&t.includes('Byte 66: 60 (ab Werk 68)')&&t.includes('binär 0110 0000')&&t.includes('0 = Codierung 13 Nachlauf Speicherladepumpe: nein')&&t.includes('1 = Codierung 27 Pumpenlogik Heizkreis B: ein')})()`), await js(`document.querySelector('#codrohtext').textContent`));
+  await mock({ codierung: ['A8', '11', '68', '90'] }); await neu('codierung'); await bis('Codierung 24 weicht ab', `document.querySelector('#codwerk li')?.textContent==='24 Kessel-Anfahrschaltung: 01 · ein (ab Werk 00 · aus)'`); await js(`document.querySelector('#codroh').open=true`); await bild('codierung_werk');
+  await mock({ codierung: ['A8', '11', '68', '80'] }); await neu('codierung'); await bis('Werkszustand gemeldet', `document.querySelector('#codwerk').textContent.startsWith('Alle Codierungen entsprechen')&&!document.querySelector('td.abw')`); await mock({ reset: 1 }); await neu('codierung'); await bis('Codierung wieder geladen', `!!cod&&!!st&&!!cod.aktuell&&!cod.passwort`);
   await js(kl('Codierung ändern …')); await bis('erst Passwort festlegen', `document.querySelector('#dlg-titel').textContent==='Passwort festlegen'&&document.querySelector('#dlg').open`);
   await fuelle('pw-neu', 'kurz'); await fuelle('pw-neu2', 'kurz'); await okTaste(); await bis('zu kurz', `document.querySelector('#dlg-fehler').textContent.includes('8 bis 64')`);
   await fuelle('pw-neu', 'geheim-123'); await fuelle('pw-neu2', 'geheim-123'); await okTaste(); await bis('Anmeldung', `!!document.querySelector('#pw')`);
@@ -218,12 +261,42 @@ try {
   pruefe('Bestätigung verlangt', await js(`document.querySelector('#codtext').textContent.includes('noch nicht bestätigt')`));
   await mock({ codierung: null }); await neu('codierung'); await bis('Codierung fehlt erklärt', `document.querySelector('#codtext').textContent.includes('Noch nicht empfangen')`);
   await neu('verlauf'); await bis('3 Diagramme', `document.querySelectorAll('#charts svg').length===3`);
+  pruefe('externe Fühler in der Legende', await js(`[...document.querySelectorAll('.legende span')].filter(e=>e.querySelector('.extern')).map(e=>e.textContent).join()==='Vorlauf extern,Rücklauf extern'`), await js(`document.querySelector('.legende').textContent`));
   await js(`document.querySelector('#charts svg').focus()`); await bis('Ablesen per Tastatur', `!document.querySelector('.tip').hidden&&document.querySelector('.tip').textContent.includes('Kessel')`); await bild('verlauf_tip');
   await js(kl('7 Tage')); await bis('7 Tage', `verlauf.schritt_s===900&&document.querySelectorAll('#charts svg').length===3`); await bild('verlauf_7d');
   await js(kl('Als Tabelle')); await bis('Tabelle', `document.querySelectorAll('#vtabelle tr').length>100`);
+  await js(`window.echt=datei;datei=(n,x)=>{window.expo=[n,x]};document.querySelector('#export').click()`); await bis('Export fragt', `document.querySelector('#dlg').open&&document.querySelector('#ex-zeit').value==='7'`); await bild('export');
+  await js(`document.querySelector('#ex-zeit').value='0';document.querySelector('#dlg-ok').click()`); await bis('Export alles trotz Störung', `!!window.expo&&!document.querySelector('#dlg').open`, 15000);
+  pruefe('CSV vollständig', await js(`(()=>{const z=expo[1].trim().split('\\r\\n');return expo[0].endsWith('.csv')&&z.length===1+11*256+128-1&&z[0].includes('Zeit;Außen °C;Kessel °C')&&/^\\d\\d\\.\\d\\d\\.\\d{4} \\d\\d:\\d\\d;-5,2;60,5;50,0;;57,0;45,0;(100)?$/.test(z[1])})()`), await js(`expo[1].slice(0,200)+' '+expo[1].trim().split('\\r\\n').length`));
+  await js(`window.expo=null;document.querySelector('#export').click()`); await bis('Export fragt wieder', `document.querySelector('#dlg').open`); await js(`document.querySelector('#ex-zeit').value='1';document.querySelector('#dlg-ok').click()`); await bis('Export 24 h', `!!window.expo&&Math.abs(expo[1].trim().split('\\r\\n').length-720)<=2`); await js(`datei=window.echt`);
   await mock({ verlauf: false }); await neu('verlauf'); await bis('leerer Verlauf erklärt', `document.querySelector('#verlaufhinweis').textContent.includes('Noch keine')`);
   await neu('buslog'); await bis('Log', fertig('buslog')); await js(`(()=>{const f=document.querySelector('#logfilter');f.value='1f 25';f.dispatchEvent(new Event('input'))})()`);
   pruefe('Logfilter', await js(`document.querySelector('#log').textContent.split('\\n').every(z=>z.includes('1F 25'))`));
+  // Umstellen auf den ESP übernimmt die Knöpfe am Panel, nicht alte Sollwerte
+  await mock({ reset: true, steuerung: 0, modus: 'Bypass (mitlesen)', 'panel.s': [7, 9, 6, 1, 3, 5], 'esp_soll.s': [7, 9, 1, 2, 8, 4] }); await groesse(1100, 800, false); await neu('einstellungen'); await bis('Mitlesen mit alten Sollwerten', `st&&st.steuerung===0&&st.esp_soll.s[2]===1&&!!document.querySelector('#level input')`);
+  await js(`document.querySelector('#level input[value="1"]').click()`); await bis('Übernahme gezeigt', `document.querySelector('#dlg').open&&!!document.querySelector('#ue-liste')`);
+  pruefe('Werte vom Panel genannt', await js(`(()=>{const t=document.querySelector('#dlg-inhalt').textContent;return t.includes('Warmwasser: 42 °C')&&t.includes('Programmwahl: Normal/Abschalt')&&t.includes('Neigung: 0,7')&&t.includes('Niveau: +3')&&t.includes('Heizkreispumpe: Automatik')&&t.includes('von 7 Tagen')&&!document.querySelector('#ue-lernen')})()`), await js(`document.querySelector('#dlg-inhalt').textContent`)); await bild('uebernahme');
+  await mock({ 'panel.s': [7, 9, 7, 1, 3, 5] }); await bis('Knopf gedreht, Liste folgt', `document.querySelector('#ue-liste').textContent.includes('Warmwasser: 44 °C')`);
+  await js(kl('Umstellen')); await bis('ESP steuert mit den Werten vom Panel', `st.steuerung===1&&st.esp_soll.s.join()==='7,9,7,1,3,5'&&!document.querySelector('#dlg').open`);
+  await mock({ steuerung: 0, 'panel.gueltig': false }); await bis('wieder Mitlesen', `st.steuerung===0&&document.querySelector('#level input[value="0"]').checked`); await js(`document.querySelector('#level input[value="3"]').click()`); await bis('Panel nicht lesbar: gesagt', `document.querySelector('#dlg').open&&document.querySelector('#dlg-inhalt').textContent.includes('nicht lesbar')`); await js(kl('Abbrechen')); await bis('abgebrochen', `!document.querySelector('#dlg').open&&st.steuerung===0`);
+  // Firmware-Update und Rückfall-Check
+  await bis('Version im Titel', `document.querySelector('header strong').textContent==='Trimatik v1.0.0'&&document.title==='Trimatik v1.0.0'`);
+  await mock({ reset: true }); await groesse(1100, 800, false); await neu('einstellungen'); await bis('Firmware-Karte', `document.querySelector('#fwtext').textContent.includes('Es läuft Version 1.0.0')`);
+  const datei = (v, sig, magic = 'X4FW') => `(()=>{const n=100000,b=new Uint8Array(256+n),e=new TextEncoder();b.set(e.encode('${magic}'));b[7]=1;new DataView(b.buffer).setUint32(8,n,true);b.set(e.encode('${v}'),12);b[92]=${sig};for(let i=256;i<b.length;i++)b[i]=i*7;uebertrage(new File([b],'t.x4fw'))})()`;
+  const fwText = x => `document.querySelector('#fwtext').textContent.includes('${x}')`;
+  await js(datei('2.0.0', 70, 'ABCD')); await bis('fremde Datei abgelehnt', `document.querySelector('#toast').textContent.includes('keine Update-Datei')`);
+  await js(datei('2.0.0', 0)); await bis('Passwort nötig', `document.querySelector('#dlg').open&&!!document.querySelector('#pw-neu')`);
+  await js(`document.querySelector('#pw-neu').value=document.querySelector('#pw-neu2').value='geheim123';document.querySelector('#dlg-ok').click()`); await bis('Anmeldung', `!!document.querySelector('#pw')&&document.querySelector('#dlg').open`);
+  await js(`document.querySelector('#pw').value='geheim123';document.querySelector('#dlg-ok').click()`); await bis('falsche Signatur abgelehnt', `document.querySelector('#toast').textContent.includes('Signatur')&&!upSendet`);
+  await js(datei('0.9.0', 70)); await bis('Übertragung trotz Abbrüchen', `document.querySelector('#dlg').open&&document.querySelector('#dlg-titel').textContent==='Version 0.9.0 installieren?'`);
+  pruefe('ältere Version genannt', await js(`document.querySelector('#dlg-inhalt').textContent.includes('ÄLTER')`));
+  pruefe('Rückfall-Liste', await js(`(()=>{const t=document.querySelector('#rf-liste').textContent;return t.includes('Warmwasser (S3) am Panel auf 50 °C stellen, steht auf aus')&&t.includes('Programmwahl (S4) am Panel auf Normal/Absenk')&&t.includes('nach der Schaltuhr ein')===(st.cpu_sieht.kanal!=='FF'&&t.includes('nach der Schaltuhr'))})()`), await js(`document.querySelector('#dlg-inhalt').textContent`)); await bild('update_frage');
+  await mock({ 'panel.s': [7, 9, 10, 2, 9, 4], 'uhr.45': 'DD' }); await bis('Liste hakt ab', `!document.querySelector('#rf-liste')&&document.querySelector('#dlg-inhalt').textContent.includes('stimmen sie mit dem ESP überein')`);
+  await js(kl('Abbrechen')); await bis('bereit, noch nicht installiert', `${fwText('übertragen und geprüft')}&&!document.querySelector('#fw-rein').hidden&&!document.querySelector('#dlg').open`); await bild('update_bereit');
+  await js(`document.querySelector('#fw-weg').click()`); await bis('verworfen', `document.querySelector('#fw-rein').hidden&&up.stand==='leer'`);
+  await js(datei('2.0.0', 70)); await bis('neue Version bereit', `document.querySelector('#dlg').open&&document.querySelector('#dlg-titel').textContent==='Version 2.0.0 installieren?'&&!document.querySelector('#dlg-inhalt').textContent.includes('ÄLTER')`);
+  await js(`window.alteSeite=1;document.querySelector('#dlg-ok').click()`); await bis('wird installiert', fwText('wird installiert')); await bis('neue Seite geladen, auf Probe', `!window.alteSeite&&${fwText('Version 2.0.0')}&&${fwText('auf Probe')}&&document.querySelector('#fw-datei').disabled`, 15000); await bild('update_probe');
+  await mock({ steuerung: 1 }); await js(`document.querySelector('#level input[value="0"]').click()`); await bis('Rückfall-Check beim Umstellen', `document.querySelector('#dlg').open&&document.querySelector('#dlg-inhalt').textContent.includes('Dann gelten Panel und Schaltuhr')`); await js(kl('Abbrechen'));
   pruefe('keine JavaScript-Fehler', probleme.length === 0, probleme);
   s.close();
 } catch (e) { console.log('FEHLER ' + e.stack); fehler++; }

@@ -1,8 +1,11 @@
 #include "net.h"
 #include <ArduinoOTA.h>
+#include <ESPmDNS.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include "lwip/sockets.h"
 #include "esp_app_desc.h"
+#include "api.h"
 #include "bus.h"
 #include "config.h"
 #include "codier.h"
@@ -17,25 +20,35 @@
 #include "rtc.h"
 #include "temp.h"
 #include "texts.h"
+#include "freigabe.h"
+#include "update.h"
+#include "wlan.h"
+#include "wlan_liste.h"
+#include "version.h"   // ebenso
 #include "web_ui.h"   // erzeugt von web/build_web.py
-#if __has_include("secrets.h")
+#if defined(RELEASE)
+// ohne Zugangsdaten: kein ArduinoOTA, WLAN nur über die Einrichtung
+#elif __has_include("secrets.h")
 #include "secrets.h"
 #else
-#warning "include/secrets.h fehlt (Vorlage secrets.h.example): ohne WLAN gebaut"
+#warning "include/secrets.h fehlt (Vorlage secrets.h.example): ohne OTA gebaut, WLAN nur ueber die Einrichtung"
 #endif
 
 namespace net {
 static WebServer server(80);
-static volatile bool wifiUp = false;
+static TaskHandle_t hOta = nullptr, hWeb = nullptr;
 
 // Befehle nur per POST und nur von der eigenen Seite: Sonst könnte jede fremde Webseite im Browser eines Bewohners die Heizung verstellen.
 // Host prüfen hält auch fremde Namen ab, die auf die Adresse des Boards zeigen (DNS-Rebinding). curl ohne Origin geht weiter.
-static bool ownSite() {
+static bool eigeneSeite() {
   String host = server.hostHeader(), origin = server.header("Origin");
   String name = host.substring(0, host.indexOf(':') < 0 ? host.length() : host.indexOf(':'));
   name.toLowerCase();
   IPAddress ip;
-  bool ok = (ip.fromString(name) || name == "trimatik-x4" || name.startsWith("trimatik-x4.")) && (!origin.length() || origin == "http://" + host);
+  return (ip.fromString(name) || name == "trimatik-x4" || name.startsWith("trimatik-x4.")) && (!origin.length() || origin == "http://" + host);
+}
+static bool ownSite() {
+  bool ok = eigeneSeite();
   if (!ok) server.send(403, "text/plain; charset=utf-8", "Nur von der Seite des Boards aus moeglich (IP-Adresse oder trimatik-x4)");
   return ok;
 }
@@ -140,11 +153,20 @@ static String statusJson() {
     control::Health h = control::health();
     char sha[12] = "";
     esp_app_get_elf_sha256(sha, 9);
-    j += ",\"system\":{\"build\":\"" + String(sha) + "\",\"reset_grund\":" + String(h.resetReason) + ",\"fehler_resets\":" + String(h.badResets) +
+    j += ",\"system\":{\"version\":\"" FW_VERSION "\",\"build\":\"" + String(sha) + "\",\"reset_grund\":" + String(h.resetReason) + ",\"fehler_resets\":" + String(h.badResets) +
          ",\"haenger\":" + String(h.stalls) + ",\"kick_abstand_max_ms\":" + String(h.kickGapMaxMs) + ",\"heap_frei\":" +
-         String(ESP.getFreeHeap()) + ",\"heap_min\":" + String(ESP.getMinFreeHeap()) + ",\"heap_block\":" + String(ESP.getMaxAllocHeap()) + "}";
+         String(ESP.getFreeHeap()) + ",\"heap_min\":" + String(ESP.getMinFreeHeap()) + ",\"heap_block\":" + String(ESP.getMaxAllocHeap()) +
+         ",\"stapel_frei\":[" + String(hOta ? uxTaskGetStackHighWaterMark(hOta) : 0) + "," + String(hWeb ? uxTaskGetStackHighWaterMark(hWeb) : 0) + "],\"update\":\"" + (freigabe::offen() ? "auf Probe" : "freigegeben") + "\"}";
   }
   j += ",\"rtc\":" + jstr(rtc::state() == rtc::State::Ok ? "ok" : rtc::state() == rtc::State::Invalid ? "ungueltig" : "keine");
+  {
+    rtc::Info r = rtc::info();
+    static const char *B[] = {"ungeprueft", "gehalten", "leer"};
+    char t[200];
+    snprintf(t, sizeof(t), ",\"rtc_info\":{\"zeit\":%lld,\"abweichung_ms\":%ld,\"gemessen\":%lld,\"batterie\":\"%s\",\"batterie_zeit\":%lld}", (long long)r.zeit,
+             (long)r.abweichungMs, (long long)(r.gemessen ? r.gemessenT : 0), B[(int)r.batterie], (long long)r.batterieT);
+    j += t;
+  }
   j += ",\"uptime_s\":" + String(millis() / 1000) + ",\"rssi\":" + String(WiFi.RSSI()) + "}";
   return j;
 }
@@ -163,17 +185,40 @@ static void handleUi() {
 
 static void handleHistory() { sendJson(hist::json(server.arg("bereich") == "7d")); }
 
-// /codierung zeigt, /codierung?sichern=1 sichert den aktuellen Stand im ESP (kein Schreiben zur Regelung)
+// Archiv für den Export: n Sektoren (höchstens 16 = 64 kB) ab dem ab-ten, ältester = 0. Die Seite macht daraus CSV.
+static void handleArchiv() {
+  uint32_t ab = strtoul(server.arg("ab").c_str(), nullptr, 10), n = strtoul(server.arg("n").c_str(), nullptr, 10), alle = hist::sektoren();
+  if (ab >= alle || n < 1 || n > 16) {
+    server.send(404, "text/plain; charset=utf-8", "Diesen Abschnitt gibt es nicht");
+    return;
+  }
+  n = min(n, alle - ab);
+  server.sendHeader("Cache-Control", "no-store");
+  server.setContentLength(n * 4096);
+  server.send(200, "application/octet-stream", "");
+  for (uint32_t i = 0; i < n; i++) {
+    const uint8_t *p = hist::sektor(ab + i);
+    if (!p) break;
+    server.sendContent((const char *)p, 4096);
+  }
+}
+
+// /codierung zeigt, sichern=1 sichert den aktuellen Stand im ESP, loeschen=1 vergisst Stand und Sicherung (beides nur per POST,
+// kein Schreiben zur Regelung)
 static void handleCodier() {
-  if (server.hasArg("sichern") && !postOnly()) return;
+  if ((server.hasArg("sichern") || server.hasArg("loeschen")) && !postOnly()) return;
   String j;
-  bool ok = true;
+  bool ok = true, busy = false;
   {
     control::Guard g;
-    if (server.hasArg("sichern")) ok = codier::backup();
+    if (server.hasArg("loeschen")) {
+      busy = codier::busy();
+      ok = !busy;
+      if (ok) codier::vergessen();
+    } else if (server.hasArg("sichern")) ok = codier::backup();
     j = codier::json();
   }
-  if (!ok) server.send(409, "text/plain; charset=utf-8", "Codierung noch nicht vollständig empfangen");
+  if (!ok) server.send(409, "text/plain; charset=utf-8", busy ? "Es laeuft gerade ein Schreibvorgang" : "Codierung noch nicht vollständig empfangen");
   else sendJson(j);
 }
 
@@ -235,15 +280,34 @@ static void handleCodierWrite() {
 
 static String learnJson() {
   control::Guard g;
-  String j = "{\"progmodus\":" + jstr(prog::mode() == prog::Mode::Original ? "Original" : "Erweitert") + ",\"vollstaendig\":" + String(learn::complete() ? "true" : "false") + ",\"tage\":[";
+  String j = "{\"progmodus\":" + jstr(prog::mode() == prog::Mode::Original ? "Original" : "Erweitert") + ",\"folgt\":" + String(learn::follows() ? "true" : "false") + ",\"vollstaendig\":" + String(learn::complete() ? "true" : "false") + ",\"tage\":[";
   for (int d = 0; d < 7; d++) {
     learn::DayStatus s = learn::day(d);
     j += String(d ? "," : "") + "{\"bekannt\":" + String(s.known ? "true" : "false") + ",\"unklar\":" +
          String(s.unclear ? "true" : "false") + ",\"abweichend\":" + String(s.differs ? "true" : "false") +
-         ",\"bestaetigt\":" + String(s.confirmed) + "}";
+         ",\"bestaetigt\":" + String(s.confirmed) + ",\"gesehen\":" + String(s.percent) + "}";
   }
   j += "],\"gelernt\":[";
   for (int c = 0; c < prog::CHANNELS; c++) j += String(c ? "," : "") + progJson(learn::learned(c));
+  j += "],\"beobachtet\":[";   // auch Unvollständiges, "?" = Schaltpunkt noch nicht gesehen
+  for (int c = 0; c < prog::CHANNELS; c++) {
+    j += c ? ",[" : "[";
+    for (int d = 0; d < 7; d++) {
+      lern::Fenster f[prog::WINDOWS];
+      int n = min(learn::windows(c, d, f, prog::WINDOWS), prog::WINDOWS);
+      j += d ? ",[" : "[";
+      for (int i = 0; i < n; i++) {
+        auto zeit = [](int m) {
+          char b[8] = "?";
+          if (m >= 0) snprintf(b, sizeof(b), "%02d:%02d", m / 60, m % 60);
+          return String(b);
+        };
+        j += String(i ? ",\"" : "\"") + zeit(f[i].an) + "-" + zeit(f[i].ab) + "\"";
+      }
+      j += "]";
+    }
+    j += "]";
+  }
   j += "],\"esp\":[";
   for (int c = 0; c < prog::CHANNELS; c++) j += String(c ? "," : "") + progJson(prog::get(c));
   return j + "]}";
@@ -347,6 +411,7 @@ static String applySet() {
     if (!numArg("prog", 10, 0, prog::CHANNELS - 1, &v)) err = "prog: 0 bis 3";
     else if (!ok) err = "Programm: zeiten=hh:mm-hh:mm[,…] (max. " + String(prog::WINDOWS) + ")";
     else if (!prog::setDays(v, mask, w, n, &why)) err = why;
+    else learn::ownPrograms();
   }
   if (server.hasArg("progmodus")) {
     String why;
@@ -371,78 +436,196 @@ static void handleSet() {
   handleStatus();
 }
 
-#ifdef WIFI_SSID
+// GET zeigt; POST aktion=suchen | verbinden (ssid, passwort) | wechseln (ssid, gespeichert) | loeschen (ssid) | ap (Einrichtungs-WLAN 10 min öffnen)
+static bool heimnetz = false;   // laufende Anfrage, entschieden in nurEinrichtung()
+static bool adresse(int (*f)(int, sockaddr *, socklen_t *), int fd, uint32_t *ip) {
+  sockaddr_storage s;
+  socklen_t n = sizeof(s);
+  if (fd < 0 || f(fd, (sockaddr *)&s, &n) != 0) return false;
+  if (s.ss_family == AF_INET) *ip = ntohl(((sockaddr_in *)&s)->sin_addr.s_addr);
+  else if (s.ss_family == AF_INET6 && IN6_IS_ADDR_V4MAPPED(&((sockaddr_in6 *)&s)->sin6_addr)) {
+    const uint8_t *b = ((sockaddr_in6 *)&s)->sin6_addr.s6_addr + 12;
+    *ip = (uint32_t)b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3];
+  } else return false;
+  return true;
+}
+// Nicht client().remoteIP(): die liefert nach einem Verbindungsabbruch Zufallswerte. Im Zweifel gilt die Anfrage als fremd.
+static bool ausHeimnetz() {
+  int fd = server.client().fd();
+  uint32_t lokal = 0, gegen = 0;
+  IPAddress s = WiFi.isConnected() ? WiFi.localIP() : IPAddress(0, 0, 0, 0);
+  return adresse(lwip_getsockname, fd, &lokal) && adresse(lwip_getpeername, fd, &gegen) &&
+         wlanl::ausHeimnetz(lokal, gegen, (uint32_t)s[0] << 24 | s[1] << 16 | s[2] << 8 | s[3]);
+}
+static void handleWlan() {
+  if (!ownSite()) return;
+  if (server.hasArg("aktion")) {
+    if (!postOnly()) return;
+    String a = server.arg("aktion"), err;
+    if (a == "suchen") wlan::suche();
+    else if (a == "verbinden") err = wlan::verbinde(server.arg("ssid"), server.arg("passwort"), false);
+    else if (a == "wechseln" && heimnetz) err = wlan::verbinde(server.arg("ssid"), "", true);
+    else if (a == "loeschen" && heimnetz) err = wlan::loesche(server.arg("ssid"));
+    else if (a == "ap" && heimnetz) wlan::apOeffnen();
+    else err = "Unbekannter Befehl";
+    if (err.length()) {
+      server.send(409, "text/plain; charset=utf-8", err);
+      return;
+    }
+  }
+  sendJson(wlan::json());
+}
+
+// GET zeigt; POST aktion=installieren | verwerfen (mit token des Expertenmodus)
+static void handleUpdate() {
+  if (server.hasArg("aktion")) {
+    if (!postOnly()) return;
+    bool frei;
+    {
+      control::Guard g;
+      frei = codier::freigabe(server.arg("token"));
+    }
+    String err = !frei ? String("Expertenmodus abgelaufen, bitte neu anmelden") : String();
+    if (frei && server.arg("aktion") == "installieren") err = update::installiere();
+    else if (frei) update::verwerfe();
+    if (err.length()) {
+      server.send(409, "text/plain; charset=utf-8", err);
+      return;
+    }
+  }
+  sendJson(update::json());
+}
+// Stück der Datei (höchstens 64 kB): Rohdaten, X-Offset, X-Token. Der Webserver liest den Inhalt VOR nurEinrichtung(), darum hier selbst prüfen.
+static bool teilOk = false;
+static uint32_t teilAb = 0, teilLen = 0;
+static void empfangeTeil() {
+  HTTPRaw &r = server.raw();
+  if (r.status == RAW_START) {
+    teilOk = false;
+    teilLen = 0;
+    int n = server.clientContentLength();
+    if (!ausHeimnetz() || !eigeneSeite() || n <= 0 || n > 65536) return;
+    teilAb = strtoul(server.header("X-Offset").c_str(), nullptr, 10);
+    control::Guard g;
+    teilOk = codier::freigabe(server.header("X-Token"));
+  } else if (r.status == RAW_WRITE) {
+    if (teilOk) teilOk = update::lege(teilAb, teilLen, r.buf, r.currentSize);
+    teilLen += r.currentSize;
+  } else if (r.status == RAW_ABORTED) teilOk = false;
+}
+static void handleTeil() {
+  bool ok = teilOk;
+  teilOk = false;
+  if (!ownSite()) return;
+  {
+    control::Guard g;
+    if (!codier::freigabe(server.header("X-Token"))) ok = false, teilLen = 0;
+  }
+  String err = ok ? update::uebernimm(teilAb, teilLen) : !teilLen ? String("Expertenmodus abgelaufen, bitte neu anmelden") : String();
+  if (err.length()) server.send(409, "text/plain; charset=utf-8", err);
+  else sendJson(update::json());   // nicht übernommen (Stelle passt nicht): Die Seite sieht es an "empfangen"
+}
+
+// Über das Einrichtungs-WLAN gibt es nur die WLAN-Seite, nie die Bedienung der Heizung
+static bool nurEinrichtung(WebServer &, Middleware::Callback next) {
+  heimnetz = ausHeimnetz();
+  if (heimnetz) {
+    bool r = next();
+    if (!server.uri().startsWith("/api/")) freigabe::anfrage();    // nicht durch selbsttätige Abfragen anderer Programme; über das WLAN erreichbar: neue Firmware und neues Netz sind bewährt
+    wlan::bestaetige();
+    return r;
+  }
+  if (server.method() == HTTP_POST) wlan::apBenutzt();   // nicht bei den selbsttätigen Abfragen des Handys
+  if (server.uri() == "/wlan") return next();
+  if (server.uri() == "/" && server.hostHeader() == "192.168.4.1") {
+    server.sendHeader("Content-Encoding", "gzip");
+    server.sendHeader("Cache-Control", "no-store");
+    server.send_P(200, "text/html; charset=utf-8", (const char *)WEB_SETUP_GZ, WEB_SETUP_GZ_LEN);
+  } else {   // auch die Prüfadressen der Handys: öffnet dort die Anmeldeseite
+    server.sendHeader("Location", "http://192.168.4.1/");
+    server.send(302, "text/plain", "");
+  }
+  return true;
+}
+
 // Eigener Task: Senden an einen langsamen Client blockiert, das darf die Hauptschleife (Watchdog-Kick) nicht aufhalten.
 static void webTask(void *) {
   bool started = false;
   for (;;) {
-    if (wifiUp && !started) server.begin();
-    started = wifiUp;
+    bool up = wlan::verbunden() || wlan::apOffen();
+    if (up && !started) server.begin();
+    started = up;
     if (started) server.handleClient();
     vTaskDelay(pdMS_TO_TICKS(started ? 2 : 100));
   }
 }
-#endif
 
-#ifdef WIFI_SSID
 // Eigener Task: handle() rechnet die Passwortprüfung (10 000 Runden) und blockiert für den ganzen Upload. In der Hauptschleife blieben dabei
-// die Watchdog-Kicks aus, schon vor onStart und auch bei falschem Passwort.
+// die Watchdog-Kicks aus, schon vor onStart und auch bei falschem Passwort. Auch das WLAN läuft hier, seine Aufrufe warten teils sekundenlang.
 static void otaTask(void *) {
+  bool name = false;
+#ifdef OTA_PASSWORD
+  bool bereit = false;
+#endif
   for (;;) {
-    if (WiFi.status() == WL_CONNECTED) {
-      if (!wifiUp) {
-        LOGF("WLAN verbunden %s", WiFi.localIP().toString().c_str());
-        ArduinoOTA.begin();
-        wifiUp = true;
-      }
+    wlan::tick();
+    update::tick();
+    if (!name && wlan::verbunden()) name = MDNS.begin("trimatik-x4");   // unabhängig von ArduinoOTA: auch in der Probezeit erreichbar
+#ifdef OTA_PASSWORD
+    if (update::laeuft()) bereit = false;   // schreibt selbst und hält den Bypass
+    else if ((wlan::verbunden() || wlan::apOffen()) && !freigabe::offen()) {   // auch über das Einrichtungs-WLAN (Passwort)
+      if (!bereit) ArduinoOTA.begin();
+      bereit = true;
       ArduinoOTA.handle();   // kehrt nach einem erfolgreichen Update nicht zurück (Neustart)
-      control::holdBypass(false);
-    } else if (wifiUp) {
-      wifiUp = false;
-      LOGF("WLAN getrennt");
-    }
+      control::holdBypass(control::OTA, false);
+    } else bereit = false;
+#endif
     vTaskDelay(pdMS_TO_TICKS(20));
   }
 }
-#endif
 
 void init() {
-#ifdef WIFI_SSID
-  WiFi.mode(WIFI_STA);
-  WiFi.setHostname("trimatik-x4");
-  WiFi.setSleep(true);   // Modem-Sleep (stromsparend); kein automatischer Light-Sleep
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  update::init();
+  wlan::init();
+#ifdef OTA_PASSWORD
   ArduinoOTA.setHostname("trimatik-x4");
   ArduinoOTA.setPassword(OTA_PASSWORD);
   ArduinoOTA.onStart([]() {   // OTA nur im Bypass, bis zum Neustart bzw. Abbruch
-    control::holdBypass(true);
+    control::holdBypass(control::OTA, true);
     control::forceBypass("OTA-Update");
   });
   ArduinoOTA.onEnd([]() { LOGF("OTA fertig"); });
   ArduinoOTA.onError([](ota_error_t e) {
     LOGF("OTA-Fehler %d", (int)e);
   });
-  static const char *hdr[] = {"Origin"};
-  server.collectHeaders(hdr, 1);
+#endif
+  server.addMiddleware(nurEinrichtung);
+  static const char *hdr[] = {"Origin", "X-Token", "X-Offset"};
+  server.collectHeaders(hdr, 3);
   server.on("/", handleUi);
   server.on("/verlauf", handleHistory);
+  server.on("/verlauf_roh", handleArchiv);
   server.on("/codierung", handleCodier);
   server.on("/experte", HTTP_POST, handleExpert);
   server.on("/codieren", HTTP_POST, handleCodierWrite);
   server.on("/status.json", handleStatus);
   server.on("/log", handleLog);
+  server.on("/api/v1/status", HTTP_GET, []() { sendJson(api::status()); });   // Lese-API, siehe api.h
+  server.on("/api/v1/verlauf", HTTP_GET, handleHistory);
   server.on("/panel_trace", handlePanelTrace);
   server.on("/set", handleSet);
   server.on("/meldungen", handleNotices);
   server.on("/lernen", handleLearn);
+  server.on("/wlan", handleWlan);
+  server.on("/update", handleUpdate);
+  server.on("/update_teil", HTTP_POST, handleTeil, empfangeTeil);
 #ifdef TEST_HAENGER
   server.on("/test_haenger", []() {
     control::testBlock(constrain(server.arg("ms").toInt(), 0, 3000));
     server.send(200, "text/plain", "ok");
   });
 #endif
-  xTaskCreatePinnedToCore(otaTask, "ota", 8192, nullptr, 1, nullptr, 0);
-  xTaskCreatePinnedToCore(webTask, "web", 8192, nullptr, 1, nullptr, 0);   // Kern 0 wie WLAN, Bus auf Kern 1
-#endif
+  xTaskCreatePinnedToCore(otaTask, "ota", 8192, nullptr, 1, &hOta, 0);
+  xTaskCreatePinnedToCore(webTask, "web", 12288, nullptr, 1, &hWeb, 0);   // Kern 0 wie WLAN, Bus auf Kern 1
 }
 }  // namespace net

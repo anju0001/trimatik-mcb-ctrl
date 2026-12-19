@@ -18,6 +18,7 @@ h2{font-size:17px;margin:0 0 8px}p{margin:0 0 10px}.leise{color:var(--leise);fon
 .lage{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.lage strong{font-size:18px}.lage button{margin-left:auto}
 .lage.warn,.hinweis{background:var(--warn-bg)}.lage.schlecht,.hinweis.schlecht{background:var(--schlecht-bg)}
 .hinweis{max-width:968px;margin:12px auto 0;padding:10px 16px;border-radius:10px}
+.extern{font-size:11px;color:var(--leise);font-weight:400}
 .kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .kachel{background:var(--flaeche);border:1px solid var(--linie);border-radius:10px;padding:10px 14px}.kachel b{display:block;font-size:26px;font-weight:600}
 .spalten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px}
@@ -56,7 +57,7 @@ dialog{border:1px solid var(--linie);border-radius:12px;background:var(--flaeche
 .zeitraum{display:flex;gap:8px;align-items:center;margin-top:8px}.zeitraum input{width:84px}.ed-tage{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ed-tage button{padding:8px 10px;min-width:44px}
 .fehlertext{color:var(--schlecht);margin:10px 0 0}.fehlertext:empty{display:none}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--flaeche);padding:10px 18px;border-radius:8px;max-width:calc(100vw - 32px);z-index:20}#toast:empty{display:none}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--linie);vertical-align:top}th{color:var(--leise);font-weight:500}.rollen{overflow-x:auto}tr.anders td{background:var(--warn-bg)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--linie);vertical-align:top}th{color:var(--leise);font-weight:500}.rollen{overflow-x:auto}tr.anders td{background:var(--warn-bg)}td.abw{font-weight:600;box-shadow:inset 3px 0 var(--akzent)}#codwerk{margin:14px 0}#codwerk ul{margin:6px 0 0;padding-left:20px}#codroh{margin-top:14px}#codroh h3{font-size:15px;margin:16px 0 4px}#codroh p,#codroh ul{margin:4px 0}#codroh summary{cursor:pointer;padding:8px 0;font-weight:600}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}dt{color:var(--leise)}dd{margin:0}
 #log{height:60vh;overflow:auto;background:var(--spur);border-radius:8px;padding:10px;margin:10px 0 0;font:13px/1.5 ui-monospace,monospace}
 .meldung{padding:10px 0;border-top:1px solid var(--linie);display:flex;gap:12px;align-items:center}.meldung:first-child{border:0}.meldung div{flex:1}.meldung.alt{color:var(--leise)}.art-f{color:var(--schlecht);font-weight:600}
@@ -65,3 +66,4 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}dt{color:va
 .chart{position:relative;margin-top:8px}.chart svg{display:block;width:100%;touch-action:pan-y}.chart text{fill:var(--leise);font-size:12px;font-variant-numeric:tabular-nums}
 .tip{position:absolute;top:4px;background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;padding:7px 10px;font-size:13px;pointer-events:none;white-space:nowrap;z-index:2}.tip b{font-size:14px}
 @media(max-width:480px){.feld .leise{min-height:0}.wahl button{padding:8px 9px}.karte{padding:12px 12px}dl{gap:6px 12px}}
+progress{width:100%;height:14px;accent-color:var(--akzent)}

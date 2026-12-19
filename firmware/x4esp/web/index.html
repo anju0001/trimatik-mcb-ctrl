@@ -6,7 +6,7 @@
 <style>
 /*CSS*/
 </style></head><body>
-<header><div class="kopf"><strong>Trimatik</strong><span id="uhrzeit"></span></div>
+<header><div class="kopf"><strong>Trimatik <span id="fwver"></span></strong><span id="uhrzeit"></span></div>
 <nav id="nav" aria-label="Seiten"></nav></header>
 <div id="offline" class="hinweis schlecht" role="alert" hidden></div>
 <main>
@@ -31,10 +31,10 @@
   <div class="karte"><h2>Zeitprogramme</h2><p id="proghinweis" class="leise"></p><div class="hinweis uhrgrenze" hidden></div>
     <div id="progkanal" class="wahl" role="group" aria-label="Kanal"></div><div id="woche"></div></div>
   <div class="karte"><h2>Programme der Schaltuhr lernen</h2><p id="lerntext"></p><div id="lerntage" class="tagreihe"></div>
-    <div class="knoepfe"><button id="lernen-ok">Gelernte Programme übernehmen</button><button id="lernen-neu" class="zweit">Von vorn lernen</button></div></div>
+    <div class="knoepfe"><button id="lernen-ok">Wieder von der Schaltuhr übernehmen</button><button id="lernen-neu" class="zweit">Von vorn lernen</button></div></div>
 </section>
 <section id="p-verlauf" hidden>
-  <div class="knoepfe"><div id="bereich" class="wahl" role="group" aria-label="Zeitraum"></div><button id="tabelle-an" class="zweit" aria-pressed="false">Als Tabelle</button></div>
+  <div class="knoepfe"><div id="bereich" class="wahl" role="group" aria-label="Zeitraum"></div><button id="tabelle-an" class="zweit" aria-pressed="false">Als Tabelle</button><button id="export" class="zweit">Exportieren …</button></div>
   <p id="verlaufhinweis" class="leise"></p><div id="charts"></div><div id="vtabelle" class="karte rollen" hidden></div>
 </section>
 <section id="p-meldungen" hidden><div class="karte"><h2>Meldungen</h2><div id="meldungen"></div>
@@ -46,12 +46,17 @@
   <div class="karte"><h2>Temperaturfühler</h2><p class="leise">Zum Unterscheiden einen Fühler in die Hand nehmen: Sein Wert steigt. Neu angesteckte Fühler erscheinen nach spätestens einer Minute.</p><div id="fuehler"></div></div>
   <div class="karte"><h2>Einstellungen sichern</h2><p class="leise">Die Datei enthält Zeitprogramme, Programmmodus, Schalter und Codierung. Eingespielt werden nur Zeitprogramme, Programmmodus und Schalter, die Codierung steht zum Nachlesen dabei.</p>
   <div class="knoepfe"><button id="sich-datei">Als Datei speichern</button><button id="sich-laden" class="zweit">Aus Datei einspielen</button><input id="sich-wahl" type="file" accept=".json,application/json" aria-label="Sicherungsdatei" hidden></div></div>
+  <div class="karte"><h2>WLAN</h2><p id="wlantext" role="status"></p><div id="wlannetze"></div><div class="knoepfe"><button id="wlan-neu">Netz hinzufügen …</button></div>
+  <h2 style="margin-top:18px">Einrichtungs-WLAN</h2><p id="aptext" class="leise"></p><div class="knoepfe"><button id="ap-auf" class="zweit">10 Minuten öffnen</button></div></div>
+  <div class="karte"><h2>Firmware</h2><p id="fwtext" role="status"></p><progress id="fwbalken" max="100" hidden></progress><div class="knoepfe"><button id="fw-datei">Update aus Datei …</button><button id="fw-rein" hidden>Installieren …</button><button id="fw-weg" class="zweit" hidden>Verwerfen</button><input id="fw-wahl" type="file" accept=".x4fw" aria-label="Update-Datei" hidden></div></div>
   <div class="karte"><h2>Technik</h2><dl id="technik"></dl></div>
 </section>
 <section id="p-codierung" hidden><div class="karte"><h2>Codierung der Regelung</h2><p id="codtext"></p><div class="knoepfe">
   <button id="cod-sichern">Im ESP sichern</button><button id="cod-datei" class="zweit">Als Datei speichern</button></div>
   <div id="experte" style="margin-top:14px"></div>
-  <div class="rollen"><table id="codtab"></table></div></div></section>
+  <div id="codwerk" class="hinweis" hidden></div>
+  <div class="rollen"><table id="codtab"></table></div>
+  <details id="codroh" hidden><summary>Was steckt in den Rohwerten 64 bis 67?</summary><div id="codrohtext"></div></details></div></section>
 <section id="p-buslog" hidden><div class="karte"><h2>Buslog</h2><p class="leise">B = von der Regelung, UHR = Antwort der Schaltuhr. Wiederholte Werte erscheinen nur bei Änderung.</p>
   <div class="knoepfe"><input id="logfilter" type="search" placeholder="Filter, z. B. 1F 25" aria-label="Filter"><button id="logpause" class="zweit" aria-pressed="false">Anhalten</button>
   <button id="logdatei" class="zweit">Als Datei speichern</button></div><pre id="log" tabindex="0"></pre></div></section>

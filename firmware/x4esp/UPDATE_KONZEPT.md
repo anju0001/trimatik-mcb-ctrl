@@ -1,4 +1,7 @@
-# Konzept: Updates, Internet-Schalter, Uhrzeit, WLAN-Einrichtung (Stand 18.12.2026, noch nicht umgesetzt)
+# Konzept: Updates, Internet-Schalter, Uhrzeit, WLAN-Einrichtung (Stand 19.12.2026)
+
+**Umgesetzt** (seit 1.1.0): WLAN-Einrichtung, Update mit signierter Datei über die Webseite, Rückfall-Check, Probezeit mit Rückfall.
+**Offen:** Internet-Schalter, Uhrzeit von Hand, Update-Hinweis über GitHub.
 
 ## Einstellung „Internet“ (ab Werk aus)
 - **Aus ist aus:** keine Verbindung ins Internet, auch kein NTP und keine Namensauflösung. Kein lokaler Zeitserver als Ersatz.
@@ -64,7 +67,7 @@ auch bei ESP-Ausfall oder gezogener JP1 gelten sofort Panel und Schaltuhr.
 - Stromausfall im Prüffenster führt zum Rollback: als Meldung anzeigen. Gespeicherte Daten erst nach der Freigabe endgültig umstellen, die
   alte Version muss sie nach einem Rollback lesen können.
 - **Datei-Upload an das Expertenpasswort binden**, ältere Version nur mit Bestätigung. Geschriebenes vor dem Umschalten zurücklesen (Hash).
-- Einrichtungs-WLAN mit Passwort am Gerät oder nur nach Auslösung vor Ort, nie offen.
+- Einrichtungs-WLAN ist offen (Entscheidung 19.12.2026): Mit Passwort käme im Notfall niemand hinein. Dafür geht dort nur das WLAN.
 - Zweiten öffentlichen Schlüssel vorsehen (Verlust des privaten Schlüssels).
 - Zuerst umbauen: Ohne `secrets.h` fehlt heute der ganze Webserver.
 - Reihenfolge: Rückfall-Check vor dem Internet-Schalter. Export der Einstellungen als Datei vorsehen.

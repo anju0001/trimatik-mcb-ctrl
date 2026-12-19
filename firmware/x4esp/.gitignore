@@ -1,3 +1,4 @@
 include/secrets.h
 .pio/
 include/web_ui.h
+include/version.h

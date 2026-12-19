@@ -43,17 +43,20 @@ async function schaltePumpe(p) {
 
 // ---------- Schaltuhr ----------
 const tagesListe = t => t === 0 ? [0, 1, 2, 3, 4, 5, 6] : [t - 1];
-const gleicheTage = k => lern.esp[k].every(d => d.join() === lern.esp[k][0].join());
+// Gilt die echte Schaltuhr, zeigt das Bedienfeld nur, was der ESP an ihr gesehen hat, nie die (dann unwirksamen) ESP-Programme
+const uhrProg = k => espKanaele() ? lern.esp[k] : lern.beobachtet[k];
+const tagIndex = t => { const j = jetztMin(); return t ? t - 1 : j ? j.tag : 0; };
+const gleicheTage = k => uhrProg(k).every((d, i) => (espKanaele() || lern.tage[i].bekannt) && d.join() === uhrProg(k)[0].join());
 function uhrTag(k) {   // ohne Auswahl: alle Tage, wenn sie gleich sind, sonst heute
   if (U.tag !== null) return U.tag;
   const j = jetztMin();
   return gleicheTage(k) ? 0 : (j ? j.tag + 1 : 1);
 }
-const quelle = (k, t) => { const j = jetztMin(); return lern.esp[k][t ? t - 1 : j ? j.tag : 0]; };
+const quelle = (k, t) => uhrProg(k)[tagIndex(t)];
 const passt = (k, t) => !uhrGrenze(quelle(k, t).map(lies));
 function zeitraeume(k, t) {               // 4 Plätze [ein, aus], null = --:--
   if (U.entwurf && U.entwurf.k === k && U.entwurf.t === t) return U.entwurf.z;
-  const z = quelle(k, t).map(lies).slice(0, 4);
+  const z = quelle(k, t).map(x => lies(x).map(v => isNaN(v) ? null : v)).slice(0, 4);   // "?" = noch nicht gesehen
   while (z.length < 4) z.push([null, null]);
   return z;
 }
@@ -62,7 +65,12 @@ const zeitText = v => v === null ? '--:--' : uhr(v);
 const uhrKopf = () => `${KANAELE[U.k][0]}, ${tagText(uhrTag(U.k))}, Zeitraum ${U.slot[U.k]}`;
 function uhrText() {
   const k = U.k, t = uhrTag(k);
-  if (U.modus === 'rot' || U.modus === 'blau') {
+  if ((U.modus === 'rot' || U.modus === 'blau') && !espKanaele()) {
+    const d = tagIndex(t), g = lern.tage[d], f = quelle(k, t)[U.slot[k] - 1], v = zeitraeume(k, t)[U.slot[k] - 1][U.modus === 'rot' ? 0 : 1], u = st.uhr['45'];
+    const was = U.modus === 'rot' ? 'ein' : 'aus';
+    sag(`${KANAELE[k][0]}, ${tagText(t)}, Zeitraum ${U.slot[k]}: ` + (v !== null ? `${was} um ${zeitText(v)}.` : f ? `Wann die Schaltuhr ${was}schaltet, hat der ESP noch nicht gesehen.` : g.bekannt ? 'kein Programm an der Schaltuhr.' : 'bisher nichts gesehen.')
+      + (g.bekannt ? '' : ` Vom ${TAGE[d]} sind ${g.gesehen} % beobachtet.`) + (u === undefined ? '' : ` Jetzt ist der Kanal ${hex(u) & KANAELE[k][1] ? 'ein' : 'aus'}.`));
+  } else if (U.modus === 'rot' || U.modus === 'blau') {
     const v = zeitraeume(k, t)[U.slot[k] - 1][U.modus === 'rot' ? 0 : 1];
     sag(`${uhrKopf()}: ${U.modus === 'rot' ? 'ein' : 'aus'} um ${zeitText(v)}. ` + (!passt(k, t) ? `Das Programm kann die Schaltuhr nicht (${uhrGrenze(quelle(k, t).map(lies))}). Alle Zeiten: ${quelle(k, t).map(x => x.replace('-', '–')).join(', ')}. Ändern unter „Programme“.`
       : !espKanaele() ? 'Nur Anzeige: Zurzeit gilt die Schaltuhr an der Anlage.' : tippen ? 'Mit − und + ändern, „Fertig“ speichert.' : 'Am Drehknopf ändern, Taste noch einmal drücken zum Speichern.' + (t === 0 && !gleicheTage(k) ? ' Achtung: Die Tage sind verschieden, gespeichert wird für alle.' : '')));
@@ -191,8 +199,9 @@ function zeichnePanel() {
   if (lern) {
     z.kanaele = KANAELE.map((_, k) => {
       if (k === 1 && !mischer()) return { n: 0, auf: false, ab: false };
+      if (!espKanaele() && !quelle(k, uhrTag(k))[U.slot[k] - 1]) return { n: 0, auf: false, ab: false };   // nichts gesehen
       const [an, ab] = zeitraeume(k, uhrTag(k))[U.slot[k] - 1];
-      return { n: U.slot[k], auf: an !== null, ab: ab !== null };
+      return { n: U.slot[k], auf: an !== null || !espKanaele(), ab: ab !== null };   // ein gesehen: Pfeil auch ohne bekannte Uhrzeit
     });
     const t = uhrTag(U.k);
     if (U.modus === 'rot' || U.modus === 'blau') {

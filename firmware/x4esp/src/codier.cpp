@@ -27,6 +27,7 @@ static void verifyTick();
 static bool tokenValid();
 static uint8_t old[4];
 static bool oldFull = false;
+static bool pause = false;   // nach vergessen(): die alten Werte stehen noch im RAM des Bus-Teils
 
 // ---------- Schreibvorgang (vom Bus-Task mitgelesen) ----------
 enum class W : uint8_t { Ruhe, Oeffnen, Lesen, Uhr, Fertig, Fehler };
@@ -94,6 +95,14 @@ bool backup() {
   return true;
 }
 
+void vergessen() {
+  memset(&s, 0, sizeof(s));
+  dirty = false;
+  pause = true;
+  prefs.remove("s");
+  LOGF("CODIERUNG und Sicherung geloescht, neu nach dem naechsten Einschalten");
+}
+
 void tick() {
   static uint32_t tLast = 0;
   uint32_t now = millis();
@@ -102,7 +111,7 @@ void tick() {
   tLast = now;
   verifyTick();
   if (control::diagnoseAktiv() && !tokenValid()) control::endDiagnose();
-  if (busy()) return;
+  if (busy() || pause) return;
   for (int i = 0; i < 4; i++) {
     uint8_t a = 0x64 + i, c = 0, u = 0;
     bool hc = bus::cpuValue(a, &c), hu = bus::uhrValue(a, &u);
@@ -301,6 +310,10 @@ static String hexJson(const uint8_t b[4]) {
   return t;
 }
 
+bool aktuell(uint8_t out[4]) {
+  memcpy(out, s.cur, 4);
+  return s.have == 0x0F;
+}
 String json() {
   String j = "{\"aktuell\":" + (s.have == 0x0F ? hexJson(s.cur) : String("null")) + ",\"stand\":" + String(s.curT);
   j += ",\"sicherung\":" + (s.hasBak ? hexJson(s.bak) : String("null")) + ",\"gesichert\":" + String(s.bakT);
