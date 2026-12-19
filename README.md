@@ -62,7 +62,7 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
 - **Bedienung:** Web-UI im Heimnetz (Status als gezeichnetes Bedienfeld, Wochenplan-Editor, Meldungen, Einstellungen)
   und optional das Touch-Display direkt an der Regelung (Firmware folgt).
 - **WLAN einrichten ohne Neubau der Firmware:** Findet das Board kein bekanntes Netz, öffnet es das WLAN „Trimatik-Einrichtung“.
-- **Updates über die Webseite** mit signierter Datei. Startet die neue Version nicht richtig oder ist sie nicht erreichbar, kehrt das Board von
+- **Updates über die Webseite** mit signierter Datei aus den [Releases](https://github.com/anju0001/trimatik-mcb-ctrl/releases). Startet die neue Version nicht richtig oder ist sie nicht erreichbar, kehrt das Board von
   selbst zur vorigen zurück.
 - **Verlauf:** Diagramme über 24 Stunden und 7 Tage, Archiv über mehrere Monate im Flash, Export als CSV.
 - **Erweiterbar:** An J3 hängen Display und weitere I2C-Teile, siehe [Erweiterungsanschluss J3](#erweiterungsanschluss-j3).
@@ -88,7 +88,7 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
   - Codierung anzeigen, sichern und im Expertenmodus ändern: geschrieben, nach Aus/Ein bestätigt und zurückgestellt
   - DS18B20 für Vor- und Rücklauf, batteriegepufferte Uhr DS3231 an J3
   - WLAN-Einrichtung, signierte Updates mit Rückfall, Verlauf-Archiv mit CSV-Export, Lese-API
-  - Offen: Display, Update-Hinweis und Uhrzeit von Hand ([Konzept](firmware/x4esp/UPDATE_KONZEPT.md))
+  - Offen: Display, Uhrzeit von Hand ([Konzept](firmware/x4esp/UPDATE_KONZEPT.md))
 - **In einer echten Heizung eingebaut** (seit 19.12.2026), dort bisher nur mitlesend. Steuern ist an der Test-Trimatik erprobt.
   Der Nachbau setzt Erfahrung mit Löten, Messen und Arbeiten an 230 V voraus.
 

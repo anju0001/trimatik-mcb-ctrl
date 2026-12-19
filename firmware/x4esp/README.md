@@ -1,4 +1,4 @@
-# X4-Board-Firmware (Version 1.2.1, Stand 19.12.2026)
+# X4-Board-Firmware (Version 1.2.2, Stand 19.12.2026)
 
 ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`). Grundlagen:
 `../../hardware/schaltplan/esp32_x3_schaltplan.md` (Pflichtregeln aus der Hardware) und `../../BUSPROTOKOLL.md`.
@@ -113,6 +113,8 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
   2 min, 5 bis 10 Monate). Nach Neustart oder Update füllt der ESP die Diagramme daraus, sobald die Uhrzeit bekannt ist (RTC oder NTP).
   Flash-Schreiben hält beide Kerne an (Antwortfenster ≈ 1 ms): darum nur 16 Byte in einer Buspause, gelöscht wird nur auf Vorrat, solange der ESP
   nicht steuert. Export als CSV auf der Seite; Rohdaten: `/verlauf_roh?ab=0&n=16` (Sektoren zu 4 kB). Test: `test_host/run_hist.sh`.
+- **Neue Versionen** stehen unter [Releases](https://github.com/anju0001/trimatik-mcb-ctrl/releases): die `.x4fw` für den Upload über die Webseite, das
+  `-usb.bin` für das erste Flashen per USB (Adresse 0x0, löscht gespeicherte Einstellungen). Das Board sucht nicht selbst nach Updates.
 - **Update über die Webseite** (`update.*`): Einstellungen → Firmware, Expertenpasswort, signierte Datei `.x4fw` (ECDSA P-256). Erstellen:
   `pio run -e release`, dann `tools/signiere.py datei .pio/build/release/firmware.bin trimatik.x4fw --schluessel <privater Schlüssel>`. Das
   Programm lehnt Dateien mit Zugangsdaten ab. Vor dem Installieren zeigt die Seite, was sich mit der Original-Regelung ändert; danach gilt die
@@ -188,7 +190,7 @@ Test: `test_host/run_api.sh`.
 - `/lernen`: Programmmodus, Lernstand je Tag, gelernte und aktuelle ESP-Programme; `/set?lernen=uebernehmen|zuruecksetzen`
 
 ## Offen
-- **Update-Hinweis, Internet-Schalter, Uhrzeit von Hand:** siehe `UPDATE_KONZEPT.md`.
+- **Internet-Schalter, Uhrzeit von Hand:** siehe `UPDATE_KONZEPT.md`.
 - **Web-UI auf dem Board** (geflasht 18.12.2026, Lasttest ohne Busfehler, NOTES.md). Noch prüfen: Codierung nach Aus/Ein der Regelung,
   Verlauf, Bedienung am echten Handy. Ein langsamer Client blockiert andere Abrufe der Seite (nicht den Bus).
 - Codierebene an der Uhr im ESP-Betrieb: geht jetzt in den Bypass, solange sie offen ist und 30 s danach. Am Board prüfen.

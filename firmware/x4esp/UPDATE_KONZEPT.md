@@ -1,12 +1,14 @@
 # Konzept: Updates, Internet-Schalter, Uhrzeit, WLAN-Einrichtung (Stand 19.12.2026)
 
 **Umgesetzt** (seit 1.1.0): WLAN-Einrichtung, Update mit signierter Datei über die Webseite, Rückfall-Check, Probezeit mit Rückfall.
-**Offen:** Internet-Schalter, Uhrzeit von Hand, Update-Hinweis über GitHub.
+**Offen:** Internet-Schalter, Uhrzeit von Hand.
+**Verworfen** (19.12.2026): Update-Suche und Download durch das Board. Eine TLS-Verbindung braucht grob 40 bis 50 kB, am Stück frei sind ≈ 53 kB;
+das ist neben dem Bus (Antwortfenster ≈ 1 ms) zu knapp. Stattdessen von Hand: Datei aus den GitHub-Releases laden, über die Webseite einspielen.
 
 ## Einstellung „Internet“ (ab Werk aus)
 - **Aus ist aus:** keine Verbindung ins Internet, auch kein NTP und keine Namensauflösung. Kein lokaler Zeitserver als Ersatz.
-- **An:** Uhrzeit per NTP, einmal täglich Abfrage des neuesten GitHub-Release.
-- Text an der Einstellung: „Ohne Internet gibt es keine Update-Hinweise und keine automatische Uhrzeit. Die Uhrzeit dann
+- **An:** Uhrzeit per NTP.
+- Text an der Einstellung: „Ohne Internet gibt es keine automatische Uhrzeit. Die Uhrzeit dann
   von Hand stellen, auch nach jedem Stromausfall.“
 - Die Web-UI selbst lädt nie etwas aus fremden Quellen.
 
@@ -22,20 +24,19 @@
   der Abweichung. Nur so genau wie die Schaltuhr, liefert keinen Wochentag -> höchstens Hinweis, nicht automatisch stellen.
 
 ## Offizieller Weg und eigene Firmware (Entscheidung 19.12.2026)
-- **Offizieller Weg** (Release-Firmware, Upload über die Webseite, später der Update-Hinweis): nur signierte Dateien, ohne Ausnahme und ohne Schalter.
+- **Offizieller Weg** (Release-Firmware, Upload über die Webseite): nur signierte Dateien, ohne Ausnahme und ohne Schalter.
 - **Selbst gebaut:** per USB oder mit eigenem OTA-Passwort flashen, ohne Signatur und auf eigene Verantwortung. Von der Release-Firmware aus geht
   das beim ersten Mal nur per USB, sie enthält kein OTA. Wer den Upload über die Webseite nutzen will, trägt eigene Schlüssel ein (README).
 
 ## Update: nur auf Knopfdruck, nie automatisch
-1. Hinweis „Version x.y verfügbar“ mit Änderungen in der Web-UI, später am Display. Ausblendbar bis zur nächsten Version.
-2. Nach dem Knopf: Laden in den PSRAM, Größe und **Signatur** prüfen (ECDSA P-256, öffentlicher Schlüssel in der Firmware,
+1. Datei von Hand aus den GitHub-Releases laden; die Firmware-Seite verlinkt dorthin.
+2. Über die Web-UI hochladen: in den PSRAM, Größe und **Signatur** prüfen (ECDSA P-256, öffentlicher Schlüssel in der Firmware,
    privater Schlüssel nie im Repo). Die Steuerung läuft weiter.
 3. **Rückfall-Check** (unten), dann ausdrückliche Bestätigung.
 4. Bypass, Schreiben in die andere OTA-Partition, Neustart.
 5. Selbsttest vor der Freigabe: Bus ohne Fehler, Panel gelesen, WLAN und Web-UI da. Sonst zurück zur alten Version
    (Rollback ist im Bootloader aktiv; `verifyRollbackLater()` überschreiben, sonst gibt der Arduino-Core sofort frei).
    Kein WLAN allein darf kein Rollback auslösen, wenn der Router gerade aus ist.
-- Ohne Internet: dieselbe signierte Datei über die Web-UI hochladen, gleicher Ablauf.
 
 ## Rückfall-Check: Was ändert sich, wenn die Original-Regelung übernimmt?
 Gebraucht vor einem Update, vor dem Umschalten auf ein Level mit weniger ESP-Steuerung und jederzeit in der Übersicht, denn
@@ -64,7 +65,7 @@ auch bei ESP-Ausfall oder gezogener JP1 gelten sofort Panel und Schaltuhr.
 
 ## Reihenfolge
 1. Versionsnummer, WLAN-Daten im NVS, Einrichtungs-WLAN. 2. Internet-Schalter, Uhrzeit von Hand. 3. Rückfall-Check.
-4. Datei-Upload mit Signatur und Rollback. 5. GitHub-Abfrage und Hinweis. Jeder Schritt einzeln am Dummy geprüft.
+4. Datei-Upload mit Signatur und Rollback. Jeder Schritt einzeln am Dummy geprüft.
 
 ## Ergänzungen aus der Durchsicht (18.12.2026)
 - **Selbsttest nach dem Update:** Nur Mitlesen genügt nicht. Freigabe erst nach einer echten Übernahme: Relais an, Prüfimpuls ok, mindestens 90 s
