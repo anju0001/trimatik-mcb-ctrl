@@ -36,7 +36,7 @@ CPU, Schaltuhr und Bedienfeld läuft:
 - Störmeldungen und die Codierung der Regelung (nur lesen)
 
 Anzeige über die Web-UI, später auch über ein optionales Display. Andere Systeme (z. B. Home Assistant) lesen die Werte über eine
-[JSON-API](firmware/x4esp/README.md#lese-api); MQTT ist vorgemerkt. Wer nur Daten will, kommt auch ohne Platine aus: das Protokoll steht in [BUSPROTOKOLL.md](BUSPROTOKOLL.md),
+[JSON-API](firmware/x4esp/README.md#lese-api) oder bekommen sie ab 1.3.0 [per MQTT](firmware/x4esp/README.md#mqtt-und-home-assistant) (beim Mitlesen erprobt). Wer nur Daten will, kommt auch ohne Platine aus: das Protokoll steht in [BUSPROTOKOLL.md](BUSPROTOKOLL.md),
 ein einfacher Mitleser mit Arduino Uno liegt in `uno/bus_sniff/`.
 
 **2. Steuerung (auf Wunsch)**

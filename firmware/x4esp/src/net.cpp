@@ -13,7 +13,9 @@
 #include "hist.h"
 #include "hw.h"
 #include "log.h"
+#include "speicher.h"
 #include "matrix.h"
+#include "mqtt.h"
 #include "learn.h"
 #include "notice.h"
 #include "prog.h"
@@ -74,6 +76,7 @@ static String jstr(const String &v) {
 }
 
 static String statusJson() {
+  uint32_t hFrei = ESP.getFreeHeap(), hMin = ESP.getMinFreeHeap(), hBlock = ESP.getMaxAllocHeap();   // läuft den ganzen Speicher ab: vor der Sperre
   control::Guard g;
   matrix::Panel p = matrix::get();
   control::Effective e = control::effective();
@@ -154,8 +157,8 @@ static String statusJson() {
     char sha[12] = "";
     esp_app_get_elf_sha256(sha, 9);
     j += ",\"system\":{\"version\":\"" FW_VERSION "\",\"build\":\"" + String(sha) + "\",\"reset_grund\":" + String(h.resetReason) + ",\"fehler_resets\":" + String(h.badResets) +
-         ",\"haenger\":" + String(h.stalls) + ",\"kick_abstand_max_ms\":" + String(h.kickGapMaxMs) + ",\"heap_frei\":" +
-         String(ESP.getFreeHeap()) + ",\"heap_min\":" + String(ESP.getMinFreeHeap()) + ",\"heap_block\":" + String(ESP.getMaxAllocHeap()) +
+         ",\"haenger\":" + String(h.stalls) + ",\"kick_abstand_max_ms\":" + String(h.kickGapMaxMs) + ",\"sperre_max_us\":" + String(h.guardMaxUs) + ",\"heap_frei\":" +
+         String(hFrei) + ",\"heap_min\":" + String(hMin) + ",\"heap_block\":" + String(hBlock) +
          ",\"stapel_frei\":[" + String(hOta ? uxTaskGetStackHighWaterMark(hOta) : 0) + "," + String(hWeb ? uxTaskGetStackHighWaterMark(hWeb) : 0) + "],\"update\":\"" + (freigabe::offen() ? "auf Probe" : "freigegeben") + "\"}";
   }
   j += ",\"rtc\":" + jstr(rtc::state() == rtc::State::Ok ? "ok" : rtc::state() == rtc::State::Invalid ? "ungueltig" : "keine");
@@ -476,6 +479,21 @@ static void handleWlan() {
   sendJson(wlan::json());
 }
 
+// GET zeigt (ohne Passwort); POST an=0|1, host, port, name, passwort (weggelassen = gespeichertes behalten)
+static void handleMqtt() {
+  if (!ownSite()) return;
+  if (server.method() == HTTP_POST) {
+    long port = 0;
+    String err = !numArg("port", 10, 1, 65535, &port) ? String("Port: 1 bis 65535")
+                                                      : mqtt::speichere(server.arg("an") == "1", server.arg("host"), port, server.arg("name"), server.arg("passwort"), server.hasArg("passwort"));
+    if (err.length()) {
+      server.send(409, "text/plain; charset=utf-8", err);
+      return;
+    }
+  }
+  sendJson(mqtt::json());
+}
+
 // GET zeigt; POST aktion=installieren | verwerfen (mit token des Expertenmodus)
 static void handleUpdate() {
   if (server.hasArg("aktion")) {
@@ -568,6 +586,7 @@ static void otaTask(void *) {
   bool bereit = false;
 #endif
   for (;;) {
+    speicher::tick();
     wlan::tick();
     update::tick();
     if (!name && wlan::verbunden()) name = MDNS.begin("trimatik-x4");   // unabhängig von ArduinoOTA: auch in der Probezeit erreichbar
@@ -594,7 +613,10 @@ void init() {
     control::holdBypass(control::OTA, true);
     control::forceBypass("OTA-Update");
   });
-  ArduinoOTA.onEnd([]() { LOGF("OTA fertig"); });
+  ArduinoOTA.onEnd([]() {
+    speicher::leeren();
+    LOGF("OTA fertig");
+  });
   ArduinoOTA.onError([](ota_error_t e) {
     LOGF("OTA-Fehler %d", (int)e);
   });
@@ -617,6 +639,7 @@ void init() {
   server.on("/meldungen", handleNotices);
   server.on("/lernen", handleLearn);
   server.on("/wlan", handleWlan);
+  server.on("/mqtt", handleMqtt);
   server.on("/update", handleUpdate);
   server.on("/update_teil", HTTP_POST, handleTeil, empfangeTeil);
 #ifdef TEST_HAENGER

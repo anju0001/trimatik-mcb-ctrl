@@ -4,6 +4,7 @@
 #include "esp_sntp.h"
 #include "rtc.h"
 #include "log.h"
+#include "speicher.h"
 
 namespace prog {
 static Program progs[CHANNELS];
@@ -71,7 +72,7 @@ void set(int ch, const Program &p) {
   progs[ch] = p;
   portEXIT_CRITICAL(&mux);
   char key[4] = {'p', char('0' + ch), 0};
-  prefs.putBytes(key, &p, sizeof(Program));
+  speicher::bytes(prefs, key, &p, sizeof(Program));
   LOGF("PROGRAMM Kanal %d gespeichert", ch);
 }
 
@@ -102,7 +103,7 @@ bool setMode(Mode m, String *why) {
     }
   }
   pmode = m;
-  prefs.putUChar("mode", (uint8_t)m);
+  speicher::uchar(prefs, "mode", (uint8_t)m);
   LOGF("EINST Programmmodus %s", m == Mode::Original ? "Original" : "Erweitert");
   return true;
 }

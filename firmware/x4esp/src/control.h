@@ -40,7 +40,8 @@ void unlock();                     // Sperre nach Fehler-Resets/Fehlern aufheben
 void forceBypass(const char *why); // z. B. OTA
 enum Halter : uint8_t { PROBEZEIT = 1, OTA = 2, UPDATE = 4 };
 void holdBypass(Halter wer, bool on);   // keine neue Übernahme, solange einer hält; jeder hebt nur seine eigene Sperre auf
-struct Health { uint32_t resetReason, badResets, stalls, kickGapMaxMs; };
+struct Health { uint32_t resetReason, badResets, stalls, kickGapMaxMs, guardMaxUs; };
+void guardGewartet(uint32_t us);   // Hauptschleife: so lange stand sie vor der Sperre
 Health health();
 #ifdef TEST_HAENGER
 void testBlock(uint32_t ms);       // nur Testvariante: Hauptschleife einmal so lange anhalten

@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <ctime>
 #include "blink.h"
+#include "buszeit.h"
 #include "rtc_zeit.h"
 #include "rxerr.h"
 #include "zeitplan.h"
@@ -31,6 +32,12 @@ static void blinken() {
   uint32_t t = 1000 + 1700 * 8;
   for (int i = 0; i < 1000; i++, t += 5) b.feed(true, false, t);
   CHECK(!b.on && !b.redOn);
+}
+static void fristen() {
+  using namespace buszeit;
+  CHECK(antwortbar(-379) && antwortbar(-156) && antwortbar(580) && antwortbar(600));   // gemessener Bereich und belegte Grenze
+  CHECK(!antwortbar(601) && !antwortbar(980) && !antwortbar(-1501) && !antwortbar(50000));
+  CHECK(!schreibpause(0) && !schreibpause(35) && !schreibpause(99) && schreibpause(100) && schreibpause(500) && !schreibpause(501) && !schreibpause(3400) && schreibpause(15001));
 }
 static void stoerbytes() {
   RxErrorMatcher m;
@@ -137,6 +144,7 @@ static void lernen() {
   CHECK(lern::fenster(v, 3, f, 4) == 1 && f[0].an == 0 && f[0].ab == 1440);
 }
 int main() {
+  fristen();
   lernen();
   panelUebernahme();
   wlanListe();

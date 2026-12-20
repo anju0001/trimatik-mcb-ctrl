@@ -4,6 +4,7 @@
 #include "bus.h"
 #include "control.h"
 #include "log.h"
+#include "speicher.h"
 #include "notice.h"
 
 namespace learn {
@@ -26,7 +27,7 @@ static constexpr int LUECKE = 3600 / 60 / lern::SCHRITT, SEK = lern::SCHRITT * 6
 static const char *WD[7] = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
 
 static void save() {
-  prefs.putBytes("s2", &s, sizeof(s));
+  speicher::bytes(prefs, "s2", &s, sizeof(s));
   offen = eilig = false;
   tSave = millis();
 }
@@ -139,7 +140,7 @@ bool follows() { return folgt; }
 static void setzeFolgt(bool an) {
   if (an == folgt) return;
   folgt = an;
-  prefs.putUChar("folgt", an);
+  speicher::uchar(prefs, "folgt", an);
   LOGF("LERNEN ESP-Programme %s", an ? "folgen der Schaltuhr" : "von Hand geaendert, folgen nicht mehr");
 }
 void ownPrograms() { setzeFolgt(false); }

@@ -6,6 +6,7 @@
 #include "config.h"
 #include "hw.h"
 #include "log.h"
+#include "speicher.h"
 #include "matrix.h"
 #include "notice.h"
 #include "prog.h"
@@ -28,7 +29,7 @@ static uint8_t readbackFails = 0;
 static uint32_t lastHbCpu = 0, lastHbMatrix = 0, tHbCheck = 0, tProbe = 0, tRelay = 0;
 static bool relayRequested = false;
 static std::atomic<uint8_t> held{0};          // Update läuft: im Bypass bleiben
-static uint32_t stalls = 0, kickGapMax = 0;
+static uint32_t stalls = 0, kickGapMax = 0, guardMax = 0;
 #ifdef TEST_HAENGER
 static volatile uint32_t blockMs = 0;
 void testBlock(uint32_t ms) { blockMs = ms; }
@@ -140,7 +141,7 @@ static int diagBack = -1;   // Stellung von S4 vor der Diagnose, -1 = keine Diag
 static void saveSw() {
   SwStore x = sw;
   if (diagBack >= 0) x.s[3] = diagBack;
-  prefs.putBytes("sw", &x, sizeof(x));
+  speicher::bytes(prefs, "sw", &x, sizeof(x));
 }
 
 void init() {
@@ -192,17 +193,17 @@ void setLevel(Level l) {
       portENTER_CRITICAL(&mux);
       sw = x;
       portEXIT_CRITICAL(&mux);
-      saveSw();   // vor dem Umschalten: Nach einem Neustart dazwischen gelten nie alte Werte
+      saveSw();   // vor dem Umschalten, die Reihenfolge bleibt: Nach einem Neustart dazwischen gelten nie alte Werte
       for (int i = 0; i < 6; i++) LOGF("SOLL vom Panel: %s = %s", texts::switchName(i), texts::switchValue(i, x.s[i]).c_str());
     } else notice::add(notice::HINWEIS, "Knoepfe am Panel nicht lesbar oder auf Diagnose: Es gelten die zuletzt im ESP gespeicherten Einstellwerte. Bitte pruefen.");
   }
   lvl = l;
-  prefs.putUChar("level", (uint8_t)l);
+  speicher::uchar(prefs, "level", (uint8_t)l);
 }
 
 void setRelayHold(uint8_t pct) {
   hw::setRelayHold(pct);
-  prefs.putUChar("hold", hw::relayHold());
+  speicher::uchar(prefs, "hold", hw::relayHold());
   LOGF("EINST Relais halten %u %%", hw::relayHold());
 }
 
@@ -224,7 +225,10 @@ void holdBypass(Halter wer, bool on) {
   if (on) held |= wer;
   else held &= (uint8_t)~wer;
 }
-Health health() { return {(uint32_t)esp_reset_reason(), rtcBadResets, stalls, kickGapMax}; }
+Health health() { return {(uint32_t)esp_reset_reason(), rtcBadResets, stalls, kickGapMax, guardMax}; }
+void guardGewartet(uint32_t us) {
+  if (us > guardMax) guardMax = us;
+}
 
 // ---------- Sollwerte ----------
 bool setSwitch(uint8_t idx, uint8_t code) {

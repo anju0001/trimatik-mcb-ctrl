@@ -6,6 +6,7 @@
 #include "bus.h"
 #include "control.h"
 #include "log.h"
+#include "speicher.h"
 #include "notice.h"
 #include "prog.h"
 
@@ -57,6 +58,12 @@ bool answer(uint8_t addr, uint8_t *v) {
   return hit;
 }
 
+void nichtGesendet(uint8_t addr) {
+  portENTER_CRITICAL(&wmux);
+  if (wz == W::Lesen && addr >= 0x64 && addr <= 0x67 && cnt[addr - 0x64]) cnt[addr - 0x64]--;
+  portEXIT_CRITICAL(&wmux);
+}
+
 bool uhrOverride(uint8_t addr, uint8_t *v) {
   if (!busy() || addr < 0x64 || addr > 0x67) return false;
   portENTER_CRITICAL(&wmux);
@@ -90,7 +97,7 @@ bool backup() {
   memcpy(s.bak, s.cur, 4);
   s.hasBak = 1;
   s.bakT = stamp();
-  prefs.putBytes("s", &s, sizeof(s));
+  speicher::bytes(prefs, "s", &s, sizeof(s));
   LOGF("CODIERUNG gesichert: %02X %02X %02X %02X", s.bak[0], s.bak[1], s.bak[2], s.bak[3]);
   return true;
 }
@@ -99,7 +106,7 @@ void vergessen() {
   memset(&s, 0, sizeof(s));
   dirty = false;
   pause = true;
-  prefs.remove("s");
+  speicher::entferne(prefs, "s");
   LOGF("CODIERUNG und Sicherung geloescht, neu nach dem naechsten Einschalten");
 }
 
@@ -132,7 +139,7 @@ void tick() {
     notice::add(notice::HINWEIS, "Codierung geaendert: %02X %02X %02X %02X -> %02X %02X %02X %02X (Byte 64-67).", old[0], old[1],
                 old[2], old[3], s.cur[0], s.cur[1], s.cur[2], s.cur[3]);
   if (s.have == 0x0F && !s.hasBak) backup();   // speichert mit
-  else prefs.putBytes("s", &s, sizeof(s));
+  else speicher::bytes(prefs, "s", &s, sizeof(s));
 }
 
 // ---------- Schreibvorgang: Ablauf ----------
@@ -164,7 +171,7 @@ static void writeTick() {
     memcpy(s.soll, ziel, 4);
     s.curT = stamp();
     s.pruef = 1;
-    prefs.putBytes("s", &s, sizeof(s));
+    speicher::bytes(prefs, "s", &s, sizeof(s));
     for (int i = 0; i < 4; i++) bus::setUhr(0x64 + i, ziel[i]);   // alte Kopie darf nicht wieder als jüngster Stand gelten
     uhrIdx = 3;
     wTSend = now;
@@ -191,7 +198,7 @@ static void verifyTick() {
   for (int i = 0; i < 4; i++)
     if (!bus::cpuValue(0x64 + i, &v[i]) || (wDoneMs && bus::cpuAgeMs(0x64 + i) >= millis() - wDoneMs)) return;
   s.pruef = memcmp(v, s.soll, 4) == 0 ? 2 : 3;
-  prefs.putBytes("s", &s, sizeof(s));
+  speicher::bytes(prefs, "s", &s, sizeof(s));
   if (s.pruef == 2) notice::add(notice::HINWEIS, "Geaenderte Codierung von der Regelung bestaetigt.");
   else notice::add(notice::FEHLER, "Codierung weicht ab: geschrieben %02X %02X %02X %02X, Regelung meldet %02X %02X %02X %02X.", s.soll[0],
                    s.soll[1], s.soll[2], s.soll[3], v[0], v[1], v[2], v[3]);
@@ -248,8 +255,8 @@ String setPassword(const String &neu, const String &altPw) {
   esp_fill_random(salt, sizeof(salt));
   pwHash(neu, hash);
   hasPw = true;
-  prefs.putBytes("salt", salt, sizeof(salt));
-  prefs.putBytes("hash", hash, sizeof(hash));
+  speicher::bytes(prefs, "salt", salt, sizeof(salt));
+  speicher::bytes(prefs, "hash", hash, sizeof(hash));
   logout();
   notice::add(notice::HINWEIS, "Passwort fuer den Expertenmodus gesetzt.");
   return "";

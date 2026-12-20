@@ -202,6 +202,18 @@ try {
   await neuesNetz('richtigrichtig'); await bis('Wechsel geglückt', `wl.verbunden==='Werkstatt'&&wl.netze[0]==='Werkstatt'&&wl.netze.length===3&&${wlanText('gut')}`); await bild('wlan');
   await js(`[...document.querySelectorAll('#wlannetze button')].at(-1).click()`); await js(`(async()=>{const d=document.querySelector('#dlg'),zu=new Promise(r=>d.addEventListener('close',r,{once:true}));${kl('Abbrechen')};await zu})()`); pruefe('Löschen abgebrochen', await js('wl.netze.length===3'));
   await js(`[...document.querySelectorAll('#wlannetze button')].at(-1).click()`); await js(`document.querySelector('#dlg-ok').click()`); await bis('Netz gelöscht', 'wl.netze.length===2');
+  // MQTT
+  const mqttText = t => `document.querySelector('#mqtttext').textContent.includes('${t}')`;
+  const mqtt = async (host, pw) => { await js(`document.querySelector('#mqtt-ein').click()`); await bis('MQTT-Dialog', `document.querySelector('#dlg').open&&!!document.querySelector('#mq-host')`);
+    await js(`document.querySelector('#mq-host').value='${host}';document.querySelector('#mq-name').value='board';document.querySelector('#mq-pw').value='${pw}'`); };
+  await bis('MQTT ab Werk aus', `${mqttText('Ausgeschaltet')}&&document.querySelector('#mqtt-aus').hidden`);
+  await mqtt('', 'geheim'); await bild('mqtt_dialog'); await js(`document.querySelector('#dlg-ok').click()`); await bis('MQTT: Adresse fehlt', `document.querySelector('#dlg').open&&document.querySelector('#dlg-fehler').textContent.includes('Adresse')`);
+  await js(`document.querySelector('#mq-host').value='falsch';document.querySelector('#dlg-ok').click()`); await bis('MQTT: Fehler sichtbar', `!document.querySelector('#dlg').open&&${mqttText('nicht gefunden')}&&!document.querySelector('#mqtt-aus').hidden`);
+  await mqtt('192.168.1.9', ''); pruefe('MQTT: Passwort nicht vorbelegt', await js(`document.querySelector('#mq-pw').value===''&&document.querySelector('#mq-pw').placeholder==='unverändert'`));
+  await js(`document.querySelector('#dlg-ok').click()`); await bis('MQTT: anderer Broker braucht das Passwort neu', `document.querySelector('#dlg-fehler').textContent.includes('neu eingeben')`);
+  await js(`document.querySelector('#mq-pw').value='geheim';document.querySelector('#dlg-ok').click()`); await bis('MQTT verbunden', mqttText('Verbunden mit 192.168.1.9:1883')); await bild('mqtt');
+  await mock({ steuerung: 1 }); await js('ladeMqtt()'); pruefe('MQTT läuft beim Steuern weiter', await js(mqttText('Verbunden mit'))); await mock({ steuerung: 0 });
+  await js(`document.querySelector('#mqtt-aus').click()`); await bis('MQTT ausgeschaltet', `${mqttText('Ausgeschaltet')}&&mq.host==='192.168.1.9'&&mq.passwort_gesetzt`);
   await js(`document.querySelector('#ap-auf').click()`); await bis('Einrichtungs-WLAN offen', `document.querySelector('#ap-auf').disabled&&document.querySelector('#aptext').textContent.includes('gerade offen')`);
   // Seite im Einrichtungs-WLAN
   await mock({ reset: true }).catch(() => 0); await groesse(360, 740, true);

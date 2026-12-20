@@ -11,6 +11,7 @@ static time_t uhr(void *) { return wand; }
 std::map<std::string, std::string> nvs;
 #define private public
 #include "../src/learn.cpp"
+#include "speicher_sofort.h"
 #undef time
 uint32_t T = 0;
 int sperre = 0;

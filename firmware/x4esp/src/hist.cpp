@@ -1,5 +1,6 @@
 #include "hist.h"
 #include "bus.h"
+#include "buszeit.h"
 #include "control.h"
 #include "esp_partition.h"
 #include "freigabe.h"
@@ -242,7 +243,7 @@ static bool pflege() {
   int64_t t = ende(ser[0], &w);
   if (w == gesichert) return warte;
   if (w - gesichert > 700) gesichert = w - 700;
-  if (bus::active() && (ruhe < 15 || ruhe > 400)) return true;   // gleich nach einem Telegramm ist die nächste Abfrage am weitesten weg
+  if (bus::active() && !buszeit::schreibpause(ruhe)) return true;
   Row r;
   portENTER_CRITICAL(&mux);
   r = day[gesichert % 720];

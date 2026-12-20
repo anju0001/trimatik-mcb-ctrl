@@ -32,6 +32,8 @@ def reset():
                    {"id": 1, "zeit": "--", "ms": 15606, "art": "Hinweis", "quittiert": False, "text": "ESP steuert jetzt: Vollsteuerung. <b>kein HTML</b>"}],
              cod={"aktuell": ["A8", "11", "60", "80"], "stand": 1797500000, "sicherung": ["A8", "11", "68", "80"], "gesichert": 1797000000}, pw=None, token=None, schreib=None, zurueck=None,
              wlan={"verbunden": "Heimnetz", "ip": "192.168.1.50", "rssi": -90, "netze": ["Heimnetz", "Keller <b>"], "gefunden": None}, probe=None, suche=0, ap=False, up={"stand": "leer", "version": "", "groesse": 0, "empfangen": 0, "geschrieben": 0, "fehler": "", "probe": False, "probe_rest_s": 0}, updat=b"", upt=0, stoer=0)
+    S["mqtt"] = {"an": False, "host": "", "port": 1883, "name": "", "passwort_gesetzt": False}
+    S["mqtt_t"] = 0
     S["prog"][0][3] = ["05:30-08:00", "16:00-23:00"]
     S["prog"][0][5] = ["22:00-06:00"]
 
@@ -144,6 +146,12 @@ def wlan_json():
     return {**w, "probe": {"stand": stand, "ssid": p[1] if p else "", "fehler": fehler}, "sucht": sucht, "ap": {"offen": S["ap"], "name": "Trimatik-Einrichtung"}}
 
 
+def mqtt_json():
+    m = S["mqtt"]
+    stand = "aus" if not m["an"] else "verbindet" if time.time() - S["mqtt_t"] < 1 else "fehler" if m["host"] == "falsch" else "verbunden"
+    return {**m, "stand": stand, "fehler": "Broker nicht gefunden (Name oder Adresse pruefen)" if stand == "fehler" else "", "thema": "trimatik/a1b2c3", "gesendet": 7, "stapel_frei": 2000}
+
+
 def update_json():
     u = S["up"]
     if u["stand"] == "schreibt":
@@ -188,7 +196,7 @@ class H(BaseHTTPRequestHandler):
                 if u["empfangen"] == u["groesse"]: u["stand"] = "bereit"
             return self.out(update_json())
         roh = roh.decode()
-        if self.path in ("/set", "/meldungen", "/codierung", "/wlan", "/update"): return self.befehl({k: v[0] for k, v in parse_qs(roh, keep_blank_values=True).items()}, self.path)
+        if self.path in ("/set", "/meldungen", "/codierung", "/wlan", "/mqtt", "/update"): return self.befehl({k: v[0] for k, v in parse_qs(roh, keep_blank_values=True).items()}, self.path)
         if self.path in ("/experte", "/codieren"):
             q = {k: v[0] for k, v in parse_qs(roh, keep_blank_values=True).items()}
             if self.path == "/experte":
@@ -243,6 +251,14 @@ class H(BaseHTTPRequestHandler):
                 if a == "verbinden" and (not q["ssid"] or 0 < len(q["passwort"]) < 8): return self.out("WLAN-Passwort: 8 bis 63 Zeichen, leer nur bei offenen Netzen", "text/plain", 409)
                 S["probe"] = (time.time(), q["ssid"], q.get("passwort", ""))
             return self.out(wlan_json())
+        if pfad == "/mqtt":
+            m = S["mqtt"]
+            if q:
+                if q["an"] == "1" and not q["host"]: return self.out("Adresse des Brokers fehlt", "text/plain", 409)
+                if "passwort" not in q and m["passwort_gesetzt"] and (q["host"], int(q["port"])) != (m["host"], m["port"]): return self.out("Anderer Broker: bitte das Passwort neu eingeben", "text/plain", 409)
+                S["mqtt"] = {"an": q["an"] == "1", "host": q["host"], "port": int(q["port"]), "name": q["name"], "passwort_gesetzt": bool(q["passwort"]) if "passwort" in q else m["passwort_gesetzt"]}
+                S["mqtt_t"] = time.time()
+            return self.out(mqtt_json())
         if pfad == "/meldungen":
             if "loeschen" in q: S["meld"] = [m for m in S["meld"] if not (m["quittiert"] and q["loeschen"] in ("0", str(m["id"])))]
             if "quittieren" in q:
@@ -262,7 +278,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/status.json": return self.out(S["st"])
         if u.path == "/set" or {"quittieren", "loeschen", "sichern"} & set(q): return self.out("Nur per POST", "text/plain", 405)
         if u.path == "/setup": return self.out(bw.read("setup.html"), "text/html")
-        if u.path in ("/meldungen", "/codierung", "/wlan", "/update"): return self.befehl({}, u.path)
+        if u.path in ("/meldungen", "/codierung", "/wlan", "/mqtt", "/update"): return self.befehl({}, u.path)
         if u.path == "/lernen":
             return self.out({"progmodus": S["st"]["progmodus"], "folgt": S.get("folgt", True), "vollstaendig": False, "tage": [{"bekannt": d < 3, "unklar": d == 4, "abweichend": d == 1, "bestaetigt": 1, "gesehen": 100 if d < 3 else 0} for d in range(7)],
                              "gelernt": [[[]] * 7] * 4, "beobachtet": [[[]] * 7] * 4, "esp": S["prog"]})

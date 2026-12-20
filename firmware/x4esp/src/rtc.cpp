@@ -5,6 +5,7 @@
 #include <sys/time.h>
 #include "config.h"
 #include "log.h"
+#include "speicher.h"
 #include "notice.h"
 #include "prog.h"
 #include "rtc_zeit.h"
@@ -70,8 +71,8 @@ static void pruefeBatterie(bool osf) {
   in.batterie = osf ? Batterie::Leer : Batterie::Gehalten;
   in.batterieT = t;
   portEXIT_CRITICAL(&mux);
-  prefs.putUChar("bat", (uint8_t)in.batterie);
-  prefs.putLong64("batT", t);
+  speicher::uchar(prefs, "bat", (uint8_t)in.batterie);
+  speicher::long64(prefs, "batT", t);
   if (osf) notice::add(notice::HINWEIS, "Batterie-Uhr (RTC): Batterie leer oder fehlt, die Uhrzeit ging beim Ausschalten verloren.");
 }
 

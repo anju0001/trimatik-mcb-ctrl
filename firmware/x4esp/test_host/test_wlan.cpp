@@ -8,6 +8,7 @@
 #define WIFI_SSID2 "zwei"
 #define WIFI_PASSWORD2 "zweizwei"
 #include "../src/wlan.cpp"
+#include "speicher_sofort.h"
 uint32_t T;
 int sperre = 0;
 FakeWiFi WiFi;

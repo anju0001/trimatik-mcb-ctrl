@@ -34,7 +34,7 @@ uint32_t heartbeat();
 // vorzeichenbehaftet (negativ = Antwort startet noch im Stoppbit, unkritisch: Abfrage auf B, Antwort auf A).
 // Nicht über IO48 gemessen: die Relais-PWM erzeugt dort Störflanken (M10). IO48 prüft nur, ob die Antwort auf der
 // Leitung erscheint (latNoEdge = keine Flanke binnen 20 ms).
-// latOver = Antworten später als 600 µs (Fenster der CPU ≈ 1 ms ab Stoppbitmitte); probeSuspect = Auffälligkeiten
+// latOver = Abfragen, deren Antwort später als 600 µs käme und darum ausbleibt (buszeit.h); probeSuspect = Auffälligkeiten
 // der CPU (Rahmenfehler, unbekanntes Telegramm) innerhalb 200 ms nach einem Prüfimpuls
 struct Stats {
   uint32_t cpuBytes, uhrBytes, cpuErr, uhrErr, answers, forwarded, unanswered, gap7F, accepted, ignored;

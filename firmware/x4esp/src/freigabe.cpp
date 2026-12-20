@@ -5,6 +5,7 @@
 #include "esp_timer.h"
 #include "control.h"
 #include "log.h"
+#include "speicher.h"
 
 // Überschreibt die schwache Funktion des Arduino-Core (C-Bindung!): sonst gäbe er jede neue Version schon vor setup() frei
 extern "C" bool verifyRollbackLater() { return true; }
@@ -23,6 +24,7 @@ static esp_timer_handle_t notausstieg() {
 }
 void neustart() {
   notausstieg();
+  speicher::leeren();
   esp_restart();
 }
 

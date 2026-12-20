@@ -1,4 +1,4 @@
-# X4-Board-Firmware (Version 1.2.2, Stand 19.12.2026)
+# X4-Board-Firmware (Version 1.3.2, Stand 20.12.2026)
 
 ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`). Grundlagen:
 `../../hardware/schaltplan/esp32_x3_schaltplan.md` (Pflichtregeln aus der Hardware) und `../../BUSPROTOKOLL.md`.
@@ -26,10 +26,12 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 | `net.*` | WLAN, OTA, Webserver (Web-UI und Abrufe) |
 | `codier.*` | Codierung anzeigen, sichern, im Expertenmodus ändern |
 | `api.*` | Lese-API `/api/v1/status` |
+| `mqtt.*`, `mqtt_paket.h`, `mqtt_ha.h` | MQTT-Sender, Nachrichten, Geräte-Erkennung für Home Assistant |
 | `hist.*` | Verlauf im RAM, Archiv im Flash |
 | `update.*` | Signiertes Update über die Webseite |
 | `temp.*` | DS18B20 für Vor- und Rücklauf (IO20), neue Fühler werden jede Minute gesucht |
 | `rtc.*` | RTC DS3231 am Erweiterungsanschluss J3 (I2C 0x68), selbst erkannt |
+| `speicher.*`, `buszeit.h` | Einstellungen verzögert in den Flash schreiben, Zeitgrenzen am Bus |
 | `log.*` | Ringpuffer (400 Zeilen), abrufbar über `/log` |
 
 ## Ablauf und Sicherheitsprüfungen
@@ -46,6 +48,11 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - Zurück in den Bypass (Relais aus, kein Kick mehr -> U6 sperrt nach ≈ 0,47 s) bei: fehlendem Prüfimpuls, 3 × Rücklesefehler
   der 595-Kette, unerklärtem Störungsblinken, keine Matrix-Bursts, hängendem Task, OTA. Nach 5 Fehlern bzw. 3 Fehler-Resets
   hintereinander gesperrt bis `entsperren`.
+- **Antwortfrist:** Käme eine Antwort später als 600 µs nach dem Ende des Stoppbits, bleibt sie aus (`ueber_600` und `verworfen` in `/status.json`, Meldung höchstens
+  stündlich). Angenommen werden Antworten belegt bis ≈ 0,58 ms; ohne Antwort kommt die Regelung mindestens 25 s aus.
+- **Einstellungen speichern** (`speicher.*`): Flash-Schreiben hält beide Kerne an. Darum kommt jede Änderung in eine Warteschlange und wird erst 100 bis 500 ms nach
+  dem letzten Byte geschrieben, in der langen Pause nach jedem Telegramm; die Reihenfolge bleibt. Sie gilt sofort, übersteht einen Stromausfall aber erst nach etwa
+  2 s (höchstens rund 5 s). Test: `test_host/run_speicher.sh`.
 - Vorrang: Steuert der ESP einen Teil (Schalter bzw. Kanäle), gelten seine Werte; Bedienungen am Original erzeugen nur einen Hinweis (siehe unten).
 
 ## Entscheidungen Bedienung (9.12.2026)
@@ -69,7 +76,7 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - **Display (Touch) zeigt an und schaltet.** Schaltfunktionen gesperrt: **Schloss** in einer Ecke, durch längeres Drücken
   freischalten. GUI-Gestaltung und Ruheanzeige noch offen.
 - **Web-UI:** nur im Heimnetz, offen (ohne Anmeldung), siehe unten.
-- **Vorgemerkt:** MQTT / Home Assistant, aber nur im Loggerbetrieb (Steuerungslevel 0 = nur mitlesen).
+- **MQTT / Home Assistant** in jeder Betriebsart (Entscheidung 20.12.2026), nur senden, siehe [unten](#mqtt-und-home-assistant).
   Steuern weiterhin nur über Web-UI und Display.
   - **Programmeditor:** Wochenplan je Kanal (7 Zeilen mit Balken, Zeiträume ziehen/eintippen), Tagesauswahl 7 Tasten +
     Abkürzungen (alle, Mo–Fr, Sa+So); im Originalmodus nur, was die Uhr kann.
@@ -159,6 +166,27 @@ Felder dazu, keines wird umbenannt oder entfernt. `null` = unbekannt (kein Fühl
 `GET /api/v1/verlauf?bereich=24h|7d`: Mittelwerte alle 2 bzw. 15 min, älteste zuerst; `alter_s` = Alter der letzten Zeile. Alle 10 s abfragen genügt, der Webserver
 bedient nur eine Anfrage zur Zeit. Beispiel Home Assistant: `rest`-Sensor mit `value_template: "{{ value_json.temperaturen.kessel }}"`.
 Test: `test_host/run_api.sh`.
+
+## MQTT und Home Assistant
+Ab Werk aus. Erprobt am Board mit einem Test-Broker, nur mitlesend (Version 1.3.0, eine Stunde mit Ausfällen). **Noch nicht erprobt:** mit einem echten Home
+Assistant und bei steuerndem ESP.
+- **Einrichten:** In Home Assistant die MQTT-Integration mit einem Broker (z. B. Mosquitto) einrichten und einen eigenen Zugang nur für das Board
+  anlegen. Dann Einstellungen → Home Assistant (MQTT): Adresse, Port (1883), Anmeldename, Passwort. Das Gerät „Trimatik“ erscheint von selbst.
+- **Nur senden:** Das Board abonniert nichts und verwirft alles Empfangene. Über MQTT lässt sich die Heizung nicht verstellen.
+- **In jeder Betriebsart**, auch wenn der ESP steuert; nur während eines Updates meldet er sich ab. Noch offen: Dauerlauf im Steuerbetrieb mit
+  Broker-Ausfall und WLAN-Abbruch (Busfehler, `ueber_600`, `heap_min`).
+- **Nur im Heimnetz:** unverschlüsselt (für TLS fehlt der Speicher), darum nur zu privaten Adressen. Das gespeicherte Passwort geht nie an einen
+  anderen Broker, dafür ist es neu einzugeben.
+
+| Thema | Inhalt |
+|---|---|
+| `trimatik/<id>/status` | dasselbe JSON wie `/api/v1/status`; alle 30 s und binnen 1 s, wenn Betriebsart, Brenner, Pumpen, Zeitprogramm oder Störung wechseln |
+| `trimatik/<id>/online` | `online` / `offline`, behalten; fällt das Board aus, setzt der Broker nach 90 s `offline` |
+| `homeassistant/…/trimatik_<id>/…/config` | Erkennung, behalten. Mischerkreis, Vor- und Rücklauf erst, wenn es dort einen Wert gibt |
+
+`<id>` = letzte 6 Stellen der MAC-Adresse. Der Sender läuft als eigener Task auf Kern 0 mit niedriger Priorität (erst, wenn MQTT eingeschaltet ist) und schreibt
+nur beim Speichern der Einstellungen in den Flash, immer in einer Buspause. `sperre_max_us` in `/status.json`: längste Wartezeit der Hauptschleife auf `control::Guard`. `GET /mqtt` zeigt Zustand und freien Stapel. Nach dem Ausschalten bleibt das Gerät in Home Assistant als „nicht verfügbar“
+stehen und lässt sich dort löschen. Test: `test_host/run_mqtt.sh`.
 
 ## WLAN und Update-Rückfall (`wlan.*`, `freigabe.*`)
 - Netze liegen im NVS (höchstens 4, das erste hat Vorrang). `secrets.h` zählt nur beim allerersten Start. Verwalten: Einstellungen -> WLAN.

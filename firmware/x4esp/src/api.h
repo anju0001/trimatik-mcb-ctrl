@@ -5,4 +5,5 @@
 
 namespace api {
 String status();   // nimmt selbst control::Guard
+uint32_t kurz();   // ändert sich, wenn Betriebsart, Brenner, Pumpen, Zeitprogramm, Störung oder Bus wechseln (MQTT sendet dann sofort); ohne Mischer, der dauernd läuft
 }  // namespace api

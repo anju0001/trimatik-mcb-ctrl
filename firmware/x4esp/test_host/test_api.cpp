@@ -10,12 +10,13 @@ void lauf(uint32_t) {}
 static std::map<int, int> el;
 static uint32_t still = 100;
 static bool panel = true, codOk = false, uhr = true;
+static control::Level lv = control::Level::Aus;
 static control::Mode md = control::Mode::Bypass;
 static control::Effective ef = {{7, 9, 6, 1, 3, 5}, 0, 0x11, {}, 0, 0, false};
 control::Guard::Guard() {}
 control::Guard::~Guard() {}
 control::Mode control::mode() { return md; }
-control::Level control::level() { return Level::Aus; }
+control::Level control::level() { return lv; }
 control::Effective control::effective() { return ef; }
 const char *control::modeName(Mode) { return "Bypass (mitlesen)"; }
 const char *control::levelName(Level) { return "nur mitlesen"; }
@@ -38,4 +39,5 @@ int main() {
   codOk = true; el[0x2F] = 0x18; el[0x32] = 0x50; aus();                                                          // andere WW-Skala, Störung
   ef.s[2] = 0; ef.s[3] = 7; aus();                                                               // Warmwasser aus, Diagnose
   still = 20000; aus(); still = 100; panelAlt = uhrAlt = 70000; aus(); still = 20000; panel = uhr = false; aus();                                                     // Regelung aus
+  return 0;
 }

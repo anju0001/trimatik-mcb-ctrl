@@ -4,6 +4,7 @@
 #include <Preferences.h>
 #include "config.h"
 #include "log.h"
+#include "speicher.h"
 
 namespace temp {
 static OneWire ow(pin::ONEWIRE);
@@ -118,7 +119,7 @@ bool assign(const char *role, const String &rom) {
   if (r < 0 || (rom.length() && rom.length() != 16)) return false;
   String neu = rom;
   neu.toUpperCase();
-  prefs.putString(ROLES[r], neu);
+  speicher::text(prefs, ROLES[r], neu.c_str());
   portENTER_CRITICAL(&mux);
   strlcpy(roleRom[r], neu.c_str(), sizeof(roleRom[r]));
   for (int i = 0; i < count; i++) sens[i].role = roleOf(sens[i].rom);

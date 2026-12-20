@@ -647,7 +647,7 @@ async function ladeLog() {
 
 // ---------- Rahmen ----------
 const SEITEN = { uebersicht: ['Übersicht', ladeLernen], programme: ['Programme', ladeLernen], verlauf: ['Verlauf', () => { maleVerlauf(); return ladeVerlauf(); }], meldungen: ['Meldungen', () => ladeMeldungen()],
-  einstellungen: ['Einstellungen', () => { ladeWlan(); ladeUpdate(); }], codierung: ['Codierung', () => ladeCodierung()], buslog: ['Buslog', ladeLog] };
+  einstellungen: ['Einstellungen', () => { ladeWlan(); ladeMqtt(); ladeUpdate(); }], codierung: ['Codierung', () => ladeCodierung()], buslog: ['Buslog', ladeLog] };
 function zeige(neu, erzwingen) {
   st = neu;
   if (build0 && st.system.build !== build0 && !$('dlg').open) return location.reload();   // andere Firmware: ihre Seite laden
@@ -737,6 +737,27 @@ $('wlan-neu').onclick = async () => {
   if (ok) toast('Wechsel läuft');
 };
 $('ap-auf').onclick = async () => toast(await ladeWlan({ aktion: 'ap' }) || 'Einrichtungs-WLAN ist 10 Minuten offen');
+// ---------- MQTT ----------
+let mq = null;
+async function ladeMqtt(par) {   // Rückgabe: Fehlertext oder ''
+  try { mq = await hole('/mqtt', false, par); } catch (e) { return fehlerText(e); }
+  const ziel = `${mq.host}:${mq.port}`;
+  $('mqtttext').textContent = { aus: 'Ausgeschaltet.', verbunden: `Verbunden mit ${ziel}, ${mq.gesendet}-mal gesendet.`, verbindet: `Verbindung zu ${ziel} wird aufgebaut …`, fehler: `Keine Verbindung zu ${ziel}: ${mq.fehler}. Neuer Versuch läuft von selbst.` }[mq.stand];
+  $('mqtt-ein').textContent = mq.an ? 'Ändern …' : 'Einrichten …';
+  $('mqtt-aus').hidden = !mq.an;
+  return '';
+}
+$('mqtt-ein').onclick = async () => {
+  const f = await ladeMqtt();
+  if (f) return toast(f);
+  const feld = (id, text, attr) => h('div', { class: 'feld' }, h('label', { for: id }, text), h('input', { id, type: 'text', maxlength: 64, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', ...attr }));
+  const ok = await dialog('Home Assistant verbinden', [feld('mq-host', 'Adresse des Brokers (Name oder IP)', { value: mq.host, placeholder: 'homeassistant.local' }), feld('mq-port', 'Port', { value: mq.port, inputmode: 'numeric', maxlength: 5 }),
+    feld('mq-name', 'Anmeldename', { value: mq.name }), feld('mq-pw', 'Passwort', { type: 'password', placeholder: mq.passwort_gesetzt ? 'unverändert' : '' }),
+    h('p', { class: 'leise', style: 'margin-top:10px' }, 'Name und Passwort gehen unverschlüsselt durchs Heimnetz: am Broker einen eigenen Zugang nur für das Board anlegen.')],
+    'Verbinden', () => ladeMqtt({ an: 1, host: $('mq-host').value.trim(), port: $('mq-port').value.trim(), name: $('mq-name').value.trim(), ...($('mq-pw').value || !mq.passwort_gesetzt ? { passwort: $('mq-pw').value } : {}) }));
+  if (ok) toast('Gespeichert');
+};
+$('mqtt-aus').onclick = async () => toast(await ladeMqtt({ an: 0, host: mq.host, port: mq.port, name: mq.name }) || 'MQTT ausgeschaltet');
 // ---------- Rückfall-Check: Was ändert sich, wenn die Original-Regelung übernimmt? ----------
 function abweichungen() {   // [Anweisung, …]; leer = nichts
   const l = [], p = st.panel, esp = st.esp_soll;
@@ -925,6 +946,6 @@ setInterval(() => {
   if (document.hidden) return;
   ladeStatus();
   if (seite === 'buslog') ladeLog();
-  if (seite === 'einstellungen') { ladeWlan(); ladeUpdate(); }
+  if (seite === 'einstellungen') { ladeWlan(); ladeMqtt(); ladeUpdate(); }
   if (++takt % 20 === 0) { if (seite === 'verlauf') ladeVerlauf(); if (seite === 'meldungen') ladeMeldungen(); }
 }, 3000);

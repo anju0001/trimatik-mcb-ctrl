@@ -845,3 +845,12 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
 - 1.2.0: Beim Umschalten auf ESP-Einstellwerte übernimmt der ESP die Stellungen am Panel.
 - 1.2.1: Die Schaltuhr wird laufend gelernt, auch über Neustarts; das Bedienfeld zeigt beim Mitlesen nur Gesehenes statt der ESP-Programme.
 - Noch offen: Steuern an der laufenden Heizung, RTC-Batterie nach Aus/Ein, Antwortzeiten während Flash-Zugriffen bei steuerndem ESP.
+
+## Firmware 1.3.0 bis 1.3.2: MQTT, Antwortfrist, Speichern in der Buspause (20.12.2026)
+- 1.3.0: MQTT mit Erkennung für Home Assistant, nur senden. Eigener Sender statt esp-mqtt, weil sich dessen Task im vorkompilierten Core nicht an Kern 0 binden lässt.
+- 1.3.1: MQTT sendet auch bei steuerndem ESP. Der Status wird unter der Sperre nur noch abgeschrieben, der Text entsteht danach.
+- 1.3.2: Antworten bleiben ab 600 statt 1000 µs nach dem Stoppbitende aus, geprüft auch direkt vor dem Senden. Gemessen lagen alle Antworten bei −379 bis −156 µs.
+  Einstellungen gehen über eine Warteschlange und werden nur 100 bis 500 ms nach dem letzten Byte in den Flash geschrieben, weil das Schreiben beide Kerne anhält.
+- Feldtest MQTT mit 1.3.0 an der Heizung, nur mitlesend, eine Stunde mit Test-Broker: 27 Anmeldungen, 90 Statusmeldungen, 14 Trennungen, Broker stumm, hängend und
+  ausgeschaltet. Jedes Mal von selbst neu verbunden, 0 Busfehler, kein Neustart, kleinster freier Speicher 82,5 kB.
+- 1.3.2 läuft mitlesend an der Heizung. Noch offen: Steuerbetrieb mit 1.3.x, echtes Home Assistant, WLAN-Abriss bei laufendem MQTT.

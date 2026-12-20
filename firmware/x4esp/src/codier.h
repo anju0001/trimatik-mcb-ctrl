@@ -26,6 +26,7 @@ String write(const String &token, const String &hex8);   // Bytes 64 65 66 67
 
 // Bus-Tasks (kurz, keine Sperre außer Spinlock)
 bool answer(uint8_t addr, uint8_t *v);      // Antwort an die CPU während eines Schreibvorgangs
+void nichtGesendet(uint8_t addr);       // die Antwort aus answer() blieb aus (zu spät): zählt nicht als gelesen
 bool uhrOverride(uint8_t addr, uint8_t *v); // die Uhr antwortet noch mit ihrer alten Kopie
 bool busy();
 void onAck();                               // 5F 7F 80 der CPU

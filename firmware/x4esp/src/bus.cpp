@@ -1,4 +1,5 @@
 #include "bus.h"
+#include "buszeit.h"
 #include "codier.h"
 #include "config.h"
 #include "control.h"
@@ -49,13 +50,17 @@ static void latencyRecord(int64_t txUs, int64_t qEndUs) {
   st.latAvgUs = (int32_t)(latSum / (int64_t)st.latCount);
   if (st.latCount == 1 || lat < st.latMinUs) st.latMinUs = lat;
   if (st.latCount == 1 || lat > st.latMaxUs) st.latMaxUs = lat;
-  if (lat > 600) {
-    st.latOver++;
-    LOGF("ANTWORT zu spaet: %ld us nach dem Stoppbit", (long)lat);
-    if (millis() - tLatNotice > 3600000UL || tLatNotice == 0) {
-      tLatNotice = millis();
-      notice::add(notice::HINWEIS, "Antwort an die Regelung knapp (%ld us nach dem Stoppbit, Grenze ca. 600 us).", (long)lat);
-    }
+}
+// Verspätet (z. B. hielt Flash-Schreiben beide Kerne an): schweigen. Die CPU könnte die Antwort sonst der nächsten Abfrage zuordnen.
+static void lasseAus(uint8_t addr, int64_t us) {
+  st.lateDrop++;
+  st.unanswered++;
+  LOGF("ANTWORT ausgelassen: Abfrage 0F %02X, %ld us nach dem Stoppbit", addr, (long)us);
+  if (us <= buszeit::SPAET_US) return;
+  st.latOver++;
+  if (millis() - tLatNotice > 3600000UL || tLatNotice == 0) {
+    tLatNotice = millis();
+    notice::add(notice::HINWEIS, "Antwort an die Regelung ausgelassen, sie kaeme zu spaet (%ld us nach dem Stoppbit, Grenze 600 us).", (long)us);
   }
 }
 
@@ -149,24 +154,25 @@ static void onCpuByte(uint8_t b, Parser &p) {
   }
   bool act = isActive;
   bool queryDone = (p.need == 1 && p.n == 1 && p.buf[0] == 0x0F) && (now - p.lastUs <= (int64_t)cfgc::TELEGRAM_GAP_US);
-  // Verspätet (Flash-Schreiben hält beide Kerne an)? Dann lieber schweigen: Die CPU hört nur bis ≈ 1 ms nach dem Stoppbit zu und könnte die
-  // Antwort sonst der nächsten Abfrage zuordnen. Stark negativ = das Startbit gehört schon zum nächsten Byte.
-  int64_t wait = now - (bStartUs + FRAME_US);
-  if (queryDone && act && (wait > 1000 || wait < -1500)) {
-    st.lateDrop++;
-    st.unanswered++;
-    LOGF("ANTWORT verworfen: Abfrage 0F %02X zu spaet gelesen (%ld us)", b, (long)wait);
+  int64_t qEnd = bStartUs + FRAME_US;   // Startflanke dieses Bytes + 11 Bit
+  if (queryDone && act && !buszeit::antwortbar(now - qEnd)) {
+    lasseAus(b, now - qEnd);
   } else if (queryDone && act) {
     // ZUERST antworten (Fenster ≈ 0,6 ms nach dem Stoppbit), dann weiterreichen
     uint8_t v;
     if (answerFor(b, &v)) {
-      latQEndUs = bStartUs + FRAME_US;   // Startflanke dieses Bytes + 11 Bit
-      hw::armEcho();                     // nur Anwesenheit der Antwort an IO48 (Zeit nicht: PWM-Spitzen, M10)
+      hw::armEcho();   // nur Anwesenheit der Antwort an IO48 (Zeit nicht: PWM-Spitzen, M10)
       int64_t txUs = esp_timer_get_time();
-      uart_write_bytes(U_CPU, (const char *)&v, 1);
-      latencyRecord(txUs, latQEndUs);
-      st.answers++;
-      if (b == 0x7F) answered7FUs = now;
+      if (txUs - qEnd > buszeit::SPAET_US) {   // noch einmal unmittelbar vor dem Senden
+        codier::nichtGesendet(b);
+        lasseAus(b, txUs - qEnd);
+      } else {
+        uart_write_bytes(U_CPU, (const char *)&v, 1);
+        latQEndUs = qEnd;
+        latencyRecord(txUs, qEnd);
+        st.answers++;
+        if (b == 0x7F) answered7FUs = now;
+      }
     } else {
       st.unanswered++;
     }

@@ -3,6 +3,7 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include "log.h"
+#include "speicher.h"
 #include "notice.h"
 #include "wlan_liste.h"
 #if __has_include("secrets.h") && !defined(RELEASE)   // weitergegebene Dateien enthalten keine Zugangsdaten
@@ -66,7 +67,7 @@ static void starte(const wlanl::Netz &n) {
   letzter = 0;
   begin();
 }
-static void speichere() { prefs.putBytes("netze", &liste, sizeof(liste)); }   // unter Lock
+static void speichere() { speicher::bytes(prefs, "netze", &liste, sizeof(liste)); }   // unter Lock
 
 static String grundText() {
   switch (letzter) {
