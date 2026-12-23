@@ -105,8 +105,10 @@ function loslassen() {
 }
 async function speichereZeitraum() {
   const e = U.entwurf, [an, ab] = e.z[U.slot[e.k] - 1];
-  if ((an === null) !== (ab === null)) return sag(`${KANAELE[e.k][0]}, Zeitraum ${U.slot[e.k]}: Es fehlt noch die ${an === null ? 'Einschaltzeit (rote' : 'Ausschaltzeit (blaue'} Taste). Bis dahin ist nichts gespeichert.`);
-  if (an !== null && ab <= an) return sag(`Nicht gespeichert: „aus“ (${uhr(ab)}) muss nach „ein“ (${uhr(an)}) liegen.`);
+  for (const [i, [ein, aus]] of e.z.entries()) {   // gesendet werden alle vier, also auch alle prüfen
+    if ((ein === null) !== (aus === null)) return sag(`${KANAELE[e.k][0]}, Zeitraum ${i + 1}: Es fehlt noch die ${ein === null ? 'Einschaltzeit (rote' : 'Ausschaltzeit (blaue'} Taste). Bis dahin ist nichts gespeichert.`);
+    if (ein !== null && aus <= ein) return sag(`Nicht gespeichert: Zeitraum ${i + 1}, „aus“ (${uhr(aus)}) muss nach „ein“ (${uhr(ein)}) liegen.`);
+  }
   e.neu = false;
   if (e.t === 0 && !gleicheTage(e.k) && !await frage('Für alle Tage speichern?', 'Die Wochentage haben bisher verschiedene Schaltzeiten. Sie werden alle durch die angezeigten ersetzt.', 'Für alle speichern')) {
     U.entwurf = null; sag('Nicht gespeichert.'); return zeichnePanel();

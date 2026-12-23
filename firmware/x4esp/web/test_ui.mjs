@@ -341,6 +341,12 @@ try {
   await js(datei('2.0.0', 70)); await bis('neue Version bereit', `document.querySelector('#dlg').open&&document.querySelector('#dlg-titel').textContent==='Version 2.0.0 installieren?'&&!document.querySelector('#dlg-inhalt').textContent.includes('ÄLTER')`);
   await js(`window.alteSeite=1;document.querySelector('#dlg-ok').click()`); await bis('wird installiert', fwText('wird installiert')); await bis('neue Seite geladen, auf Probe', `!window.alteSeite&&${fwText('Version 2.0.0')}&&${fwText('auf Probe')}&&document.querySelector('#fw-datei').disabled`, 15000); await bild('update_probe');
   await mock({ steuerung: 1 }); await js(`document.querySelector('#level input[value="0"]').click()`); await bis('Rückfall-Check beim Umstellen', `document.querySelector('#dlg').open&&document.querySelector('#dlg-inhalt').textContent.includes('Dann gelten Panel und Schaltuhr')`); await js(kl('Abbrechen'));
+  // Gezeichnete Schaltuhr: Ein abgelehnter Zeitraum geht nicht mit, wenn ein anderer gespeichert wird
+  await mock({ reset: true }); await neu('uebersicht'); await bis('Schaltuhr bereit', `!!lern&&!!st`);
+  const anzZeit = (await mock({})).sets.length;
+  await js(`U.k=2;U.slot=[1,1,2,1];U.entwurf={k:2,t:1,z:[[540,480],[1080,1200],[null,null],[null,null]],neu:true};speichereZeitraum()`);
+  await bis('abgelehnter Zeitraum genannt', `document.querySelector('#bf-text').textContent.includes('Zeitraum 1')`);
+  pruefe('nichts gesendet', (await mock({})).sets.length === anzZeit, (await mock({})).sets.slice(anzZeit));
   pruefe('keine JavaScript-Fehler', probleme.length === 0, probleme);
   s.close();
 } catch (e) { console.log('FEHLER ' + e.stack); fehler++; }
