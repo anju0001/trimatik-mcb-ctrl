@@ -201,7 +201,11 @@ void setLevel(Level l) {
       portEXIT_CRITICAL(&mux);
       saveSw();   // vor dem Umschalten, die Reihenfolge bleibt: Nach einem Neustart dazwischen gelten nie alte Werte
       for (int i = 0; i < 6; i++) LOGF("SOLL vom Panel: %s = %s", texts::switchName(i), texts::switchValue(i, x.s[i]).c_str());
-    } else notice::add(notice::HINWEIS, "Knoepfe am Panel nicht lesbar oder auf Diagnose: Es gelten die zuletzt im ESP gespeicherten Einstellwerte. Bitte pruefen.");
+    } else if (!sw.valid && md == Mode::Active) {   // ohne Sollwerte bekaeme die CPU lauter Nullen
+      notice::add(notice::HINWEIS, "Nicht umgestellt: Panel nicht lesbar oder auf Diagnose, und im ESP sind noch keine Einstellwerte gespeichert.");
+      return;
+    } else if (!sw.valid) notice::add(notice::HINWEIS, "Knoepfe am Panel nicht lesbar oder auf Diagnose: Der ESP uebernimmt erst, wenn S4 auf einer normalen Stellung steht.");
+    else notice::add(notice::HINWEIS, "Knoepfe am Panel nicht lesbar oder auf Diagnose: Es gelten die zuletzt im ESP gespeicherten Einstellwerte. Bitte pruefen.");
   }
   lvl = l;
   speicher::uchar(prefs, "level", (uint8_t)l);
@@ -539,6 +543,7 @@ static bool readyForTakeover() {
   if (!p.valid || millis() - p.tMs > 5000) return false;   // Panel gelesen
   if (!bus::uhrValue(0x7F, &v) || !bus::uhrValue(0x45, &v)) return false;   // Uhr bekannt (Rückfall)
   if (clockCoding()) return false;
+  if (espSwitches() && !sw.valid && p.s[3] >= 6) return false;   // erste Uebernahme nie aus der Diagnose, sie bliebe gespeichert
   String why;
   return !blink || blinkExplained(&why);
 }
