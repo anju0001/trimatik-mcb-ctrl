@@ -23,7 +23,7 @@
 #include "temp.h"
 #include "texts.h"
 #include "freigabe.h"
-#include "update.h"
+#include "web_update.h"
 #include "wlan.h"
 #include "wlan_liste.h"
 #include "version.h"   // ebenso
