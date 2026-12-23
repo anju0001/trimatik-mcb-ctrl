@@ -40,6 +40,8 @@ static constexpr uint32_t PROBE_EVERY_MS = 10000, NOJUMPER_RETRY_MS = 60000;
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 struct SwStore { uint8_t s[6]; uint8_t pumps; uint8_t valid; };
 static SwStore sw = {};
+static uint8_t zeitS[6] = {prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT};   // Abweichungen, nie gespeichert
+static uint8_t sollS(int i) { return zeitS[i] != prog::KEIN_WERT ? zeitS[i] : sw.s[i]; }   // was der ESP der CPU zeigt
 static uint8_t kMask = 0, kVal = 0, kProgAtSet = 0;
 static volatile uint8_t baseKanal = 0;      // ESP-Programm bzw. Schaltuhr
 static volatile bool baseValid = false, baseFromProg = false;
@@ -323,6 +325,19 @@ static void updateBase() {
   if (ended) LOGF("SCHALTPUNKT Programm -> Handvorgabe Kanal %02X beendet", ended);
 }
 
+// Abweichende Einstellwerte nach Wochenplan; sw (der Grundwert) bleibt, wie er ist
+static void updateAbweichung() {
+  uint8_t neu[6], alt[6];
+  prog::abweichend(neu);
+  portENTER_CRITICAL(&mux);
+  memcpy(alt, zeitS, 6);
+  memcpy(zeitS, neu, 6);
+  portEXIT_CRITICAL(&mux);
+  if (!espSwitches()) return;
+  for (int i = 0; i < 6; i++)
+    if (neu[i] != alt[i]) LOGF("ABWEICHUNG %s: %s = %s", neu[i] != prog::KEIN_WERT ? "gilt" : "vorbei", texts::switchName(i), texts::switchValue(i, sollS(i)).c_str());
+}
+
 Effective effective() {
   matrix::Panel p = matrix::get();
   uint8_t u = 0;
@@ -332,8 +347,9 @@ Effective effective() {
   Effective e;
   portENTER_CRITICAL(&mux);
   memcpy(e.espS, sw.s, 6);
+  memcpy(e.zeitS, zeitS, 6);
   e.espPumps = sw.pumps;
-  for (int i = 0; i < 6; i++) e.s[i] = (act && espSw) ? sw.s[i] : p.s[i];
+  for (int i = 0; i < 6; i++) e.s[i] = (act && espSw) ? sollS(i) : p.s[i];
   e.pumps = (act && espSw) ? sw.pumps : p.pumps;
   uint8_t m = baseFromProg ? kMask : 0;
   e.kanal = act ? (uint8_t)((baseKanal & ~m) | (kVal & m)) : u;
@@ -351,7 +367,7 @@ static void watchOriginal(const matrix::Panel &p) {
       if (p.s[i] == lastPanel.s[i]) continue;
       if (act && espSwitches())
         notice::add(notice::HINWEIS, "%s am Panel auf %s gestellt - ignoriert, der ESP steuert (gilt: %s).",
-                    texts::switchName(i), texts::switchValue(i, p.s[i]).c_str(), texts::switchValue(i, sw.s[i]).c_str());
+                    texts::switchName(i), texts::switchValue(i, p.s[i]).c_str(), texts::switchValue(i, sollS(i)).c_str());
       else
         LOGF("PANEL %s -> %s", texts::switchName(i), texts::switchValue(i, p.s[i]).c_str());
     }
@@ -454,7 +470,7 @@ static void kick() {
   bool espSw = espSwitches();
   uint8_t s[6], pumps;
   portENTER_CRITICAL(&mux);
-  for (int i = 0; i < 6; i++) s[i] = espSw ? sw.s[i] : p.s[i];
+  for (int i = 0; i < 6; i++) s[i] = espSw ? sollS(i) : p.s[i];
   pumps = espSw ? sw.pumps : p.pumps;
   portEXIT_CRITICAL(&mux);
   uint8_t b[4] = {(uint8_t)(s[0] | s[3] << 4), (uint8_t)(s[1] | s[4] << 4), (uint8_t)(s[2] | s[5] << 4), pumps};
@@ -490,6 +506,7 @@ void loop() {
   hw::relayTick();
   watchLeds();
   updateBase();
+  updateAbweichung();
   matrix::Panel p = matrix::get();
   watchOriginal(p);
   bool alive = tasksAlive();

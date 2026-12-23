@@ -24,6 +24,10 @@ Mode mode();
 bool setMode(Mode m, String *why);
 // Eingabe: Tage als Bitmaske (Bit 0 = Mo … Bit 6 = So), Zeiträume; prüft gegen den Modus. false + Grund bei Verstoß
 bool setDays(int ch, uint8_t dayMask, const Window *w, int n, String *why);
+// Abweichende Einstellwerte (zeitplan.h), unabhängig vom Programmmodus. codes: je Schalter der jetzt geltende Code oder KEIN_WERT
+void abweichend(uint8_t codes[6]);    // ohne gültige Uhrzeit: keine
+bool setSonder(const String &liste, String *why);   // ersetzt die ganze Liste
+String sonderJson();                  // Einträge im Format von sonderLesen()
 String stampText();                   // "Mo 14.12. 14:05" bzw. "--"
 String nowText();                     // "Mo 14:05" bzw. "--"
 }  // namespace prog

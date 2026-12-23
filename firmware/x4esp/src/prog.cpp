@@ -8,6 +8,7 @@
 
 namespace prog {
 static Program progs[CHANNELS];
+static Sonder sonder[SONDER];
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 static Preferences prefs;
 static bool wasValid = false;
@@ -26,6 +27,7 @@ void init() {
     char key[4] = {'p', char('0' + c), 0};
     if (prefs.getBytes(key, &progs[c], sizeof(Program)) != sizeof(Program)) defaults(progs[c]);
   }
+  if (prefs.getBytes("sonder", sonder, sizeof(sonder)) != sizeof(sonder)) memset(sonder, 0, sizeof(sonder));
   pmode = prefs.getUChar("mode", 0) ? Mode::Erweitert : Mode::Original;
   // Mitteleuropa mit Sommerzeit; NTP läuft im Hintergrund, sobald WLAN da ist
   sntp_set_time_sync_notification_cb([](struct timeval *) { rtc::timeSynced(); });
@@ -42,13 +44,20 @@ bool timeValid() {
   return v;
 }
 
-bool kanal(uint8_t *out) {
+static bool jetzt(int *d, uint16_t *m) {
   if (!timeValid()) return false;
   time_t t = time(nullptr);
   struct tm lt;
   localtime_r(&t, &lt);
-  int d = (lt.tm_wday + 6) % 7;   // tm: 0 = Sonntag -> 0 = Montag
-  uint16_t m = lt.tm_hour * 60 + lt.tm_min;
+  *d = (lt.tm_wday + 6) % 7;   // tm: 0 = Sonntag -> 0 = Montag
+  *m = lt.tm_hour * 60 + lt.tm_min;
+  return true;
+}
+
+bool kanal(uint8_t *out) {
+  int d;
+  uint16_t m;
+  if (!jetzt(&d, &m)) return false;
   uint8_t k = 0;
   portENTER_CRITICAL(&mux);
   for (int c = 0; c < CHANNELS; c++)
@@ -56,6 +65,50 @@ bool kanal(uint8_t *out) {
   portEXIT_CRITICAL(&mux);
   *out = k;
   return true;
+}
+
+void abweichend(uint8_t codes[6]) {
+  int d;
+  uint16_t m;
+  memset(codes, KEIN_WERT, 6);
+  if (!jetzt(&d, &m)) return;
+  portENTER_CRITICAL(&mux);
+  sonderCodes(sonder, d, m, codes);
+  portEXIT_CRITICAL(&mux);
+}
+
+bool setSonder(const String &liste, String *why) {
+  Sonder l[SONDER];
+  if (const char *grund = sonderLesen(liste.c_str(), l)) {
+    if (why) *why = grund;
+    return false;
+  }
+  portENTER_CRITICAL(&mux);
+  memcpy(sonder, l, sizeof(l));
+  portEXIT_CRITICAL(&mux);
+  speicher::bytes(prefs, "sonder", l, sizeof(l));
+  LOGF("ABWEICHUNGEN gespeichert: %s", liste.length() ? liste.c_str() : "keine");
+  return true;
+}
+
+String sonderJson() {
+  Sonder l[SONDER];
+  portENTER_CRITICAL(&mux);
+  memcpy(l, sonder, sizeof(l));
+  portEXIT_CRITICAL(&mux);
+  String j = "[";
+  for (const Sonder &s : l) {
+    if (!s.tage) continue;
+    char tage[8] = "", b[48];
+    int n = 0;
+    for (int d = 0; d < 7; d++)
+      if (s.tage >> d & 1) tage[n++] = '1' + d;
+    tage[n] = 0;
+    snprintf(b, sizeof(b), "\"%u,%u,%u,%s,%02u:%02u-%02u:%02u\"", s.an, s.schalter + 1, s.code, tage, s.on / 60, s.on % 60, s.off / 60, s.off % 60);
+    if (j.length() > 1) j += ",";
+    j += b;
+  }
+  return j + "]";
 }
 
 Program get(int ch) {

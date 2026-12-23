@@ -63,7 +63,8 @@ struct Effective {
   uint8_t s[6];       // was die CPU sieht (im Bypass: Panel)
   uint8_t pumps;
   uint8_t kanal;      // was die CPU auf 0F 45 bekommt (im Bypass: Schaltuhr)
-  uint8_t espS[6];    // Sollwerte des ESP für die Schalter
+  uint8_t espS[6];    // Sollwerte des ESP für die Schalter (Grundwerte)
+  uint8_t zeitS[6];   // jetzt abweichender Code nach Wochenplan, sonst prog::KEIN_WERT; geht vor espS
   uint8_t espPumps;
   uint8_t ovKanalMask;   // Kanäle mit Handvorgabe
   bool kanalFromProg;    // Kanäle aus ESP-Programm (false: Schaltuhr, auch als Rückfall ohne Uhrzeit)

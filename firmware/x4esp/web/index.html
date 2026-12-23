@@ -30,6 +30,8 @@
 <section id="p-programme" hidden>
   <div class="karte"><h2>Zeitprogramme</h2><p id="proghinweis" class="leise"></p><div class="hinweis uhrgrenze" hidden></div>
     <div id="progkanal" class="wahl" role="group" aria-label="Kanal"></div><div id="woche"></div></div>
+  <div class="karte"><h2>Abweichende Einstellwerte</h2><p id="sonderhinweis" class="leise"></p><div id="sonderliste"></div>
+    <div class="knoepfe"><button id="sonder-neu">Abweichung hinzufügen …</button></div></div>
   <div class="karte"><h2>Programme der Schaltuhr lernen</h2><p id="lerntext"></p><div id="lerntage" class="tagreihe"></div>
     <div class="knoepfe"><button id="lernen-ok">Wieder von der Schaltuhr übernehmen</button><button id="lernen-neu" class="zweit">Von vorn lernen</button></div></div>
 </section>
@@ -44,7 +46,7 @@
   <div class="karte"><h2>Wer steuert?</h2><div id="level"></div></div>
   <div class="karte"><h2>Programmmodus</h2><div id="progmodus"></div></div>
   <div class="karte"><h2>Temperaturfühler</h2><p class="leise">Zum Unterscheiden einen Fühler in die Hand nehmen: Sein Wert steigt. Neu angesteckte Fühler erscheinen nach spätestens einer Minute.</p><div id="fuehler"></div></div>
-  <div class="karte"><h2>Einstellungen sichern</h2><p class="leise">Die Datei enthält Zeitprogramme, Programmmodus, Schalter und Codierung. Eingespielt werden nur Zeitprogramme, Programmmodus und Schalter, die Codierung steht zum Nachlesen dabei.</p>
+  <div class="karte"><h2>Einstellungen sichern</h2><p class="leise">Die Datei enthält Zeitprogramme, abweichende Einstellwerte, Programmmodus, Schalter und Codierung. Eingespielt wird alles außer der Codierung, sie steht nur zum Nachlesen dabei.</p>
   <div class="knoepfe"><button id="sich-datei">Als Datei speichern</button><button id="sich-laden" class="zweit">Aus Datei einspielen</button><input id="sich-wahl" type="file" accept=".json,application/json" aria-label="Sicherungsdatei" hidden></div></div>
   <div class="karte"><h2>WLAN</h2><p id="wlantext" role="status"></p><div id="wlannetze"></div><div class="knoepfe"><button id="wlan-neu">Netz hinzufügen …</button></div>
   <h2 style="margin-top:18px">Einrichtungs-WLAN</h2><p id="aptext" class="leise"></p><div class="knoepfe"><button id="ap-auf" class="zweit">10 Minuten öffnen</button></div></div>

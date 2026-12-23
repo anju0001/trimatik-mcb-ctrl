@@ -30,7 +30,7 @@ async function sendeSchalter() {
   const ok = await setzeSchalter(par);
   for (const i in g) if (gedreht[i] === g[i]) delete gedreht[i];
   if (!ok) sag('Nicht übernommen. Es gilt die angezeigte Stellung.');
-  else if (!Object.keys(gedreht).length) sag(Object.keys(g).map(i => `${SCHALTER[i]}: ${schalterText(+i, st.esp_soll.s[i])} übernommen`).join(', '));
+  else if (!Object.keys(gedreht).length) sag(Object.keys(g).map(i => `${SCHALTER[i]}: ${schalterText(+i, st.esp_soll.s[i])} übernommen${abweichend(i) !== null ? `, zurzeit gilt aber die Abweichung ${schalterText(+i, abweichend(i))}` : ''}`).join(', '));
   zeichnePanel();
 }
 async function schaltePumpe(p) {

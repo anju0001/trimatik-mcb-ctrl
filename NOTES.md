@@ -854,3 +854,9 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
 - Feldtest MQTT mit 1.3.0 an der Heizung, nur mitlesend, eine Stunde mit Test-Broker: 27 Anmeldungen, 90 Statusmeldungen, 14 Trennungen, Broker stumm, hängend und
   ausgeschaltet. Jedes Mal von selbst neu verbunden, 0 Busfehler, kein Neustart, kleinster freier Speicher 82,5 kB.
 - 1.3.2 läuft mitlesend an der Heizung. Noch offen: Steuerbetrieb mit 1.3.x, echtes Home Assistant, WLAN-Abriss bei laufendem MQTT.
+
+## Firmware 1.4.0: abweichende Einstellwerte (23.12.2026)
+- Bis zu 8 Einträge legen für Tage und Zeitraum einen anderen Wert auf S1, S2 oder S3 (z. B. Sa 10–14 Uhr Warmwasser 60 °C). Wirkt nur, wenn der ESP die Schalter steuert.
+- Der gespeicherte Sollwert bleibt unberührt: Nach dem Zeitraum, nach einem Neustart außerhalb davon und ohne Uhrzeit gilt er von selbst.
+- Der Kanal Warmwasser wird nicht mitgeschaltet, die Seite warnt bei Lücken: Bei Kanal aus beginnt keine Ladung (außer Codierung 12:01).
+- Nur am PC geprüft (Logiktests, Browsertest gegen den Nachbau). Offen: Steuerbetrieb, dabei eine kurze Abweichung beobachten; ob der Speicher 60 °C im Zeitraum erreicht.

@@ -27,6 +27,7 @@ const diagnose = () => st.cpu_sieht.s[3] >= 6;   // S4-Diagnose: 1F 3n sind dann
 const busStill = () => st.bus.cpu_still_ms > 15000;
 const espSchalter = () => st.steuerung === 1 || st.steuerung === 3;
 const espKanaele = () => st.steuerung === 1 || st.steuerung === 2;
+const abweichend = i => { const z = espSchalter() && st.modus === 'ESP aktiv' ? st.esp_soll.zeit : null; return z && z[i] !== undefined ? z[i] : null; };   // Wert nach Wochenplan statt des Einstellwerts
 const grad = v => v === null || v === undefined ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace('-', '−') + ' °C';
 
 // Betriebsart der Diagnosestellungen (Diagnoseanleitung 5.1.3 und 5.3.2)
@@ -128,7 +129,7 @@ function zeigeSoll() {
         if (f.texte !== texte) { f.sel.replaceChildren(...codes.map(c => h('option', { value: c }, schalterText(i, c)))); f.texte = texte; }
         f.sel.value = wert;
       }
-      f.panel.textContent = esp && st.panel.gueltig && st.panel.s[i] !== wert ? 'Knopf am Panel: ' + schalterText(i, st.panel.s[i]) : '';
+      f.panel.textContent = (abweichend(i) !== null ? `Jetzt gilt ${schalterText(i, abweichend(i))} (Abweichung, Seite „Programme“). ` : '') + (esp && st.panel.gueltig && st.panel.s[i] !== wert ? 'Knopf am Panel: ' + schalterText(i, st.panel.s[i]) : '');
     } else {
       feld.hidden = p === 1 && !mischer();
       const bit = 2 << p, ab = !!((esp ? st.esp_soll : st.cpu_sieht).pumpen & bit);
@@ -252,7 +253,69 @@ function zeigeProgramme() {
   if (!lern.folgt) $('lerntext').textContent += ' Die ESP-Programme sind von Hand geändert und folgen der Schaltuhr nicht.';
   $('lernen-ok').hidden = lern.folgt;
   $('lernen-ok').disabled = espKanaele() && !lern.vollstaendig;
+  zeigeSonder();
 }
+
+// ---------- Abweichende Einstellwerte (Wochenplan für S1 bis S3) ----------
+const liesSonder = t => { const [an, s, c, tage, zeit] = t.split(','), [on, off] = lies(zeit); return { an: an === '1', s: s - 1, c: +c, tage: [...tage].map(x => x - 1), on, off }; };
+const schreibSonder = e => [e.an ? 1 : 0, e.s + 1, e.c, [...e.tage].sort().map(x => x + 1).join(''), uhr(e.on) + '-' + uhr(e.off)].join();
+const tageText = l => { const t = [...l].sort().join(''); return { '0123456': 'täglich', '01234': 'Mo–Fr', '56': 'Sa, So' }[t] || [...t].map(d => TAGE[d]).join(', '); };
+function sonderText(e) { return `${SCHALTER[e.s]} ${schalterText(e.s, e.c)}: ${tageText(e.tage)} ${uhr(e.on)}–${uhr(e.off)}`; }
+// Warmwasser wird nur bereitet, solange der Kanal ein ist. '' = passt
+function warmwasserLuecke(e) {
+  if (e.s !== 2 || !e.c || cod && cod.aktuell && hex(cod.aktuell[2]) & 4) return '';   // Codierung 12: unabhängig vom Programm
+  if (!espKanaele()) return 'Das Warmwasser muss in dieser Zeit auch an der Schaltuhr eingeschaltet sein.';
+  const ein = m => { const d = Math.floor(m / 1440) % 7, t = m % 1440, p = lern.esp[2];
+    return p[d].map(lies).some(([a, b]) => a < b ? t >= a && t < b : t >= a) || p[(d + 6) % 7].map(lies).some(([a, b]) => a > b && t < b); };
+  const lang = (e.off - e.on + 1440) % 1440 || 1440;
+  return e.tage.some(d => { for (let m = 0; m < lang; m++) if (!ein(d * 1440 + e.on + m)) return true; }) ? 'Achtung: Das Zeitprogramm Warmwasser ist in dieser Zeit nicht durchgehend eingeschaltet. Solange es aus ist, beginnt keine Aufheizung.' : '';
+}
+const sonder = () => (lern.sonder || []).map(liesSonder);
+async function sendeSonder(l) {   // immer die ganze Liste
+  try { zeige(await hole('/set', false, { sonder: l.map(schreibSonder).join(';') })); await ladeLernen(); return ''; } catch (e) { return fehlerText(e); }
+}
+function zeigeSonder() {
+  const l = sonder();
+  $('sonderhinweis').textContent = 'Für einen Zeitraum gilt ein anderer Wert als eingestellt, zum Beispiel samstags 10 bis 14 Uhr Warmwasser 60 °C. Danach gilt wieder der Einstellwert. ' +
+    (espSchalter() ? '' : 'Wirkt erst, wenn der ESP die Einstellwerte steuert (Einstellungen).');
+  $('sonder-neu').disabled = l.length >= 8;
+  $('sonderliste').replaceChildren(...l.map((e, i) => h('div', { class: 'kanal' },
+    h('div', {}, sonderText(e), e.an ? null : h('span', { class: 'leise' }, ' (ausgeschaltet)'), e.an && warmwasserLuecke(e) ? h('div', { class: 'leise' }, warmwasserLuecke(e)) : null),
+    h('button', { class: 'zweit', 'aria-label': 'Ändern: ' + sonderText(e), onclick: () => bearbeiteSonder(i) }, 'Ändern …'),
+    h('button', { class: 'zweit', 'aria-label': 'Löschen: ' + sonderText(e), onclick: async () => {
+      if (await frage('Abweichung löschen?', sonderText(e), 'Löschen')) toast(await sendeSonder(sonder().filter(x => schreibSonder(x) !== schreibSonder(e))) || 'Abweichung gelöscht');
+    } }, 'Löschen'))));
+}
+async function bearbeiteSonder(nr) {
+  const alt = nr === undefined ? null : sonder()[nr], e = alt ? { ...alt } : { an: true, s: 2, c: 15, tage: [5], on: 600, off: 840 };
+  const wahl = (id, name, werte, wert) => { const s = h('select', { id }, werte.map(([v, t]) => h('option', { value: v }, t))); s.value = wert; return [h('label', { class: 'feld', for: id }, name, s), s]; };
+  const codes = i => [...Array(16).keys()].map(c => [c, schalterText(i, c)]);
+  const [fs, was] = wahl('so-was', 'Einstellwert', [0, 1, 2].map(i => [i, SCHALTER[i]]), e.s), [fw, wert] = wahl('so-wert', 'Wert in dieser Zeit', codes(e.s), e.c);
+  const an = h('input', { type: 'checkbox', id: 'so-an', checked: e.an }), tagwahl = h('div', { class: 'ed-tage', role: 'group', 'aria-label': 'Tage' }), info = h('p', { class: 'leise', id: 'so-info' });
+  const zeit = (id, name, v) => h('input', { id, type: 'text', inputmode: 'numeric', value: uhr(v), 'aria-label': name, oninput: () => male() });
+  const von = zeit('so-von', 'von', e.on), bis = zeit('so-bis', 'bis', e.off), tage = new Set(e.tage);
+  const stand = () => ({ an: an.checked, s: +was.value, c: +wert.value, tage: [...tage], on: min(von.value), off: min(bis.value) });
+  function male() {
+    const x = stand(), gueltig = !isNaN(x.on) && !isNaN(x.off) && x.on !== x.off;
+    info.textContent = [x.s === 2 && x.c && parseInt(schalterText(2, x.c)) >= 60 ? 'Bei 60 °C und mehr kann das Wasser am Hahn verbrühen.' : '', gueltig ? warmwasserLuecke(x) : '', gueltig && x.on > x.off ? 'Endet am nächsten Morgen.' : ''].filter(Boolean).join(' ');
+    tagwahl.replaceChildren(...TAGE.map((t, d) => h('button', { type: 'button', class: 'zweit', 'aria-pressed': String(tage.has(d)), onclick: () => { if (!tage.delete(d)) tage.add(d); male(); } }, t)));
+  }
+  was.onchange = () => { const i = +was.value; wert.replaceChildren(...codes(i).map(([v, t]) => h('option', { value: v }, t))); wert.value = i === 2 ? 15 : st.esp_soll.s[i]; male(); };
+  wert.onchange = male;
+  male();
+  if (await dialog(alt ? 'Abweichung ändern' : 'Neue Abweichung', [h('div', { class: 'formular' }, fs, fw), h('p', { style: 'margin:14px 0 0' }, 'An diesen Tagen:'), tagwahl, h('div', { class: 'zeitraum' }, von, 'bis', bis),
+    h('p', { style: 'margin:14px 0 0' }, h('label', { for: 'so-an' }, an, ' Eingeschaltet')), info], 'Speichern', async () => {
+    const x = stand();
+    if (!x.tage.length) return 'Bitte mindestens einen Tag wählen.';
+    if (isNaN(x.on) || isNaN(x.off) || x.on === 1440) return 'Bitte Uhrzeiten als hh:mm eingeben, von 00:00 bis 24:00.';
+    if (x.on === x.off) return 'Anfang und Ende müssen verschieden sein.';
+    const l = sonder(), i = alt ? l.findIndex(y => schreibSonder(y) === schreibSonder(alt)) : l.length;
+    if (i < 0) return 'Die Abweichung wurde inzwischen woanders geändert. Bitte abbrechen und neu öffnen.';
+    l[i] = x;
+    return sendeSonder(l);
+  })) toast('Abweichung gespeichert');
+}
+$('sonder-neu').onclick = () => bearbeiteSonder();
 async function ladeLernen() { try { lern = await hole('/lernen'); zeigeProgramme(); if (st) zeichnePanel(); } catch (e) { offline(e); } }
 async function bearbeite(tag) {
   const orig = st.progmodus === 'Original', max = orig ? 4 : 10, kanal = kanalNr;
@@ -646,7 +709,7 @@ async function ladeLog() {
 }
 
 // ---------- Rahmen ----------
-const SEITEN = { uebersicht: ['Übersicht', ladeLernen], programme: ['Programme', ladeLernen], verlauf: ['Verlauf', () => { maleVerlauf(); return ladeVerlauf(); }], meldungen: ['Meldungen', () => ladeMeldungen()],
+const SEITEN = { uebersicht: ['Übersicht', ladeLernen], programme: ['Programme', async () => { if (!cod) await ladeCodierung(); return ladeLernen(); }], verlauf: ['Verlauf', () => { maleVerlauf(); return ladeVerlauf(); }], meldungen: ['Meldungen', () => ladeMeldungen()],
   einstellungen: ['Einstellungen', () => { ladeWlan(); ladeMqtt(); ladeUpdate(); }], codierung: ['Codierung', () => ladeCodierung()], buslog: ['Buslog', ladeLog] };
 function zeige(neu, erzwingen) {
   st = neu;
@@ -780,10 +843,11 @@ function rueckfallListe() {
   const l = abweichungen(), n = lern ? lern.tage.filter(t => t.bekannt && !t.unklar).length : 0;
   return [l.length ? h('p', {}, 'Dann gelten Panel und Schaltuhr. Diese Unterschiede vorher angleichen, die Liste aktualisiert sich:') : h('p', {}, 'Dann gelten Panel und Schaltuhr. Im Moment stimmen sie mit dem ESP überein.'),
     l.length ? h('ul', { id: 'rf-liste' }, l.map(x => h('li', {}, x))) : null,
-    espKanaele() ? h('p', { class: 'leise' }, `Verglichen ist nur der jetzige Zustand. Die Zeiten in der Schaltuhr kann der ESP nicht lesen (${n} von 7 Tagen gelernt): bitte dort nachsehen.` + (st.progmodus === 'Erweitert' ? ' Zeiträume über Mitternacht oder mehr als 4 am Tag kann die Schaltuhr nicht.' : '') + ' Von Hand geschaltete Kanäle gehen verloren.') : null].filter(Boolean);
+    espKanaele() ? h('p', { class: 'leise' }, `Verglichen ist nur der jetzige Zustand. Die Zeiten in der Schaltuhr kann der ESP nicht lesen (${n} von 7 Tagen gelernt): bitte dort nachsehen.` + (st.progmodus === 'Erweitert' ? ' Zeiträume über Mitternacht oder mehr als 4 am Tag kann die Schaltuhr nicht.' : '') + ' Von Hand geschaltete Kanäle gehen verloren.') : null,
+    espSchalter() && lern && sonder().some(e => e.an) ? h('p', { class: 'leise' }, 'Die abweichenden Einstellwerte (Seite „Programme“) kann das Panel nicht: Dann gilt durchgehend die Stellung der Knöpfe.') : null].filter(Boolean);
 }
 async function frageRueckfall(titel, oben, ok, pruefen) {
-  if (espKanaele()) await ladeLernen();
+  if (st.steuerung) await ladeLernen();
   return frageLive(titel, oben, rueckfallListe, ok, pruefen);
 }
 async function frageLive(titel, oben, liste, ok, pruefen) {   // liste() wird jede Sekunde neu gefragt
@@ -893,7 +957,7 @@ $('sich-datei').onclick = async () => {
     const [l, c, s] = [await hole('/lernen'), await hole('/codierung'), await hole('/status.json')];
     const schalter = [...s.esp_soll.s];
     if (schalter[3] > 5) return toast('Bitte zuerst die Diagnose beenden (S4).');
-    datei(`trimatik_einstellungen_${heute()}.json`, JSON.stringify({ art: 'trimatik-x4-einstellungen', version: 1, datum: heute(), progmodus: s.progmodus, programme: l.esp, schalter, pumpen: s.esp_soll.pumpen, codierung_nur_info: c.aktuell }, null, 1), 'application/json');
+    datei(`trimatik_einstellungen_${heute()}.json`, JSON.stringify({ art: 'trimatik-x4-einstellungen', version: 1, datum: heute(), progmodus: s.progmodus, programme: l.esp, sonder: l.sonder, schalter, pumpen: s.esp_soll.pumpen, codierung_nur_info: c.aktuell }, null, 1), 'application/json');
   } catch (e) { toast(fehlerText(e)); }
 };
 // Erst alles prüfen, dann senden. '' = in Ordnung
@@ -905,11 +969,13 @@ function pruefeSicherung(d) {
   const liste = (l, n, f) => Array.isArray(l) && l.length === n && l.every(f);
   if (!orig && d.progmodus !== 'Erweitert' || !liste(d.programme, 4, k => liste(k, 7, t => Array.isArray(t) && t.length <= (orig ? 4 : 10) && t.every(zeitOk)))) return 'Die Zeitprogramme in der Datei sind beschädigt.';
   if (!liste(d.schalter, 6, (v, i) => Number.isInteger(v) && v >= 0 && v <= (i === 3 ? 5 : 15)) || ![0, 2, 4, 6].includes(d.pumpen)) return 'Die Schalterstellungen in der Datei sind beschädigt.';
+  // fehlt in Sicherungen vor 1.4
+  if (d.sonder !== undefined && !(Array.isArray(d.sonder) && d.sonder.length <= 8 && d.sonder.every(x => typeof x === 'string' && /^[01],[123],(\d|1[0-5]),[1-7]{1,7},\d\d:\d\d-\d\d:\d\d$/.test(x) && (([a, b]) => !isNaN(a) && !isNaN(b) && a !== b && a < 1440)(lies(x.split(',')[4])))) ) return 'Die Abweichungen in der Datei sind beschädigt.';
   return '';
 }
 async function spieleEin(d) {
   const mitSchaltern = espSchalter();
-  if (!await frage('Einstellungen einspielen?', `Sicherung vom ${d.datum}: Die jetzigen Zeitprogramme im ESP werden ersetzt. ` + (mitSchaltern ? 'Auch die Schalterstellungen gelten danach sofort.' : 'Die Schalter bleiben unverändert, weil der ESP sie gerade nicht steuert.') + ' Die Codierung wird nicht geändert.', 'Einspielen')) return;
+  if (!await frage('Einstellungen einspielen?', `Sicherung vom ${d.datum}: Die jetzigen Zeitprogramme im ESP werden ersetzt${d.sonder ? ', ebenso die abweichenden Einstellwerte' : ''}. ` + (mitSchaltern ? 'Auch die Schalterstellungen gelten danach sofort.' : 'Die Schalter bleiben unverändert, weil der ESP sie gerade nicht steuert.') + ' Die Codierung wird nicht geändert.', 'Einspielen')) return;
   try {
     await hole('/set', false, { progmodus: 'erweitert' });   // nimmt jede Tagesgruppe an, der gesicherte Modus folgt am Schluss
     for (let k = 0; k < 4; k++) {
@@ -917,10 +983,11 @@ async function spieleEin(d) {
       d.programme[k].forEach((t, i) => (gruppen[t.join(',')] = gruppen[t.join(',')] || []).push(i + 1));
       for (const [zeiten, tage] of Object.entries(gruppen)) await hole('/set', false, { prog: k, tage: tage.join(''), zeiten });
     }
+    if (d.sonder) await hole('/set', false, { sonder: d.sonder.join(';') });
     if (d.progmodus === 'Original') await hole('/set', false, { progmodus: 'original' });
     if (mitSchaltern) await hole('/set', false, { ...Object.fromEntries(d.schalter.map((v, i) => ['s' + (i + 1), v])), pumpen: d.pumpen.toString(16) });
     const l = await hole('/lernen');
-    toast(JSON.stringify(l.esp) === JSON.stringify(d.programme) ? 'Einstellungen eingespielt und geprüft' : 'Eingespielt, aber die Programme weichen ab. Bitte prüfen.');
+    toast(JSON.stringify(l.esp) === JSON.stringify(d.programme) && (!d.sonder || JSON.stringify(l.sonder) === JSON.stringify(d.sonder)) ? 'Einstellungen eingespielt und geprüft' : 'Eingespielt, aber die Programme weichen ab. Bitte prüfen.');
   } catch (e) { toast('Nicht vollständig eingespielt: ' + fehlerText(e)); }
   ladeLernen(); ladeStatus();
 }

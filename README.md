@@ -5,7 +5,7 @@
 > Details und was man noch selbst löten muss: [Platinen abzugeben](#platinen-abzugeben).
 
 > [!NOTE]
-> **Stand 19.12.2026, Firmware 1.2.1: Das Board ist voll einsatzbereit** und in einer echten Heizung eingebaut. Dort liest es bisher
+> **Stand 23.12.2026, Firmware 1.4.0: Das Board ist voll einsatzbereit** und in einer echten Heizung eingebaut. Dort liest es bisher
 > mit; die Übernahme von Schaltern und Zeitprogrammen ist an einer Test-Regelung im Dauerlauf erprobt (19,5 Stunden ohne Neustart und
 > ohne Busfehler), an der laufenden Heizung steht sie noch aus. Das optionale Display wird von der Firmware noch nicht unterstützt.
 >
@@ -53,6 +53,8 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
 - **Zeitprogramme im ESP:** bis zu 10 Zeiträume pro Tag und Kanal, Tage frei kombinierbar, auch über Mitternacht;
   Uhrzeit per NTP, auf Wunsch mit batteriegepufferter Uhr (RTC) an J3, dann stimmt sie auch nach einem Stromausfall ohne
   Internet. Alternativ ein Modus, der genau dem Modell der Original-Schaltuhr entspricht.
+- **Andere Einstellwerte zu festen Zeiten** (ab 1.4.0, noch nicht an einer Regelung erprobt): zum Beispiel samstags 10 bis 14 Uhr Warmwasser
+  60 °C, danach gilt wieder der normale Wert. Auch für die Raumtemperatur normal und reduziert.
 - **Programme der Schaltuhr lernen:** Der ESP merkt sich je Wochentag, wann die Uhr schaltet, und übernimmt fertig gelernte Tage in seine
   eigenen Programme. Nach etwa einer Woche kennt er sie alle; wer sie von Hand ändert, behält seine Fassung.
 - **Sanfter Wechsel:** Beim Umschalten auf den ESP gelten die Einstellungen weiter, die gerade am Bedienfeld stehen.

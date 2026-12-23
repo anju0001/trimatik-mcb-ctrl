@@ -82,6 +82,29 @@ static void zeitplan() {
   g.day[2].w[0] = {0, 1440};
   CHECK(activeAt(g, 2, 0) && activeAt(g, 2, 1439) && !activeAt(g, 3, 0));
 }
+static void abweichungen() {
+  using namespace prog;
+  Sonder l[SONDER] = {};
+  uint8_t c[6];
+  auto code = [&](int s, int d, int m) { sonderCodes(l, d, m, c); return (int)c[s]; };
+  CHECK(!sonderLesen("1,3,15,6,10:00-14:00", l));             // Sa Warmwasser 60 °C
+  CHECK(code(2, 5, 599) == KEIN_WERT && code(2, 5, 600) == 15 && code(2, 5, 839) == 15 && code(2, 5, 840) == KEIN_WERT);
+  CHECK(code(2, 4, 700) == KEIN_WERT && code(2, 6, 700) == KEIN_WERT && code(0, 5, 700) == KEIN_WERT && c[3] == KEIN_WERT && c[4] == KEIN_WERT && c[5] == KEIN_WERT);
+  CHECK(sonderLesen("1,3,15,6,10:00-14:00;1,3,9,67,13:59-15:00", l) && code(2, 5, 700) == 15);   // überschneidet sich: alte Liste bleibt
+  CHECK(!sonderLesen("1,3,15,6,10:00-14:00;1,3,9,67,14:00-15:00;1,1,9,6,10:00-14:00;0,3,1,6,11:00-12:00", l));   // aneinander, anderer Schalter, aus
+  CHECK(code(2, 5, 839) == 15 && code(2, 5, 840) == 9 && code(0, 5, 600) == 9 && code(2, 5, 690) == 15);
+  CHECK(!sonderLesen("1,3,0,7,22:00-06:00", l));              // So auf Mo über Mitternacht und Wochenende, Wert 0 = aus
+  CHECK(code(2, 6, 1319) == KEIN_WERT && code(2, 6, 1320) == 0 && code(2, 0, 359) == 0 && code(2, 0, 360) == KEIN_WERT && code(2, 6, 100) == KEIN_WERT);
+  CHECK(sonderLesen("1,3,0,7,22:00-06:00;1,3,9,1,05:59-07:00", l) && !sonderLesen("1,3,0,7,22:00-06:00;1,3,9,1,06:00-07:00", l));
+  CHECK(!sonderLesen("1,2,3,1234567,00:00-24:00", l) && code(1, 3, 0) == 3 && code(1, 6, 1439) == 3);
+  CHECK(sonderLesen("1,2,3,1,00:00-24:00;1,2,4,1,12:00-13:00", l) && !sonderLesen("1,2,3,1,00:00-24:00;1,2,4,2,00:00-13:00", l));
+  for (const char *x : {"1", "2,3,15,6,10:00-14:00", "1,4,15,6,10:00-14:00", "1,0,15,6,10:00-14:00", "1,3,16,6,10:00-14:00", "1,3,-1,6,10:00-14:00", "1,3,15,,10:00-14:00", "1,3,15,8,10:00-14:00",
+                        "1,3,15,6,10:00-10:00", "1,3,15,6,24:00-06:00", "1,3,15,6,10:60-14:00", "1,3,15,6,10:00-24:01", "1,3,15,6,10:00-14:00;", "1,3,15,6,10:00-14:00x", ";"}) CHECK(sonderLesen(x, l));
+  CHECK(code(1, 1, 5) == 4);                                  // nach allen Ablehnungen unverändert
+  CHECK(!sonderLesen("1,1,1,1,01:00-02:00;1,1,1,1,02:00-03:00;1,1,1,1,03:00-04:00;1,1,1,1,04:00-05:00;1,1,1,1,05:00-06:00;1,1,1,1,06:00-07:00;1,1,1,1,07:00-08:00;1,1,1,1,08:00-09:00", l) && code(0, 0, 539) == 1);
+  CHECK(sonderLesen("1,1,1,1,01:00-02:00;1,1,1,1,02:00-03:00;1,1,1,1,03:00-04:00;1,1,1,1,04:00-05:00;1,1,1,1,05:00-06:00;1,1,1,1,06:00-07:00;1,1,1,1,07:00-08:00;1,1,1,1,08:00-09:00;1,1,1,1,09:00-10:00", l));
+  CHECK(!sonderLesen("", l) && code(0, 0, 100) == KEIN_WERT);
+}
 static void wlanListe() {
   using namespace wlanl;
   std::string lang(33, 'x'), pw64(64, 'p');
@@ -152,5 +175,6 @@ int main() {
   stoerbytes();
   rtcZeit();
   zeitplan();
+  abweichungen();
   puts("Logiktests ok");
 }

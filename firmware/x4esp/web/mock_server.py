@@ -15,7 +15,7 @@ ST0 = {"modus": "ESP aktiv", "steuerung": 1, "steuerung_text": "Vollsteuerung", 
        "rtc": "keine", "rtc_info": {"zeit": 1797600000, "abweichung_ms": -340, "gemessen": 1797598800, "batterie": "ungeprueft", "batterie_zeit": 0}, "relais": True, "halten": 70, "zeit": "Fr 14:05", "progmodus": "Erweitert",
        "panel": {"gueltig": True, "s": [7, 9, 0, 4, 8, 5], "pumpen": 0, "bursts": 73},
        "cpu_sieht": {"s": [7, 9, 10, 2, 9, 4], "pumpen": 0, "kanal": "DD", "kanal_quelle": "ESP-Programm", "hand_kanal": "00"},
-       "esp_soll": {"s": [7, 9, 10, 2, 9, 4], "pumpen": 0}, "uhr": {"7F": "80", "45": "FF"},
+       "esp_soll": {"s": [7, 9, 10, 2, 9, 4], "zeit": [None] * 6, "pumpen": 0}, "uhr": {"7F": "80", "45": "FF"},
        "cpu": {"25": "C5", "26": "CB", "2F": "00", "31": "EE", "32": "FF", "33": "8F", "35": "60", "37": "FF", "3A": "8F"},
        "led": {"gruen": 1, "rot": 0, "stoerung": False, "rot_blinkt": False},
        "bus": {"cpu_bytes": 9620, "uhr_bytes": 1360, "cpu_fehler": 0, "uhr_fehler": 0, "cpu_still_ms": 120, "antworten": 1200, "unbeantwortet": 0,
@@ -27,7 +27,7 @@ S = {}
 
 def reset():
     S.update(st=copy.deepcopy(ST0), verlauf=True, ausfall=False, sets=[],
-             prog=[[["06:00-22:00"] for _ in range(7)] for _ in range(4)],
+             sonder=[], prog=[[["06:00-22:00"] for _ in range(7)] for _ in range(4)],
              meld=[{"id": 2, "zeit": "Fr 13:58", "ms": 99, "art": "Fehler", "quittiert": False, "anzahl": 3, "text": "Regelung meldet Fehler 58 (Sensor 5, Unterbrechung)."},
                    {"id": 1, "zeit": "--", "ms": 15606, "art": "Hinweis", "quittiert": False, "text": "ESP steuert jetzt: Vollsteuerung. <b>kein HTML</b>"}],
              cod={"aktuell": ["A8", "11", "60", "80"], "stand": 1797500000, "sicherung": ["A8", "11", "68", "80"], "gesichert": 1797000000}, pw=None, token=None, schreib=None, zurueck=None,
@@ -42,6 +42,26 @@ def zeitraum(z):
     a, b = z.split("-")
     f = lambda t: int(t[:2]) * 60 + int(t[3:])
     return f(a), f(b)
+
+
+def fenster(e):
+    """Minuten der Woche, in denen eine Abweichung gilt (wie zeitplan.h)"""
+    a, b = zeitraum(e.split(",")[4])
+    return {((int(d) - 1) * 1440 + a + m) % 10080 for d in e.split(",")[3] for m in range((b - a) % 1440 or 1440)}
+
+
+def abweichung():
+    st = S["st"]
+    tag, _, zeit = st["zeit"].partition(" ")
+    jetzt = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].index(tag) * 1440 + int(zeit[:2]) * 60 + int(zeit[3:]) if zeit else -1
+    neu = [None] * 6
+    for e in S["sonder"]:
+        if e[0] == "1" and jetzt in fenster(e): neu[int(e[2]) - 1] = int(e.split(",")[2])
+    aktiv = st["steuerung"] in (1, 3) and st["modus"] == "ESP aktiv"
+    for i in range(3):
+        if aktiv and (neu[i] is not None or st["esp_soll"]["zeit"][i] is not None): st["cpu_sieht"]["s"][i] = st["esp_soll"]["s"][i] if neu[i] is None else neu[i]
+    st["esp_soll"]["zeit"] = neu
+    return st
 
 
 def setze(q):
@@ -90,6 +110,12 @@ def setze(q):
         elif orig and any(a > b for a, b in map(zeitraum, z)): err = "Originalmodus: AUS muss nach AN liegen"
         else:
             for d in q["tage"]: S["prog"][int(q["prog"])][int(d) - 1] = z
+    if "sonder" in q:
+        l = [x for x in q["sonder"].split(";") if x]
+        an = [x for x in l if x[0] == "1"]
+        if len(l) > 8: err = "Hoechstens 8 Abweichungen"
+        elif any(a[2] == b[2] and fenster(a) & fenster(b) for i, a in enumerate(an) for b in an[:i]): err = "Zwei Abweichungen fuer denselben Einstellwert ueberschneiden sich"
+        else: S["sonder"] = l
     if "progmodus" in q:
         if q["progmodus"] == "original" and any(a > b for k in S["prog"] for d in k for a, b in map(zeitraum, d)):
             err = "Diese Programme passen nicht ins Uhrmodell (max. 4 Zeitraeume, 0-24 Uhr): HK A Sa"
@@ -230,7 +256,7 @@ class H(BaseHTTPRequestHandler):
     def befehl(self, q, pfad):
         if pfad == "/set":
             e = setze(q)
-            return self.out(e, "text/plain", 409) if e else self.out(S["st"])
+            return self.out(e, "text/plain", 409) if e else self.out(abweichung())
         if pfad == "/codierung":
             if "sichern" in q:
                 if not S["cod"]["aktuell"]: return self.out("Codierung noch nicht vollständig empfangen", "text/plain", 409)
@@ -275,13 +301,13 @@ class H(BaseHTTPRequestHandler):
             self.close_connection = True
             return
         if u.path == "/": return self.out(bw.page(), "text/html")
-        if u.path == "/status.json": return self.out(S["st"])
+        if u.path == "/status.json": return self.out(abweichung())
         if u.path == "/set" or {"quittieren", "loeschen", "sichern"} & set(q): return self.out("Nur per POST", "text/plain", 405)
         if u.path == "/setup": return self.out(bw.read("setup.html"), "text/html")
         if u.path in ("/meldungen", "/codierung", "/wlan", "/mqtt", "/update"): return self.befehl({}, u.path)
         if u.path == "/lernen":
             return self.out({"progmodus": S["st"]["progmodus"], "folgt": S.get("folgt", True), "vollstaendig": False, "tage": [{"bekannt": d < 3, "unklar": d == 4, "abweichend": d == 1, "bestaetigt": 1, "gesehen": 100 if d < 3 else 0} for d in range(7)],
-                             "gelernt": [[[]] * 7] * 4, "beobachtet": [[[]] * 7] * 4, "esp": S["prog"]})
+                             "gelernt": [[[]] * 7] * 4, "beobachtet": [[[]] * 7] * 4, "esp": S["prog"], "sonder": S["sonder"]})
         if u.path == "/verlauf_roh":
             S["roh"] = S.get("roh", 0) + 1
             if S["roh"] == 2:   # eine Störung: Die Seite muss es wiederholen

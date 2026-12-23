@@ -12,7 +12,7 @@ static uint32_t still = 100;
 static bool panel = true, codOk = false, uhr = true;
 static control::Level lv = control::Level::Aus;
 static control::Mode md = control::Mode::Bypass;
-static control::Effective ef = {{7, 9, 6, 1, 3, 5}, 0, 0x11, {}, 0, 0, false};
+static control::Effective ef = {{7, 9, 6, 1, 3, 5}, 0, 0x11, {}, {}, 0, 0, false};
 control::Guard::Guard() {}
 control::Guard::~Guard() {}
 control::Mode control::mode() { return md; }

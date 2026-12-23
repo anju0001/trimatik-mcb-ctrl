@@ -113,6 +113,8 @@ static String statusJson() {
        ",\"kanal_quelle\":" + jstr(e.kanalFromProg ? "ESP-Programm" : "Schaltuhr") + ",\"hand_kanal\":\"" + hex2(e.ovKanalMask) + "\"}";
   j += ",\"esp_soll\":{\"s\":[";
   for (int i = 0; i < 6; i++) j += String(i ? "," : "") + e.espS[i];
+  j += "],\"zeit\":[";
+  for (int i = 0; i < 6; i++) j += String(i ? "," : "") + (e.zeitS[i] == prog::KEIN_WERT ? String("null") : String(e.zeitS[i]));
   j += "],\"pumpen\":" + String(e.espPumps) + "}";
   j += ",\"uhr\":{";
   bool first = true;
@@ -313,7 +315,7 @@ static String learnJson() {
   }
   j += "],\"esp\":[";
   for (int c = 0; c < prog::CHANNELS; c++) j += String(c ? "," : "") + progJson(prog::get(c));
-  return j + "]}";
+  return j + "],\"sonder\":" + prog::sonderJson() + "}";
 }
 static void handleLearn() { sendJson(learnJson()); }
 
@@ -415,6 +417,11 @@ static String applySet() {
     else if (!ok) err = "Programm: zeiten=hh:mm-hh:mm[,…] (max. " + String(prog::WINDOWS) + ")";
     else if (!prog::setDays(v, mask, w, n, &why)) err = why;
     else learn::ownPrograms();
+  }
+  // Abweichende Einstellwerte, immer die ganze Liste: /set?sonder=<an>,<Schalter 1..3>,<Code>,<Tage>,<hh:mm-hh:mm>;…  (leer = keine)
+  if (server.hasArg("sonder")) {
+    String why;
+    if (!prog::setSonder(server.arg("sonder"), &why)) err = why;
   }
   if (server.hasArg("progmodus")) {
     String why;

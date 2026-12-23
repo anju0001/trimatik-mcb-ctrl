@@ -1,4 +1,4 @@
-# X4-Board-Firmware (Version 1.3.2, Stand 20.12.2026)
+# X4-Board-Firmware (Version 1.4.0, Stand 23.12.2026)
 
 ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`). Grundlagen:
 `../../hardware/schaltplan/esp32_x3_schaltplan.md` (Pflichtregeln aus der Hardware) und `../../BUSPROTOKOLL.md`.
@@ -19,7 +19,7 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 | `matrix.*` | Zeilen-Interrupts, Spalten 0,6 ms nach der Flanke abtasten, zwei gleiche Bursts -> Panelwerte S1–S6 + Pumpen |
 | `bus.*` | UART1 (CPU) / UART2 (Uhr), Parser, Zwischenspeicher der Uhr-Antworten und CPU-Meldungen; im ESP-Betrieb sofort antworten und an die Uhr weiterreichen |
 | `control.*` | Betriebsarten Start -> Bypass -> Übernahme vorbereiten -> ESP aktiv / JP1 gezogen / gesperrt; Steuerungslevel; Sollwerte; Hinweise bei Bedienung am Original; Prüfungen |
-| `prog.*` | Zeitprogramme der 4 Kanäle, NTP |
+| `prog.*`, `zeitplan.h` | Zeitprogramme der 4 Kanäle, abweichende Einstellwerte, NTP |
 | `learn.*` | Programme der Schaltuhr aus ihrem Kanalbyte lernen |
 | `notice.*` | Meldungen (Hinweis/Fehler) für „!“ am Display und Web |
 | `texts.*` | Klartexte für Schalterstellungen, Kanäle, Pumpen |
@@ -98,6 +98,11 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
     (Sa 22:00–06:00 endet am Sonntag früh).
   - Wechsel Erweitert -> Original nur, wenn alle Programme ins Uhrmodell passen; sonst Ablehnung mit Liste (Kanal/Tag),
     nie stilles Kürzen.
+- **Abweichende Einstellwerte** (`zeitplan.h`, Seite „Programme“, noch nicht am Board erprobt): bis zu 8 Einträge, je einer legt für Tage und Zeitraum einen anderen Wert auf
+  S1, S2 oder S3, z. B. Sa 10:00–14:00 Warmwasser 60 °C. Der Einstellwert wird nie überschrieben und gilt danach wieder, ebenso ohne gültige
+  Uhrzeit. Wirkt nur, wenn der ESP die Schalter steuert (Level 1 oder 3), im Bypass gilt der Knopf am Panel. Überschneidungen beim selben
+  Einstellwert werden abgelehnt. Unabhängig vom Programmmodus. Das Warmwasserprogramm muss in dieser Zeit ein sein (die Seite warnt sonst), außer bei
+  Codierung 12:01. Gespeichert ist die Knopfstellung (0–15), nicht die Temperatur: Mit Codierung 23:01 bedeutet dieselbe Stellung 20 °C mehr.
 - **Uhrprogramme lernen** (`learn.*`, `lernlogik.h`): Der ESP beobachtet das Kanalbyte der Uhr (0F 45, ≈ alle 1,7 s) in jedem Level und
   merkt sich je Wochentag, wann welcher Kanal ein ist (Schritte von 5 min). Teilwissen bleibt über Neustarts erhalten, Lücken bis 1 h zählen als
   gesehen, wenn die Uhr davor und danach gleich stand. Ein ganz gesehener Tag ist gelernt (alle: etwa 7 Tage). > 4 Zeiträume = „unklar“
@@ -214,6 +219,8 @@ stehen und lässt sich dort löschen. Test: `test_host/run_mqtt.sh`.
   `kanal_maske=<hex>&kanal=<hex>`, `frei=kanal` (409, wenn der Teil nicht vom ESP gesteuert wird)
 - `/set?prog=<0..3>&tage=12345&zeiten=05:30-07:00,17:00-21:00` (Kanal 0 HK A, 1 HK B, 2 WW, 3 Zirk.; Tage 1 = Mo … 7 = So;
   max. 10 Zeiträume je Tag, Tage beliebig kombinierbar, leer = aus)
+- `/set?sonder=1,3,15,6,10:00-14:00;…`: abweichende Einstellwerte, immer die ganze Liste: an (0/1), Schalter 1–3, Stellung 0–15, Tage, Zeitraum; leer = keine.
+  `esp_soll.zeit` in `/status.json` nennt die jetzt geltenden, `/lernen` die Liste
 - `/set?progmodus=original|erweitert`
 - `/lernen`: Programmmodus, Lernstand je Tag, gelernte und aktuelle ESP-Programme; `/set?lernen=uebernehmen|zuruecksetzen`
 
