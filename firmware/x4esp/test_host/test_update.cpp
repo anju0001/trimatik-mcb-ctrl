@@ -1,4 +1,4 @@
-// src/update.cpp mit einer echt signierten Datei: run_update.sh
+// src/web_update.cpp mit einer echt signierten Datei: run_update.sh
 #include <cassert>
 #include <fstream>
 #include <functional>
@@ -16,7 +16,7 @@ struct Neustart {};
 #define heap_caps_malloc(n, c) malloc(n)
 static int xTaskCreatePinnedToCore(void (*f)(void *), const char *, int, void *, int, void *, int) { auftrag = [f] { f(nullptr); }; return pdPASS; }
 static uint32_t min(uint32_t a, uint32_t b) { return a < b ? a : b; }
-#include "../src/update.cpp"
+#include "../src/web_update.cpp"
 uint32_t T = 1000;
 int sperre = 0, otaFehlerBei = 0;
 bool umgeschaltet = false;
