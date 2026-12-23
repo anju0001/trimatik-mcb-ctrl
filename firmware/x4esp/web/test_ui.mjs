@@ -318,6 +318,8 @@ try {
   pruefe('Logfilter', await js(`document.querySelector('#log').textContent.split('\\n').every(z=>z.includes('1F 25'))`));
   // Umstellen auf den ESP übernimmt die Knöpfe am Panel, nicht alte Sollwerte
   await mock({ reset: true, steuerung: 0, modus: 'Bypass (mitlesen)', 'panel.s': [7, 9, 6, 1, 3, 5], 'esp_soll.s': [7, 9, 1, 2, 8, 4] }); await groesse(1100, 800, false); await neu('einstellungen'); await bis('Mitlesen mit alten Sollwerten', `st&&st.steuerung===0&&st.esp_soll.s[2]===1&&!!document.querySelector('#level input')`);
+  await js(`URL.createObjectURL=b=>{b.text().then(t=>window.__sich=t);return 'blob:test'};HTMLAnchorElement.prototype.click=function(){};document.querySelector('#sich-datei').click()`);
+  await bis('Sicherung beim Mitlesen nimmt das Panel', `!!window.__sich&&JSON.parse(window.__sich).schalter.join()==='7,9,6,1,3,5'`);
   await js(`document.querySelector('#level input[value="1"]').click()`); await bis('Übernahme gezeigt', `document.querySelector('#dlg').open&&!!document.querySelector('#ue-liste')`);
   pruefe('Werte vom Panel genannt', await js(`(()=>{const t=document.querySelector('#dlg-inhalt').textContent;return t.includes('Warmwasser: 42 °C')&&t.includes('Programmwahl: Normal/Abschalt')&&t.includes('Neigung: 0,7')&&t.includes('Niveau: +3')&&t.includes('Heizkreispumpe: Automatik')&&t.includes('von 7 Tagen')&&!document.querySelector('#ue-lernen')})()`), await js(`document.querySelector('#dlg-inhalt').textContent`)); await bild('uebernahme');
   await mock({ 'panel.s': [7, 9, 7, 1, 3, 5] }); await bis('Knopf gedreht, Liste folgt', `document.querySelector('#ue-liste').textContent.includes('Warmwasser: 44 °C')`);

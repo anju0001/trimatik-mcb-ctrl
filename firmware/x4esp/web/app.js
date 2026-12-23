@@ -965,9 +965,11 @@ $('fw-weg').onclick = async () => { if (!await expertenToken()) return; try { up
 $('sich-datei').onclick = async () => {
   try {
     const [l, c, s] = [await hole('/lernen'), await hole('/codierung'), await hole('/status.json')];
-    const schalter = [...s.esp_soll.s];
+    const esp = s.steuerung === 1 || s.steuerung === 3, soll = esp ? s.esp_soll : s.panel;   // steuert der ESP die Schalter nicht, gilt das Panel
+    if (!esp && !s.panel.gueltig) return toast('Die Stellungen am Panel sind gerade nicht lesbar. Bitte gleich noch einmal versuchen.');
+    const schalter = [...soll.s];
     if (schalter[3] > 5) return toast('Bitte zuerst die Diagnose beenden (S4).');
-    datei(`trimatik_einstellungen_${heute()}.json`, JSON.stringify({ art: 'trimatik-x4-einstellungen', version: 1, datum: heute(), progmodus: s.progmodus, programme: l.esp, sonder: l.sonder, schalter, pumpen: s.esp_soll.pumpen, codierung_nur_info: c.aktuell }, null, 1), 'application/json');
+    datei(`trimatik_einstellungen_${heute()}.json`, JSON.stringify({ art: 'trimatik-x4-einstellungen', version: 1, datum: heute(), progmodus: s.progmodus, programme: l.esp, sonder: l.sonder, schalter, pumpen: soll.pumpen & 6, codierung_nur_info: c.aktuell }, null, 1), 'application/json');
   } catch (e) { toast(fehlerText(e)); }
 };
 // Erst alles prüfen, dann senden. '' = in Ordnung
