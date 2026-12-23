@@ -196,6 +196,7 @@ void setLevel(Level l) {
     SwStore x = sw;
     if (uebernahme::vomPanel(p.valid, p.tMs, millis(), p.s, p.pumps, x.s, &x.pumps)) {
       diagBack = -1;
+      x.valid = 1;   // uebernommen: startArming() darf das nicht noch einmal mit dem Panel ueberschreiben
       portENTER_CRITICAL(&mux);
       sw = x;
       portEXIT_CRITICAL(&mux);
