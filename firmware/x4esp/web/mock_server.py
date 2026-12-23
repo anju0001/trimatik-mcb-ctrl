@@ -14,7 +14,8 @@ spec.loader.exec_module(bw)
 ST0 = {"modus": "ESP aktiv", "steuerung": 1, "steuerung_text": "Vollsteuerung", "fehler": "", "meldungen_offen": 2, "meldung_fehler": True,
        "rtc": "keine", "rtc_info": {"zeit": 1797600000, "abweichung_ms": -340, "gemessen": 1797598800, "batterie": "ungeprueft", "batterie_zeit": 0}, "relais": True, "halten": 70, "zeit": "Fr 14:05", "progmodus": "Erweitert",
        "panel": {"gueltig": True, "s": [7, 9, 0, 4, 8, 5], "pumpen": 0, "bursts": 73},
-       "cpu_sieht": {"s": [7, 9, 10, 2, 9, 4], "pumpen": 0, "kanal": "DD", "kanal_quelle": "ESP-Programm", "hand_kanal": "00"},
+       "cpu_sieht": {"s": [7, 9, 10, 2, 9, 4], "pumpen": 0, "kanal": "DD", "kanal_quelle": "ESP-Programm", "hand_kanal": "00", "hand_wert": "00"},
+       "warmwasser_jetzt": {"aktiv": False, "code": 10},
        "esp_soll": {"s": [7, 9, 10, 2, 9, 4], "zeit": [None] * 6, "pumpen": 0}, "uhr": {"7F": "80", "45": "FF"},
        "cpu": {"25": "C5", "26": "CB", "2F": "00", "31": "EE", "32": "FF", "33": "8F", "35": "60", "37": "FF", "3A": "8F"},
        "led": {"gruen": 1, "rot": 0, "stoerung": False, "rot_blinkt": False},
@@ -26,7 +27,7 @@ S = {}
 
 
 def reset():
-    S.update(st=copy.deepcopy(ST0), verlauf=True, ausfall=False, sets=[],
+    S.update(st=copy.deepcopy(ST0), verlauf=True, ausfall=False, sets=[], ww=None,
              sonder=[], prog=[[["06:00-22:00"] for _ in range(7)] for _ in range(4)],
              meld=[{"id": 2, "zeit": "Fr 13:58", "ms": 99, "art": "Fehler", "quittiert": False, "anzahl": 3, "text": "Regelung meldet Fehler 58 (Sensor 5, Unterbrechung)."},
                    {"id": 1, "zeit": "--", "ms": 15606, "art": "Hinweis", "quittiert": False, "text": "ESP steuert jetzt: Vollsteuerung. <b>kein HTML</b>"}],
@@ -64,6 +65,27 @@ def abweichung():
     return st
 
 
+def ww_code():
+    e = S["st"]["esp_soll"]
+    return e["zeit"][2] or e["s"][2] if S["st"]["steuerung"] in (1, 3) else S["st"]["panel"]["s"][2]
+
+
+def ww_ende():
+    if S["ww"]: S["st"]["cpu_sieht"]["s"][3], S["st"]["cpu_sieht"]["kanal"] = S["ww"]
+    S["ww"] = None
+
+
+def warmwasser():
+    """Wie wwjetzt.h, ohne den Anstoß"""
+    st = abweichung()
+    if S["ww"] and (st["modus"] != "ESP aktiv" or not ww_code()): ww_ende()
+    if S["ww"]:
+        st["cpu_sieht"]["s"][3] = 5
+        st["cpu_sieht"]["kanal"] = f"{int(st['cpu_sieht']['kanal'], 16) & 0xCC | 0x44:02X}"
+    st["warmwasser_jetzt"] = {"aktiv": bool(S["ww"]), "code": ww_code()}
+    return st
+
+
 def setze(q):
     st, err = S["st"], ""
     S["sets"].append(q)
@@ -96,10 +118,16 @@ def setze(q):
     if "kanal_maske" in q:
         if ka:
             m, v = int(q["kanal_maske"], 16), int(q["kanal"], 16)
-            st["cpu_sieht"]["hand_kanal"] = f"{m:02X}"
+            if m & ~v & 0x44 and not int(st["cpu_sieht"]["hand_kanal"], 16) & ~int(st["cpu_sieht"]["hand_wert"], 16) & 0x44: ww_ende()
+            st["cpu_sieht"].update(hand_kanal=f"{m:02X}", hand_wert=f"{v & m:02X}")
             st["cpu_sieht"]["kanal"] = f"{(0xFF & ~m) | (v & m):02X}"
         else: err = "Kanaele werden nicht vom ESP gesteuert"
-    if q.get("frei") == "kanal": st["cpu_sieht"].update(hand_kanal="00", kanal="FF")
+    if q.get("frei") == "kanal": st["cpu_sieht"].update(hand_kanal="00", hand_wert="00", kanal="FF")
+    if "warmwasser" in q:
+        if q["warmwasser"] == "aus": ww_ende()
+        elif st["modus"] != "ESP aktiv": err = "Geht nur, wenn der ESP steuert (Einstellungen)"
+        elif not ww_code(): err = "Warmwasser (S3) steht auf aus"
+        elif not S["ww"]: S["ww"] = (st["cpu_sieht"]["s"][3], st["cpu_sieht"]["kanal"])
     if q.get("lernen") == "uebernehmen": S["folgt"] = True
     if "prog" in q:
         S["folgt"] = False
@@ -256,7 +284,7 @@ class H(BaseHTTPRequestHandler):
     def befehl(self, q, pfad):
         if pfad == "/set":
             e = setze(q)
-            return self.out(e, "text/plain", 409) if e else self.out(abweichung())
+            return self.out(e, "text/plain", 409) if e else self.out(warmwasser())
         if pfad == "/codierung":
             if "sichern" in q:
                 if not S["cod"]["aktuell"]: return self.out("Codierung noch nicht vollständig empfangen", "text/plain", 409)
@@ -301,7 +329,7 @@ class H(BaseHTTPRequestHandler):
             self.close_connection = True
             return
         if u.path == "/": return self.out(bw.page(), "text/html")
-        if u.path == "/status.json": return self.out(abweichung())
+        if u.path == "/status.json": return self.out(warmwasser())
         if u.path == "/set" or {"quittieren", "loeschen", "sichern"} & set(q): return self.out("Nur per POST", "text/plain", 405)
         if u.path == "/setup": return self.out(bw.read("setup.html"), "text/html")
         if u.path in ("/meldungen", "/codierung", "/wlan", "/mqtt", "/update"): return self.befehl({}, u.path)

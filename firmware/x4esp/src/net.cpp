@@ -110,7 +110,8 @@ static String statusJson() {
   j += "],\"text\":[";
   for (int i = 0; i < 6; i++) j += String(i ? "," : "") + jstr(texts::switchValue(i, e.s[i]));
   j += "],\"pumpen\":" + String(e.pumps) + ",\"kanal\":\"" + hex2(e.kanal) + "\",\"kanal_text\":" + jstr(texts::kanalText(e.kanal)) +
-       ",\"kanal_quelle\":" + jstr(e.kanalFromProg ? "ESP-Programm" : "Schaltuhr") + ",\"hand_kanal\":\"" + hex2(e.ovKanalMask) + "\"}";
+       ",\"kanal_quelle\":" + jstr(e.kanalFromProg ? "ESP-Programm" : "Schaltuhr") + ",\"hand_kanal\":\"" + hex2(e.ovKanalMask) + "\",\"hand_wert\":\"" + hex2(e.ovKanalWert) + "\"}";
+  j += ",\"warmwasser_jetzt\":{\"aktiv\":" + String(e.wwJetzt ? "true" : "false") + ",\"code\":" + String(e.wwCode) + "}";
   j += ",\"esp_soll\":{\"s\":[";
   for (int i = 0; i < 6; i++) j += String(i ? "," : "") + e.espS[i];
   j += "],\"zeit\":[";
@@ -389,6 +390,12 @@ static String applySet() {
     if (!numArg("kanal_maske", 16, 0x11, 0xFF, &v) || !numArg("kanal", 16, 0, 0xFF, &w) || (v >> 4) != (v & 15) || ((v & w) >> 4) != (v & w & 15))
       err = "kanal_maske/kanal: Bitpaare 11, 22, 44, 88";
     else if (!control::setKanal(v, w)) err = "Kanaele werden nicht vom ESP gesteuert";
+  }
+  if (server.hasArg("warmwasser")) {
+    String a = server.arg("warmwasser"), why;
+    if (a == "aus") control::wwStop("abgebrochen");
+    else if (a != "jetzt") err = "warmwasser: jetzt oder aus";
+    else if (!control::wwStart(&why)) err = why;
   }
   if (server.hasArg("frei") && server.arg("frei") == "kanal") control::clearKanal();
   // Programm von Hand: /set?prog=<0..3 Kanal>&tage=1234567 (1 = Mo … 7 = So)&zeiten=06:00-08:30,16:00-22:00 (leer = aus)

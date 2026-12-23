@@ -58,7 +58,18 @@ try {
   await js(`document.querySelector('[data-k="3Aus"]').click()`); await bis('Zirkulation dazu, Warmwasser bleibt', `st.cpu_sieht.hand_kanal==='CC'&&st.cpu_sieht.kanal==='33'`);
   await js(`document.querySelector('[data-k="2Programm"]').click()`); await bis('nur Warmwasser freigegeben', `st.cpu_sieht.hand_kanal==='88'`);
   await js(`document.querySelector('[data-k="3Programm"]').click()`); await bis('alles frei', `st.cpu_sieht.hand_kanal==='00'`);
-  await mock({ steuerung: 0, modus: 'Bypass (mitlesen)' });
+  // Warmwasser jetzt aufheizen: S4 nur Warmwasser, HK aus, WW ein; Einstellwerte und Handvorgaben bleiben
+  const wwKnopf = `document.querySelector('#ww-jetzt')`, wwText = x => `document.querySelector('#ww-text').textContent.includes('${x}')`;
+  await js(`document.querySelector('[data-k="2Aus"]').click()`); await bis('Warmwasser vorher von Hand aus', `st.cpu_sieht.hand_kanal==='44'`);
+  const s4 = await js('st.esp_soll.s[3]'); await js(wwKnopf + '.click()');
+  await bis('Warmwasser jetzt', `st.warmwasser_jetzt.aktiv&&st.cpu_sieht.s[3]===5&&(parseInt(st.cpu_sieht.kanal,16)&0x77)===0x44&&${wwKnopf}.textContent==='Aufheizen abbrechen'&&${wwText('50 °C')}`);
+  pruefe('Programmwahl bleibt gespeichert', await js(`st.esp_soll.s[3]===${s4}&&+document.querySelector('#soll3').value===${s4}`)); await bild('warmwasser_jetzt');
+  await js(`document.querySelector('[data-k="3Aus"]').click()`); await bis('Zirkulation dabei schaltbar, Handvorgabe WW bleibt aus', `st.cpu_sieht.hand_kanal==='CC'&&st.cpu_sieht.hand_wert==='00'&&st.warmwasser_jetzt.aktiv`);
+  await js(wwKnopf + '.click()'); await bis('abgebrochen, alles wie vorher', `!st.warmwasser_jetzt.aktiv&&st.cpu_sieht.s[3]===${s4}&&${wwKnopf}.textContent==='Warmwasser jetzt aufheizen'`);
+  await js(`setze({frei:'kanal'})`); await js(wwKnopf + '.click()'); await bis('läuft wieder', `st.warmwasser_jetzt.aktiv`);
+  await js(`document.querySelector('[data-k="2Aus"]').click()`); await bis('Warmwasser von Hand aus beendet es', `!st.warmwasser_jetzt.aktiv&&st.cpu_sieht.hand_kanal==='44'`); await js(`setze({frei:'kanal'})`);
+  await js(`setze({s3:0})`); await bis('S3 aus: Knopf gesperrt', `${wwKnopf}.disabled&&${wwText('steht auf')}`); await js(`setze({s3:10})`);
+  await mock({ steuerung: 0, modus: 'Bypass (mitlesen)' }); await bis('Mitlesen: Warmwasserknopf gesperrt', `${wwKnopf}.disabled&&${wwText('ESP steuert')}`);
   await js(`(()=>{const s=document.querySelector('#soll4');s.value=3;s.dispatchEvent(new Event('change'))})()`);
   await bis('Ablehnung 409 sichtbar', `document.querySelector('#toast').textContent.includes('nicht vom ESP')`);
   await bis('Mitlesen: Felder gesperrt', `document.querySelector('#soll4').disabled`);

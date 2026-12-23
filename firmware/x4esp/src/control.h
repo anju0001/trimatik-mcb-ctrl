@@ -58,6 +58,9 @@ bool setPumps(uint8_t bits);
 // Kanäle von Hand: mask aus 0x11/0x22/0x44/0x88, value = Bits innerhalb mask; gilt bis zum nächsten Schaltpunkt
 bool setKanal(uint8_t mask, uint8_t value);
 void clearKanal();
+// Warmwasser jetzt aufheizen (wwjetzt.h): überstimmt vorübergehend Programmwahl und Kanäle in jedem Level außer Aus, Ziel ist S3
+bool wwStart(String *why);
+void wwStop(const char *why);      // ohne Wirkung, wenn nichts läuft
 
 struct Effective {
   uint8_t s[6];       // was die CPU sieht (im Bypass: Panel)
@@ -67,6 +70,9 @@ struct Effective {
   uint8_t zeitS[6];   // jetzt abweichender Code nach Wochenplan, sonst prog::KEIN_WERT; geht vor espS
   uint8_t espPumps;
   uint8_t ovKanalMask;   // Kanäle mit Handvorgabe
+  uint8_t ovKanalWert;   // ihre Werte (kanal kann wegen wwJetzt davon abweichen)
+  bool wwJetzt;          // Warmwasser wird auf Knopfdruck aufgeheizt
+  uint8_t wwCode;        // Ziel dafür: Stellung von S3, 0 = aus
   bool kanalFromProg;    // Kanäle aus ESP-Programm (false: Schaltuhr, auch als Rückfall ohne Uhrzeit)
 };
 Effective effective();

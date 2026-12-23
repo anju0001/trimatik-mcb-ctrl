@@ -5,7 +5,7 @@
 > Details und was man noch selbst löten muss: [Platinen abzugeben](#platinen-abzugeben).
 
 > [!NOTE]
-> **Stand 23.12.2026, Firmware 1.4.0: Das Board ist voll einsatzbereit** und in einer echten Heizung eingebaut. Dort liest es bisher
+> **Stand 23.12.2026, Firmware 1.4.1: Das Board ist voll einsatzbereit** und in einer echten Heizung eingebaut. Dort liest es bisher
 > mit; die Übernahme von Schaltern und Zeitprogrammen ist an einer Test-Regelung im Dauerlauf erprobt (19,5 Stunden ohne Neustart und
 > ohne Busfehler), an der laufenden Heizung steht sie noch aus. Das optionale Display wird von der Firmware noch nicht unterstützt.
 >
@@ -55,6 +55,8 @@ die Regelung selbst bleibt unverändert und regelt wie gewohnt.
   Internet. Alternativ ein Modus, der genau dem Modell der Original-Schaltuhr entspricht.
 - **Andere Einstellwerte zu festen Zeiten** (ab 1.4.0, noch nicht an einer Regelung erprobt): zum Beispiel samstags 10 bis 14 Uhr Warmwasser
   60 °C, danach gilt wieder der normale Wert. Auch für die Raumtemperatur normal und reduziert.
+- **Warmwasser jetzt aufheizen** (ab 1.4.1, noch nicht an einer Regelung erprobt): Ein Knopf heizt den Speicher sofort auf die eingestellte
+  Temperatur, unabhängig von Programmwahl und Zeitprogramm. Die Heizung pausiert so lange, danach gilt wieder alles wie vorher.
 - **Programme der Schaltuhr lernen:** Der ESP merkt sich je Wochentag, wann die Uhr schaltet, und übernimmt fertig gelernte Tage in seine
   eigenen Programme. Nach etwa einer Woche kennt er sie alle; wer sie von Hand ändert, behält seine Fassung.
 - **Sanfter Wechsel:** Beim Umschalten auf den ESP gelten die Einstellungen weiter, die gerade am Bedienfeld stehen.

@@ -860,3 +860,10 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
 - Der gespeicherte Sollwert bleibt unberührt: Nach dem Zeitraum, nach einem Neustart außerhalb davon und ohne Uhrzeit gilt er von selbst.
 - Der Kanal Warmwasser wird nicht mitgeschaltet, die Seite warnt bei Lücken: Bei Kanal aus beginnt keine Ladung (außer Codierung 12:01).
 - Nur am PC geprüft (Logiktests, Browsertest gegen den Nachbau). Offen: Steuerbetrieb, dabei eine kurze Abweichung beobachten; ob der Speicher 60 °C im Zeitraum erreicht.
+
+## Firmware 1.4.1: Warmwasser jetzt aufheizen (23.12.2026)
+- Knopf auf der Übersicht. Solange er läuft: S4 = nur Warmwasser, HK A/B aus, WW ein, Ziel S3. Grund: Laut Betriebsanleitung S. 4 gibt es bei „Dauernd Abschalt“
+  und „Dauernd reduziert“ kein Warmwasser, sonst nur nach Zeitprogramm.
+- Die Schalthysterese des Speichers steht in keiner der beiden Anleitungen. Deshalb bis zum Beginn der Ladung, höchstens 2 min, S3 + 6 K.
+- Nur am PC geprüft (Logiktests, Browsertest gegen den Nachbau). Offen im Steuerbetrieb: Beginnt die Ladung sofort, auch knapp unter S3? Läuft sie weiter, wenn S3
+  danach wieder normal ist? Heizt die Regelung danach wie vorher?

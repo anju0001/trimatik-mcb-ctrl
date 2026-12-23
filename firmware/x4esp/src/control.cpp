@@ -3,6 +3,7 @@
 #include "blink.h"
 #include <Preferences.h>
 #include "bus.h"
+#include "codier.h"
 #include "config.h"
 #include "hw.h"
 #include "log.h"
@@ -12,6 +13,7 @@
 #include "prog.h"
 #include "texts.h"
 #include "uebernahme.h"
+#include "wwjetzt.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 
@@ -42,6 +44,7 @@ struct SwStore { uint8_t s[6]; uint8_t pumps; uint8_t valid; };
 static SwStore sw = {};
 static uint8_t zeitS[6] = {prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT, prog::KEIN_WERT};   // Abweichungen, nie gespeichert
 static uint8_t sollS(int i) { return zeitS[i] != prog::KEIN_WERT ? zeitS[i] : sw.s[i]; }   // was der ESP der CPU zeigt
+static wwjetzt::Lauf ww;                     // schreiben nur unter mux (kanalAnswer läuft im Bus-Task)
 static uint8_t kMask = 0, kVal = 0, kProgAtSet = 0;
 static volatile uint8_t baseKanal = 0;      // ESP-Programm bzw. Schaltuhr
 static volatile bool baseValid = false, baseFromProg = false;
@@ -94,6 +97,7 @@ static void setMode(Mode m) {
 }
 
 static void goBypass() {
+  wwStop("der ESP steuert nicht mehr");
   rtcTook = 0;
   bus::setActive(false);   // erst nicht mehr antworten/weiterreichen ...
   hw::relayOff();          // ... dann Relais ab; ohne Kick sperrt U6 nach ≈ 0,47 s auch /OE und Q4
@@ -237,6 +241,7 @@ bool setSwitch(uint8_t idx, uint8_t code) {
   if (idx > 5 || !espSwitches()) return false;
   code &= 0x0F;
   bool diag = idx == 3 && code >= 6;
+  if (diag) wwStop("Diagnose eingeschaltet");
   if (diag && diagBack < 0) diagBack = sw.s[3] < 6 ? sw.s[3] : 0;
   if (idx == 3 && !diag) diagBack = -1;
   portENTER_CRITICAL(&mux);
@@ -269,6 +274,8 @@ bool setPumps(uint8_t bits) {
 
 bool setKanal(uint8_t mask, uint8_t value) {
   if (!espKanaele()) return false;
+  bool wwWarAus = (kMask & ~kVal & wwjetzt::KANAL_WW) != 0;   // die Seite schickt bestehende Vorgaben immer mit
+  if ((mask & ~value & wwjetzt::KANAL_WW) && !wwWarAus) wwStop("Warmwasser von Hand ausgeschaltet");
   portENTER_CRITICAL(&mux);
   kMask = mask;
   kVal = value & mask;
@@ -288,10 +295,11 @@ bool kanalAnswer(uint8_t *out) {
   // läuft im Bus-Task: nur kurze Rechnung
   portENTER_CRITICAL(&mux);
   uint8_t m = baseFromProg ? kMask : 0, v = kVal, b = baseKanal;
-  bool ok = baseValid;
+  bool ok = baseValid, w = ww.an;
   portEXIT_CRITICAL(&mux);
   if (!ok) return false;
   *out = (b & ~m) | (v & m);
+  if (w) *out = wwjetzt::kanal(*out);
   return true;
 }
 
@@ -338,6 +346,72 @@ static void updateAbweichung() {
     if (neu[i] != alt[i]) LOGF("ABWEICHUNG %s: %s = %s", neu[i] != prog::KEIN_WERT ? "gilt" : "vorbei", texts::switchName(i), texts::switchValue(i, sollS(i)).c_str());
 }
 
+// ---------- Warmwasser jetzt aufheizen ----------
+static uint8_t wwZiel(const matrix::Panel &p) {   // Stellung von S3; schaltet nur eine Abweichung das Warmwasser aus, gilt der Grundwert
+  if (!espSwitches()) return p.s[2];
+  return sollS(2) ? sollS(2) : sw.s[2];
+}
+static void wwSchalter(uint8_t s[6], const matrix::Panel &p) {   // unter mux
+  if (!ww.an) return;
+  s[2] = ww.s3(wwZiel(p));
+  s[3] = wwjetzt::S4_NUR_WW;
+}
+static int wwSoll2(uint8_t code) {   // halbe °C; -1 ohne bekannte Codierung (23 verschiebt die Skala um 20 °C)
+  uint8_t c[4];
+  return code && codier::aktuell(c) ? 2 * ((c[3] & 8 ? 50 : 30) + 2 * code) : -1;
+}
+static int wwIst2() {
+  uint8_t v;
+  return bus::cpuValue(0x35, &v) && v != 0xFF ? v : -1;
+}
+
+bool wwStart(String *why) {
+  matrix::Panel p = matrix::get();
+  uint8_t code = wwZiel(p);
+  int ist = wwIst2(), soll = wwSoll2(code);
+  if (md != Mode::Active) *why = "Geht nur, wenn der ESP steuert (Einstellungen)";
+  else if ((espSwitches() ? sw.s[3] : p.s[3]) >= 6) *why = "Erst die Diagnose beenden (S4)";
+  else if (!code) *why = "Warmwasser (S3) steht auf aus";
+  else if (ist >= 0 && soll >= 0 && ist >= soll) *why = "Der Speicher ist schon warm genug (" + String(ist / 2) + " °C, eingestellt " + String(soll / 2) + " °C)";
+  else {
+    if (ww.an) return true;
+    portENTER_CRITICAL(&mux);
+    ww.start(millis());
+    portEXIT_CRITICAL(&mux);
+    LOGF("WARMWASSER JETZT: %s", texts::switchValue(2, code).c_str());
+    return true;
+  }
+  return false;
+}
+
+void wwStop(const char *why) {
+  if (!ww.an) return;
+  portENTER_CRITICAL(&mux);
+  ww.an = false;
+  portEXIT_CRITICAL(&mux);
+  notice::add(notice::HINWEIS, "Warmwasser-Aufheizen beendet: %s.", why);
+}
+
+static void updateWw() {
+  if (!ww.an) return;
+  matrix::Panel p = matrix::get();
+  uint8_t code = wwZiel(p), rel = 0;
+  if (!code) return wwStop("Warmwasser (S3) steht auf aus");
+  if (!espSwitches() && p.s[3] >= 6) return wwStop("Diagnose am Panel eingeschaltet");
+  bool laedt = (bus::cpuValue(0x25, &rel) && (rel & 0x04)) || (hw::ledRed() && !blink);
+  int ist = wwIst2(), soll = wwSoll2(code);
+  portENTER_CRITICAL(&mux);
+  wwjetzt::Ende e = ww.schritt(millis(), ist, soll, laedt);
+  portEXIT_CRITICAL(&mux);
+  switch (e) {
+    case wwjetzt::Ende::Nein: break;
+    case wwjetzt::Ende::Erreicht: LOGF("WARMWASSER JETZT fertig: %d °C", ist / 2); break;
+    case wwjetzt::Ende::Fertig: LOGF("WARMWASSER JETZT fertig: Regelung hat die Ladung beendet"); break;
+    case wwjetzt::Ende::StartetNicht: notice::add(notice::HINWEIS, "Warmwasser-Aufheizen beendet: Die Regelung hat in 10 min nicht begonnen (Speicher schon warm genug?)."); break;
+    case wwjetzt::Ende::Zeit: notice::add(notice::HINWEIS, "Warmwasser-Aufheizen nach 2 Stunden beendet, die eingestellte Temperatur ist nicht erreicht."); break;
+  }
+}
+
 Effective effective() {
   matrix::Panel p = matrix::get();
   uint8_t u = 0;
@@ -351,9 +425,14 @@ Effective effective() {
   e.espPumps = sw.pumps;
   for (int i = 0; i < 6; i++) e.s[i] = (act && espSw) ? sollS(i) : p.s[i];
   e.pumps = (act && espSw) ? sw.pumps : p.pumps;
+  if (act) wwSchalter(e.s, p);
+  e.wwJetzt = act && ww.an;
+  e.wwCode = wwZiel(p);
   uint8_t m = baseFromProg ? kMask : 0;
   e.kanal = act ? (uint8_t)((baseKanal & ~m) | (kVal & m)) : u;
+  if (e.wwJetzt) e.kanal = wwjetzt::kanal(e.kanal);
   e.ovKanalMask = m;
+  e.ovKanalWert = kVal & m;
   e.kanalFromProg = act && baseFromProg;
   portEXIT_CRITICAL(&mux);
   return e;
@@ -472,6 +551,7 @@ static void kick() {
   portENTER_CRITICAL(&mux);
   for (int i = 0; i < 6; i++) s[i] = espSw ? sollS(i) : p.s[i];
   pumps = espSw ? sw.pumps : p.pumps;
+  wwSchalter(s, p);
   portEXIT_CRITICAL(&mux);
   uint8_t b[4] = {(uint8_t)(s[0] | s[3] << 4), (uint8_t)(s[1] | s[4] << 4), (uint8_t)(s[2] | s[5] << 4), pumps};
   if (hw::latch595(b)) readbackFails = 0;
@@ -507,6 +587,7 @@ void loop() {
   watchLeds();
   updateBase();
   updateAbweichung();
+  updateWw();
   matrix::Panel p = matrix::get();
   watchOriginal(p);
   bool alive = tasksAlive();

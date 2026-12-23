@@ -9,6 +9,7 @@
 #include "zeitplan.h"
 #include "wlan_liste.h"
 #include "uebernahme.h"
+#include "wwjetzt.h"
 #include "lernlogik.h"
 #define CHECK(x) do { if (!(x)) { printf("FEHLER %s:%d: %s\n", __FILE__, __LINE__, #x); exit(1); } } while (0)
 
@@ -166,7 +167,29 @@ static void lernen() {
   for (int i = 0; i < 288; i++) lern::setze(v, i, 0xFF);
   CHECK(lern::fenster(v, 3, f, 4) == 1 && f[0].an == 0 && f[0].ab == 1440);
 }
+static void warmwasserJetzt() {
+  using namespace wwjetzt;
+  CHECK(kanal(0xFF) == 0xCC && kanal(0x00) == 0x44 && kanal(0xBB) == 0x88 + 0x44);   // HK aus, WW ein, Zirkulation bleibt
+  Lauf l;
+  CHECK(l.s3(9) == 9 && l.schritt(5, 200, 96, true) == Ende::Nein);
+  const uint32_t t = 0xFFFFF000u;                                                    // Überlauf von millis()
+  l.start(t);
+  CHECK(l.an && l.s3(9) == 12 && l.s3(14) == 15 && l.s3(0) == 0);
+  CHECK(l.schritt(t + 1000, 90, 96, false) == Ende::Nein && l.s3(9) == 12);
+  CHECK(l.schritt(t + 5000, 90, 96, true) == Ende::Nein && l.s3(9) == 9);            // lädt: ab jetzt gilt S3 selbst
+  CHECK(l.schritt(t + 64999, 95, 96, false) == Ende::Nein && l.schritt(t + 65000, 96, 96, true) == Ende::Erreicht && !l.an);
+  l.start(t);
+  l.schritt(t + 1000, 90, 96, true);
+  CHECK(l.schritt(t + 60999, 95, 96, false) == Ende::Nein && l.schritt(t + 61000, 95, 96, false) == Ende::Fertig && !l.an);
+  l.start(t);
+  CHECK(l.schritt(t + ANSTOSS_MS - 1, -1, 96, false) == Ende::Nein && l.s3(9) == 12);
+  CHECK(l.schritt(t + ANSTOSS_MS, -1, 96, false) == Ende::Nein && l.s3(9) == 9);     // Anstoß ist befristet
+  CHECK(l.schritt(t + START_MS - 1, -1, 96, false) == Ende::Nein && l.schritt(t + START_MS, -1, 96, false) == Ende::StartetNicht && !l.an);
+  l.start(t);
+  CHECK(l.schritt(t + MAX_MS - 1, 200, -1, true) == Ende::Nein && l.schritt(t + MAX_MS, 200, -1, true) == Ende::Zeit && !l.an);   // Ziel unbekannt
+}
 int main() {
+  warmwasserJetzt();
   fristen();
   lernen();
   panelUebernahme();

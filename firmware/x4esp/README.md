@@ -1,4 +1,4 @@
-# X4-Board-Firmware (Version 1.4.0, Stand 23.12.2026)
+# X4-Board-Firmware (Version 1.4.1, Stand 23.12.2026)
 
 ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`). Grundlagen:
 `../../hardware/schaltplan/esp32_x3_schaltplan.md` (Pflichtregeln aus der Hardware) und `../../BUSPROTOKOLL.md`.
@@ -103,6 +103,11 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
   Uhrzeit. Wirkt nur, wenn der ESP die Schalter steuert (Level 1 oder 3), im Bypass gilt der Knopf am Panel. Überschneidungen beim selben
   Einstellwert werden abgelehnt. Unabhängig vom Programmmodus. Das Warmwasserprogramm muss in dieser Zeit ein sein (die Seite warnt sonst), außer bei
   Codierung 12:01. Gespeichert ist die Knopfstellung (0–15), nicht die Temperatur: Mit Codierung 23:01 bedeutet dieselbe Stellung 20 °C mehr.
+- **Warmwasser jetzt aufheizen** (`wwjetzt.h`, Knopf auf der Übersicht, noch nicht am Board erprobt): Die Regelung sieht so lange S4 = nur Warmwasser
+  (Heizung Abschalt mit Frostschutz), Kanal WW ein und HK A/B aus; die Zirkulation bleibt. Ziel ist S3. Geht in jedem Level, in dem der ESP
+  steuert, auch wenn Knöpfe oder Kanäle sonst vom Original kommen. Lädt die Regelung nicht gleich, bekommt sie S3 bis zu 2 min um 6 K höher gezeigt, damit sie auch knapp
+  unter dem Sollwert beginnt. Ende: S3 erreicht, Regelung 1 min fertig, 10 min ohne Beginn, nach 2 h, Abbrechen, WW von Hand aus, S3 aus, Diagnose
+  oder Bypass. Nichts davon wird gespeichert. Ohne bekannte Codierung (Skala von S3) entfällt der Temperaturvergleich.
 - **Uhrprogramme lernen** (`learn.*`, `lernlogik.h`): Der ESP beobachtet das Kanalbyte der Uhr (0F 45, ≈ alle 1,7 s) in jedem Level und
   merkt sich je Wochentag, wann welcher Kanal ein ist (Schritte von 5 min). Teilwissen bleibt über Neustarts erhalten, Lücken bis 1 h zählen als
   gesehen, wenn die Uhr davor und danach gleich stand. Ein ganz gesehener Tag ist gelernt (alle: etwa 7 Tage). > 4 Zeiträume = „unklar“
@@ -221,6 +226,7 @@ stehen und lässt sich dort löschen. Test: `test_host/run_mqtt.sh`.
   max. 10 Zeiträume je Tag, Tage beliebig kombinierbar, leer = aus)
 - `/set?sonder=1,3,15,6,10:00-14:00;…`: abweichende Einstellwerte, immer die ganze Liste: an (0/1), Schalter 1–3, Stellung 0–15, Tage, Zeitraum; leer = keine.
   `esp_soll.zeit` in `/status.json` nennt die jetzt geltenden, `/lernen` die Liste
+- `/set?warmwasser=jetzt|aus`: Warmwasser sofort aufheizen bzw. abbrechen; `warmwasser_jetzt` in `/status.json` nennt Zustand und Ziel (Stellung von S3)
 - `/set?progmodus=original|erweitert`
 - `/lernen`: Programmmodus, Lernstand je Tag, gelernte und aktuelle ESP-Programme; `/set?lernen=uebernehmen|zuruecksetzen`
 

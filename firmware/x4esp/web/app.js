@@ -121,7 +121,7 @@ function zeigeSoll() {
   sollFelder.forEach((f, i) => {
     const p = f.pumpe, feld = f.sel.parentElement;
     if (p === undefined) {
-      const wert = esp ? st.esp_soll.s[i] : st.cpu_sieht.s[i];
+      const wert = esp ? st.esp_soll.s[i] : (st.warmwasser_jetzt.aktiv ? st.panel : st.cpu_sieht).s[i];
       const max = i === 3 && !exp ? Math.max(5, wert) : 15;   // Diagnosestellungen nur im Expertenmodus anbieten
       const codes = [...Array(max + 1).keys()].filter(c => i !== 3 || exp || c <= 5 || c === wert);
       const texte = codes.map(c => schalterText(i, c)).join('|');
@@ -180,14 +180,24 @@ function zeigeUebersicht() {
   zeichnePanel();
 }
 function hand(bits, an) {   // /set ersetzt ALLE Handvorgaben: die bestehenden mitschicken; an = null gibt den Kanal frei
-  const jetzt = hex(st.cpu_sieht.kanal);
-  let maske = hex(st.cpu_sieht.hand_kanal) & ~bits, wert = jetzt & maske;
+  let maske = hex(st.cpu_sieht.hand_kanal) & ~bits, wert = hex(st.cpu_sieht.hand_wert) & maske;
   if (an !== null) { maske |= bits; if (an) wert |= bits; }
   return maske ? { kanal_maske: maske.toString(16), kanal: wert.toString(16) } : { frei: 'kanal' };
 }
+function zeigeWarmwasser() {
+  const w = st.warmwasser_jetzt, aktiv = st.modus === 'ESP aktiv', b = $('ww-jetzt'), ziel = schalterText(2, w.code);
+  b.textContent = w.aktiv ? 'Aufheizen abbrechen' : 'Warmwasser jetzt aufheizen';
+  b.className = w.aktiv ? 'zweit' : '';
+  b.disabled = !w.aktiv && (!aktiv || !w.code || diagnose());
+  $('ww-text').textContent = w.aktiv ? `Warmwasser wird auf ${ziel} aufgeheizt. Die Heizung pausiert so lange, danach gelten wieder alle Einstellungen. Endet spätestens nach 2 Stunden.`
+    : !aktiv ? 'Geht nur, wenn der ESP steuert (Einstellungen).' : diagnose() ? 'Geht nicht während der Diagnose.' : !w.code ? 'Warmwasser (S3) steht auf „aus“.'
+      : `Heizt sofort auf ${ziel} (S3), egal was Programmwahl und Zeitprogramm sagen. Die Heizung pausiert so lange.`;
+}
+$('ww-jetzt').onclick = () => st && (st.warmwasser_jetzt.aktiv ? setze({ warmwasser: 'aus' }, 'Aufheizen abgebrochen') : setze({ warmwasser: 'jetzt' }, 'Warmwasser wird aufgeheizt'));
 function zeigeKanaele() {
-  const k = hex(st.cpu_sieht.kanal), hk = hex(st.cpu_sieht.hand_kanal), esp = st.cpu_sieht.kanal_quelle === 'ESP-Programm';
-  const schl = [k, hk, esp, mischer()].join();
+  zeigeWarmwasser();
+  const hw = hex(st.cpu_sieht.hand_wert), k = hex(st.cpu_sieht.kanal), hk = hex(st.cpu_sieht.hand_kanal), esp = st.cpu_sieht.kanal_quelle === 'ESP-Programm';
+  const schl = [k, hk, hw, esp, st.warmwasser_jetzt.aktiv, mischer()].join();
   if ($('kanaele').dataset.s === schl) return;   // Knöpfe nicht unter dem Finger austauschen
   const fokus = document.activeElement && document.activeElement.dataset.k;
   $('kanaele').dataset.s = schl;
@@ -195,10 +205,10 @@ function zeigeKanaele() {
     if (i === 1 && !mischer()) return null;
     const an = !!(k & bits), vonHand = !!(hk & bits);
     const normal = i < 2 ? (an ? 'Normalbetrieb' : 'Absenkbetrieb') : (an ? 'freigegeben' : 'aus');
-    const zeile = h('div', { class: 'kanal' }, h('div', {}, h('strong', {}, name), h('div', { class: 'leise' }, normal + (vonHand ? ', von Hand bis zum nächsten Schaltpunkt' : esp ? ', nach ESP-Programm' : ', nach Schaltuhr'))));
+    const zeile = h('div', { class: 'kanal' }, h('div', {}, h('strong', {}, name), h('div', { class: 'leise' }, normal + (st.warmwasser_jetzt.aktiv && i < 3 ? ', solange das Warmwasser aufheizt' : vonHand ? ', von Hand bis zum nächsten Schaltpunkt' : esp ? ', nach ESP-Programm' : ', nach Schaltuhr'))));
     if (esp) {
       const b = (t, v, p) => h('button', { 'aria-pressed': String(p), 'data-k': i + t, onclick: () => setze(hand(bits, v), name + ': ' + (v === null ? 'nach Programm' : (v ? 'ein' : 'aus') + ' bis zum nächsten Schaltpunkt')) }, t);
-      zeile.append(h('div', { class: 'wahl', role: 'group', 'aria-label': name }, b('Programm', null, !vonHand), b('Ein', true, vonHand && an), b('Aus', false, vonHand && !an)));
+      zeile.append(h('div', { class: 'wahl', role: 'group', 'aria-label': name }, b('Programm', null, !vonHand), b('Ein', true, !!(hw & bits)), b('Aus', false, vonHand && !(hw & bits))));
     }
     return zeile;
   }).filter(Boolean));
