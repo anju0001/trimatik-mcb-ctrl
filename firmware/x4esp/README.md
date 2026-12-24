@@ -21,7 +21,7 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 | `control.*` | Betriebsarten Start -> Bypass -> Übernahme vorbereiten -> ESP aktiv / JP1 gezogen / gesperrt; Steuerungslevel; Sollwerte; Hinweise bei Bedienung am Original; Prüfungen |
 | `prog.*`, `zeitplan.h` | Zeitprogramme der 4 Kanäle, abweichende Einstellwerte, NTP |
 | `learn.*` | Programme der Schaltuhr aus ihrem Kanalbyte lernen |
-| `notice.*` | Meldungen (Hinweis/Fehler) für „!“ am Display und Web |
+| `notice.*` | Meldungen (Hinweis/Fehler) für die Web-UI |
 | `texts.*` | Klartexte für Schalterstellungen, Kanäle, Pumpen |
 | `net.*` | WLAN, OTA, Webserver (Web-UI und Abrufe) |
 | `codier.*` | Codierung anzeigen, sichern, im Expertenmodus ändern |
@@ -58,8 +58,7 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 ## Entscheidungen Bedienung (9.12.2026)
 - **Umschalten auf ESP-Einstellwerte** (Level 0/2 -> 1/3): Der ESP beginnt mit den jetzigen Stellungen am Panel (`uebernahme.h`). Ist das Panel nicht lesbar
   oder auf Diagnose, bleiben die gespeicherten Sollwerte, mit Meldung. Gibt es noch keine, wartet die erste Übernahme, bis S4 normal steht; steuert der ESP schon die Kanäle, wird nicht umgestellt. Zeitprogramme sind nicht lesbar, nur lernbar.
-- **Steuerungslevel** (`control::Level`), einstellbar über die Web-UI **und** ein Einstellungsmenü am Display
-  (Zahnrad/Werkzeug-Symbol in einer Ecke):
+- **Steuerungslevel** (`control::Level`), einstellbar über die Web-UI:
   | Level | Schalter (S1–S6, Pumpen) | Kanäle/Programme |
   |---|---|---|
   | 0 nur mitlesen (Standard) | Panel | Schaltuhr |
@@ -69,15 +68,12 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 - **Steuert der ESP einen Teil, hat er Vorrang.** Bedienungen am Panel (Knöpfe, Pumpenschalter) bzw. an der Schaltuhr
   (Kanäle, Programme) für diesen Teil werden ignoriert und erzeugen einen **Hinweis**. Programmieren der Uhr selbst
   erzeugt keinen Busverkehr; erkannt wird die Änderung ihres Kanalbytes. Die Uhr soll deshalb keine Programme tragen.
-- **Meldungen** (`notice.*`, 24 Einträge): Hinweise und Fehler. Display: **„!“ in einer Ecke** (rot bei Fehlern), Antippen
-  öffnet das Popup mit Klartext; Quittieren. Web: `/meldungen`.
-- **Display bildet die Knöpfe und die Schaltuhr nicht nach** (Entscheidung 18.12.2026): Die echten sind direkt daneben. Es bekommt eine
-  eigene Oberfläche; das gezeichnete Bedienfeld und seine Touch-Leiste gibt es nur auf der Webseite.
-- **Display (Touch) zeigt an und schaltet.** Schaltfunktionen gesperrt: **Schloss** in einer Ecke, durch längeres Drücken
-  freischalten. GUI-Gestaltung und Ruheanzeige noch offen.
+- **Meldungen** (`notice.*`, 24 Einträge): Hinweise und Fehler mit Quittieren. Web: `/meldungen`.
+- **Kein Display** (Entscheidung 24.12.2026): Nach Einbau und Nutzung kein Bedarf mehr, die Web-UI genügt. Anschluss J3 und Vorarbeit für alle,
+  die eines einbauen wollen: [README](../../README.md#display-vorgesehen-aber-nicht-umgesetzt).
 - **Web-UI:** nur im Heimnetz, offen (ohne Anmeldung), siehe unten.
 - **MQTT / Home Assistant** in jeder Betriebsart (Entscheidung 20.12.2026), nur senden, siehe [unten](#mqtt-und-home-assistant).
-  Steuern weiterhin nur über Web-UI und Display.
+  Steuern weiterhin nur über die Web-UI.
   - **Programmeditor:** Wochenplan je Kanal (7 Zeilen mit Balken, Zeiträume ziehen/eintippen), Tagesauswahl 7 Tasten +
     Abkürzungen (alle, Mo–Fr, Sa+So); im Originalmodus nur, was die Uhr kann.
   - **Uhr-Ansicht als Status**: gezeichnete Schaltuhr (eigene schematische Zeichnung, kein Foto/Logo),
@@ -238,8 +234,8 @@ stehen und lässt sich dort löschen. Test: `test_host/run_mqtt.sh`.
 - **RTC unter „Technik“** (Uhrzeit des Chips, Abweichung beim letzten Nachstellen, Batterie): am Board prüfen. Der DS3231 misst die Spannung nicht, die
   Aussage zur Batterie stammt vom Oszillator-Stopp-Flag nach dem Einschalten (Reset-Grund 1), sonst gilt die letzte gespeicherte.
 - **Erweiterungsanschluss J3** (`../../hardware/x4_pcb/ERWEITERUNG_J3.md`): unter „Technik“ alle gefundenen I2C-Adressen mit Namen anzeigen,
-  soweit bekannt. I2C dann gemeinsam für Touch, RTC und weitere Teile verwalten (ein Zugriff zur Zeit, Zeitlimit, nie in der Hauptschleife).
-- RTC am J3-Kabel: geprüft (18.12.2026, NOTES.md). Offen: Start ganz ohne WLAN, Verhalten mit angeschlossenem Display am selben I2C.
+  soweit bekannt. I2C dann gemeinsam für RTC und weitere Teile verwalten (ein Zugriff zur Zeit, Zeitlimit, nie in der Hauptschleife).
+- RTC am J3-Kabel: geprüft (18.12.2026, NOTES.md). Offen: Start ganz ohne WLAN.
 - Prüfimpuls am Oszi ansehen (A an J1-10, IO48), CPU darf nicht reagieren.
 - Antwortlatenz: Selbstmessung prüfen (Soll ≤ 0,6 ms nach dem Stoppbit), auch unter WLAN-Last; notfalls eigener UART-ISR.
 - Bitlage beim Rücklesen der 595-Kette (SPI-Mode), Treiberstärke IO11/12.
@@ -254,4 +250,3 @@ stehen und lässt sich dort löschen. Test: `test_host/run_mqtt.sh`.
 - **Schornsteinfeger-Prüfschalter am Dummy prüfen:** im ESP-Betrieb in S4-Diagnose 4 auf „Hand“ und zurück. Erwartet: Relais für Brenner und Pumpen
   fallen hörbar ab, ESP bleibt aktiv, 0 Busfehler, danach normaler Betrieb.
 - Codierung schreiben: am Dummy geprüft (18.12.2026, NOTES.md), auch das Nachziehen der Schaltuhr.
-- **Display:** Inhalte und Bedienung noch zu klären, Firmware dafür fehlt.

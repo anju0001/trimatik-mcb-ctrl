@@ -874,3 +874,7 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
   überschrieben; Build auf macOS, PlatformIO-Version fest.
 - PC-Tests und Browsertest bestanden. Die Änderungen in `control.cpp` sind nur am Code geprüft, dafür gibt es keinen Test. Nicht am Board erprobt.
 - Offen: Lehnt der ESP das Umstellen ab, meldet die Seite trotzdem Erfolg, der Grund steht nur in den Meldungen.
+
+## Display entfällt (24.12.2026)
+- Nach Einbau und Nutzung kein Bedarf mehr, die Web-UI genügt. J3 bleibt als Display- und Erweiterungsanschluss, Belegung und Vorarbeit in der README.
+  Ein Display wurde nie angeschlossen, die Verdrahtung ist also nicht erprobt.

@@ -1,13 +1,13 @@
 # J3 als Erweiterungsanschluss
 
-J3 ist nicht nur der Anschluss für das optionale Display, sondern der **Erweiterungsanschluss** des X4-Boards: Display und
-weitere I2C-Teile, z. B. eine batteriegepufferte Uhr (RTC), hängen gemeinsam daran. An der Belegung ändert sich nichts, das
+J3 ist der **Erweiterungsanschluss** des X4-Boards: I2C-Teile, z. B. eine batteriegepufferte Uhr (RTC), und bei Bedarf ein Display hängen
+gemeinsam daran. An der Belegung ändert sich nichts, das
 geht also schon mit der Platine v2.3.
 
 | Stand | |
 |---|---|
 | RTC-Modul DS3231 an J3 | an v2.3 aufgebaut und an einer Test-Regelung geprüft (18.12.2026), Firmware erkennt es selbst |
-| Display an J3 | Anschluss vorhanden, Firmware dafür fehlt noch |
+| Display an J3 | Anschluss vorhanden, kein Bedarf mehr und keine Firmware; Pull Requests willkommen |
 | Erweiterungsplatine 143 × 60 mm | **Konzept**, noch nicht gezeichnet |
 
 ## Belegung (Wannenstecker 2 × 7, Ader n = Pin n)
@@ -18,10 +18,10 @@ geht also schon mit der Platine v2.3.
 | 2, 4, 10, 13 | GND | |
 | 11 | SDA (IO43) | **I2C, frei mitbenutzbar** |
 | 12 | SCL (IO0) | **I2C, frei mitbenutzbar** |
-| 3, 5 | SCK, MOSI (je 47 Ω) | nur Display: dieselben Leitungen gehen an die Schieberegister 74HC595 |
-| 6, 7, 8 | CS (IO10), D/C (IO9), BUSY (IO14) | nur Display |
+| 3, 5 | SCK (IO12), MOSI (IO11), je 47 Ω | nur mit `hw::spiLock()`: dieselben Leitungen gehen an die Schieberegister 74HC595 |
+| 6, 7, 8 | CS (IO10), D/C (IO9), BUSY (IO14) | Display; ohne Display frei, nur 3,3 V, ohne Schutzbeschaltung |
 | 9 | RST (EN) | Reset des ESP32 und des Displays, **nie von einer Erweiterung auf Low ziehen** |
-| 14 | INT (IO3) | Touch; Erweiterungen fragt die Firmware ohne Interrupt ab |
+| 14 | INT (IO3) | Touch; ohne Display frei. Strapping-Pin, beim Einschalten nicht fest beschalten |
 
 ## Regeln für I2C-Teile
 - **3,3 V**, auch die Pull-ups. Pull-ups nach 5 V beschädigen den ESP32.
@@ -37,7 +37,7 @@ geht also schon mit der Platine v2.3.
 
 | Adresse | Teil | Stand |
 |---|---|---|
-| 0x38 | Touch FT6336U (Display) | belegt, Firmware folgt |
+| 0x38 | Touch FT6336U (Display) | für ein Display freihalten, keine Firmware |
 | 0x68 | RTC DS3231 | belegt, Firmware vorhanden |
 | 0x57 | EEPROM auf manchen DS3231-Modulen | ungenutzt, stört nicht |
 
@@ -45,7 +45,7 @@ Andere I2C-Teile lassen sich anschließen, brauchen aber jeweils eigene Unterst�
 
 ## Mehrere Teile an einem Kabel
 Auf das 14-polige Flachkabel lassen sich weitere Pfostenbuchsen 2 × 7 pressen, immer mit Pin 1 an der markierten Ader.
-So hängen Display-Adapter, RTC-Modul und später die Erweiterungsplatine an einem Kabel.
+So hängen RTC-Modul, bei Bedarf ein Display-Adapter und später die Erweiterungsplatine an einem Kabel.
 
 **RTC-Modul „DS3231 For Pi“** (Anschlüsse `+ D C NC −`):
 
