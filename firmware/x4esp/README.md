@@ -1,4 +1,4 @@
-# X4-Board-Firmware (Version 1.4.1, Stand 23.12.2026)
+# X4-Board-Firmware (Version 1.4.2, Stand 24.12.2026)
 
 ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`). Grundlagen:
 `../../hardware/schaltplan/esp32_x3_schaltplan.md` (Pflichtregeln aus der Hardware) und `../../BUSPROTOKOLL.md`.
@@ -6,7 +6,7 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 **Grundsatz: im Zweifel Bypass.** Standard nach dem Flashen ist **nur mitlesen** (Steuerungslevel 0).
 
 ## Bauen und Flashen
-- `pio run` (PlatformIO, Arduino-Core 3.3 / IDF 5.5). `include/secrets.h` aus `secrets.h.example` anlegen (nicht im Git).
+- `pio run` (PlatformIO mit fester Version `espressif32@8.0.0`, Arduino-Core 3.3 / IDF 5.5). `include/secrets.h` aus `secrets.h.example` anlegen (nicht im Git).
 - Erstes Flashen über den **UART-USB-Anschluss** des DevKit, Board dabei nicht in der Regelung.
   Den nativen USB-Anschluss nie stecken (IO19/20 = Rücklesen/1-Wire).
 - Danach OTA: `X4_OTA_PASSWORD=… pio run -e ota -t upload` (OTA schaltet vorher in den Bypass).
@@ -57,7 +57,7 @@ ESP32-S3-DevKitC-1-Klon (N16R8) auf dem X4-Board v2.3 (`../../hardware/x4_pcb`).
 
 ## Entscheidungen Bedienung (9.12.2026)
 - **Umschalten auf ESP-Einstellwerte** (Level 0/2 -> 1/3): Der ESP beginnt mit den jetzigen Stellungen am Panel (`uebernahme.h`). Ist das Panel nicht lesbar
-  oder auf Diagnose, bleiben die gespeicherten Sollwerte, mit Meldung. Zeitprogramme sind nicht lesbar, nur lernbar.
+  oder auf Diagnose, bleiben die gespeicherten Sollwerte, mit Meldung. Gibt es noch keine, wartet die erste Übernahme, bis S4 normal steht; steuert der ESP schon die Kanäle, wird nicht umgestellt. Zeitprogramme sind nicht lesbar, nur lernbar.
 - **Steuerungslevel** (`control::Level`), einstellbar über die Web-UI **und** ein Einstellungsmenü am Display
   (Zahnrad/Werkzeug-Symbol in einer Ecke):
   | Level | Schalter (S1–S6, Pumpen) | Kanäle/Programme |

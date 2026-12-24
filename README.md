@@ -5,7 +5,7 @@
 > Details und was man noch selbst löten muss: [Platinen abzugeben](#platinen-abzugeben).
 
 > [!NOTE]
-> **Stand 23.12.2026, Firmware 1.4.1: Das Board ist voll einsatzbereit** und in einer echten Heizung eingebaut. Dort liest es bisher
+> **Stand 24.12.2026, Firmware 1.4.2: Das Board ist voll einsatzbereit** und in einer echten Heizung eingebaut. Dort liest es bisher
 > mit; die Übernahme von Schaltern und Zeitprogrammen ist an einer Test-Regelung im Dauerlauf erprobt (19,5 Stunden ohne Neustart und
 > ohne Busfehler), an der laufenden Heizung steht sie noch aus. Das optionale Display wird von der Firmware noch nicht unterstützt.
 >

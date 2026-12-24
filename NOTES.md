@@ -867,3 +867,10 @@ CH2 = ein X3-Pin; Oszi-Trigger CH2 fallend, VPOS -17, Normal, TB 23 (80 ms/div),
 - Die Schalthysterese des Speichers steht in keiner der beiden Anleitungen. Deshalb bis zum Beginn der Ladung, höchstens 2 min, S3 + 6 K.
 - Nur am PC geprüft (Logiktests, Browsertest gegen den Nachbau). Offen im Steuerbetrieb: Beginnt die Ladung sofort, auch knapp unter S3? Läuft sie weiter, wenn S3
   danach wieder normal ist? Heizt die Regelung danach wie vorher?
+
+## Firmware 1.4.2: Fehlerbehebungen von Tobias Breitwieser (24.12.2026)
+- Fünf Pull Requests (GitHub #1 bis #5): Schaltuhr prüft vor dem Speichern alle vier Zeiträume; die Sicherung nimmt beim Mitlesen die Panelstellung; die erste Übernahme
+  speichert keine Diagnosestellung und schickt der Regelung keine leeren Werte; übernommene Schalterwerte werden vor der Übernahme nicht noch einmal vom Panel
+  überschrieben; Build auf macOS, PlatformIO-Version fest.
+- PC-Tests und Browsertest bestanden. Die Änderungen in `control.cpp` sind nur am Code geprüft, dafür gibt es keinen Test. Nicht am Board erprobt.
+- Offen: Lehnt der ESP das Umstellen ab, meldet die Seite trotzdem Erfolg, der Grund steht nur in den Meldungen.
